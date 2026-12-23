@@ -1,0 +1,38 @@
+# paks
+rows 4
+blocks a679066e6912fb7b
+fakk/pak0.pk3 340402238
+fakk/pak1.pk3 43938164
+fakk/pak4.pk3 371919657
+fakk/pak5.pk3 32703755
+# census
+rows 32
+blocks a6d05cf0adecad0b
+<base>/fakk/pak0.pk3: 9610 entries
+<base>/fakk/pak1.pk3: 2548 entries
+<base>/fakk/pak4.pk3: 710 entries
+<base>/fakk/pak5.pk3: 121 entries
+12246 files
+    3303  ftx
+    1691  wav
+    1396  mp3
+# path
+rows 6
+blocks 2f7dafc415a2a1f6
+<home>/fakk
+<base>/fakk
+<base>/fakk/pak5.pk3 (111 files)
+<base>/fakk/pak4.pk3 (623 files)
+<base>/fakk/pak1.pk3 (2454 files)
+<base>/fakk/pak0.pk3 (9058 files)
+# which
+rows 12055
+blocks b6bdbc907336c47c 0b91a3c641f98df5 6bd473265b570f1c 0b6bb232591c2c13 b7c124e784546b63 82e7b1f82d2b05c0 7334ad1862cc06b7 e51b1ad35af1e251 f6044bc0beb26116 2955f1ac9199c173 2d22b01c41ca8106 f3af214b203d9f82 d5c172397498b70f
+File "ai/badgirl1.st" found in "<base>/fakk/pak4.pk3"
+File "ai/bcl_attackworm.st" found in "<base>/fakk/pak4.pk3"
+File "ai/bcl_cr_firemelee.st" found in "<base>/fakk/pak4.pk3"
+File "ai/bcl_cr_fireshoot.st" found in "<base>/fakk/pak4.pk3"
+File "ai/bcl_gr_molten1.st" found in "<base>/fakk/pak4.pk3"
+File "ai/bcl_shgliekimp.st" found in "<base>/fakk/pak4.pk3"
+File "ai/bcl_shgliekimpchild.st" found in "<base>/fakk/pak4.pk3"
+File "ai/bird.st" found in "<base>/fakk/pak0.pk3"

@@ -1,0 +1,13 @@
+The trace nodes are aligned to 32 bytes by way of `int`, which loses the upper half of a 64-bit pointer, so the
+first node written crashes the program. `size_t` holds a pointer.
+--- a/q3map/light_trace.c
++++ b/q3map/light_trace.c
+@@ -623,7 +623,7 @@
+ void InitTrace( void ) {
+ 	// 32 byte align the structs
+ 	tnodes = malloc( (MAX_TNODES+1) * sizeof(tnode_t));
+-	tnodes = (tnode_t *)(((int)tnodes + 31)&~31);
++	tnodes = (tnode_t *)(((size_t)tnodes + 31)&~(size_t)31);
+ 	tnode_p = tnodes;
+ 
+ 	MakeTnode (0);

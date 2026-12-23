@@ -1,0 +1,12 @@
+FastChecksum increments a cast, which only old compilers accept. It reads the same bytes in the same order.
+--- a/code/bspc/l_bsp_hl.c
++++ b/code/bspc/l_bsp_hl.c
+@@ -247,7 +247,7 @@
+ 	int	checksum = 0;
+ 
+ 	while( bytes-- )  
+-		checksum = (checksum << 4) ^ *((char *)buffer)++;
++		checksum = (checksum << 4) ^ *(*(char **)&buffer)++;
+ 
+ 	return checksum;
+ }

@@ -1,0 +1,298 @@
+{
+  "comment": "SPDX-License-Identifier: GPL-2.0-or-later. Phase 2's synthetic layouts (T2.2). Each scenario lays out files under base (fs_basepath) and home (fs_homepath): a list makes a pk3 holding those names, null a loose file. The reference runs `path` and `which` for each name; Reference/filesystem.py records what it prints.",
+  "scenarios": [
+    {
+      "name": "installed",
+      "set": [
+        [
+          "fs_language",
+          "deu"
+        ]
+      ],
+      "files": {
+        "base/fakk/pak0.pk3": [
+          "a.txt",
+          "b.txt",
+          "c.txt",
+          "d.txt",
+          "e.txt",
+          "maps/m.bsp"
+        ],
+        "base/fakk/pak1.pk3": [
+          "b.txt",
+          "c.txt"
+        ],
+        "base/fakk/enu/pak1.pk3": [
+          "b.txt",
+          "f.txt"
+        ],
+        "base/fakk/deu/pak1.pk3": [
+          "b.txt",
+          "g.txt"
+        ],
+        "base/fakk/pak2.pk3": [
+          "d.txt",
+          "e.txt"
+        ],
+        "base/fakk/pak3.pk3dir/e.txt": null,
+        "base/fakk/pak4.pk3": [
+          "c.txt"
+        ],
+        "base/fakk/pak10.pk3": [
+          "d.txt"
+        ],
+        "base/fakk/PAK6.PK3": [
+          "h.txt"
+        ],
+        "base/fakk/a.txt": null,
+        "base/fakk/maps/m.bsp": null,
+        "home/fakk/b.txt": null
+      },
+      "which": [
+        "a.txt",
+        "b.txt",
+        "c.txt",
+        "d.txt",
+        "e.txt",
+        "f.txt",
+        "g.txt",
+        "h.txt",
+        "maps/m.bsp",
+        "missing.txt",
+        "/a.txt",
+        "B.TXT"
+      ],
+      "output": [
+        "Current search path:",
+        "<home>/fakk",
+        "<base>/fakk",
+        "<base>/fakk/pak10.pk3 (1 files)",
+        "<base>/fakk/PAK6.PK3 (1 files)",
+        "<base>/fakk/pak4.pk3 (1 files)",
+        "<base>/fakk/pak3.pk3dir",
+        "<base>/fakk/pak2.pk3 (2 files)",
+        "<base>/fakk/deu/pak1.pk3 (2 files)",
+        "<base>/fakk/pak1.pk3 (2 files)",
+        "<base>/fakk/pak0.pk3 (6 files)",
+        "",
+        "File \"a.txt\" found at \"<base>/fakk\"",
+        "File \"b.txt\" found at \"<home>/fakk\"",
+        "File \"c.txt\" found in \"<base>/fakk/pak4.pk3\"",
+        "File \"d.txt\" found in \"<base>/fakk/pak10.pk3\"",
+        "File \"e.txt\" found at \"<base>/fakk/pak3.pk3dir\"",
+        "File not found: \"f.txt\"",
+        "File \"g.txt\" found in \"<base>/fakk/deu/pak1.pk3\"",
+        "File \"h.txt\" found in \"<base>/fakk/PAK6.PK3\"",
+        "File \"maps/m.bsp\" found at \"<base>/fakk\"",
+        "File not found: \"missing.txt\"",
+        "File \"a.txt\" found at \"<base>/fakk\"",
+        "File \"B.TXT\" found at \"<home>/fakk\""
+      ]
+    },
+    {
+      "name": "disc",
+      "set": [],
+      "files": {
+        "base/fakk/pak0.pk3": [
+          "a.txt",
+          "b.txt",
+          "ui/main.urc"
+        ],
+        "base/fakk/pak4.pk3": [
+          "c.txt"
+        ],
+        "base/fakk/enu/pak1.pk3": [
+          "b.txt",
+          "c.txt",
+          "d.txt"
+        ],
+        "base/fakk/fra/pak1.pk3": [
+          "b.txt",
+          "e.txt"
+        ]
+      },
+      "which": [
+        "a.txt",
+        "b.txt",
+        "c.txt",
+        "d.txt",
+        "e.txt",
+        "ui/main.urc"
+      ],
+      "output": [
+        "Current search path:",
+        "<home>/fakk",
+        "<base>/fakk",
+        "<base>/fakk/pak4.pk3 (1 files)",
+        "<base>/fakk/enu/pak1.pk3 (3 files)",
+        "<base>/fakk/pak0.pk3 (3 files)",
+        "",
+        "File \"a.txt\" found in \"<base>/fakk/pak0.pk3\"",
+        "File \"b.txt\" found in \"<base>/fakk/enu/pak1.pk3\"",
+        "File \"c.txt\" found in \"<base>/fakk/pak4.pk3\"",
+        "File \"d.txt\" found in \"<base>/fakk/enu/pak1.pk3\"",
+        "File not found: \"e.txt\"",
+        "File \"ui/main.urc\" found in \"<base>/fakk/pak0.pk3\""
+      ]
+    },
+    {
+      "name": "disc-language",
+      "set": [
+        [
+          "fs_language",
+          "fra"
+        ]
+      ],
+      "files": {
+        "base/fakk/pak0.pk3": [
+          "a.txt",
+          "b.txt"
+        ],
+        "base/fakk/pak4.pk3": [
+          "c.txt"
+        ],
+        "base/fakk/enu/pak1.pk3": [
+          "b.txt",
+          "c.txt",
+          "d.txt"
+        ],
+        "base/fakk/fra/pak1.pk3": [
+          "b.txt",
+          "e.txt"
+        ]
+      },
+      "which": [
+        "a.txt",
+        "b.txt",
+        "c.txt",
+        "d.txt",
+        "e.txt"
+      ],
+      "output": [
+        "Current search path:",
+        "<home>/fakk",
+        "<base>/fakk",
+        "<base>/fakk/pak4.pk3 (1 files)",
+        "<base>/fakk/fra/pak1.pk3 (2 files)",
+        "<base>/fakk/pak0.pk3 (2 files)",
+        "",
+        "File \"a.txt\" found in \"<base>/fakk/pak0.pk3\"",
+        "File \"b.txt\" found in \"<base>/fakk/fra/pak1.pk3\"",
+        "File \"c.txt\" found in \"<base>/fakk/pak4.pk3\"",
+        "File not found: \"d.txt\"",
+        "File \"e.txt\" found in \"<base>/fakk/fra/pak1.pk3\""
+      ]
+    },
+    {
+      "name": "missing-language",
+      "set": [
+        [
+          "fs_language",
+          "ita"
+        ]
+      ],
+      "files": {
+        "base/fakk/pak0.pk3": [
+          "a.txt"
+        ],
+        "base/fakk/rus/pak1.pk3": [
+          "a.txt",
+          "b.txt"
+        ]
+      },
+      "which": [
+        "a.txt",
+        "b.txt"
+      ],
+      "output": [
+        "Current search path:",
+        "<home>/fakk",
+        "<base>/fakk",
+        "<base>/fakk/rus/pak1.pk3 (2 files)",
+        "<base>/fakk/pak0.pk3 (1 files)",
+        "",
+        "File \"a.txt\" found in \"<base>/fakk/rus/pak1.pk3\"",
+        "File \"b.txt\" found in \"<base>/fakk/rus/pak1.pk3\""
+      ]
+    },
+    {
+      "name": "mac",
+      "set": [],
+      "files": {
+        "base/fakk/pak0.pk3": [
+          "a.txt",
+          "ui/main.urc"
+        ]
+      },
+      "which": [
+        "a.txt",
+        "ui/main.urc",
+        "b.txt"
+      ],
+      "output": [
+        "Current search path:",
+        "<home>/fakk",
+        "<base>/fakk",
+        "<base>/fakk/pak0.pk3 (2 files)",
+        "",
+        "File \"a.txt\" found in \"<base>/fakk/pak0.pk3\"",
+        "File \"ui/main.urc\" found in \"<base>/fakk/pak0.pk3\"",
+        "File not found: \"b.txt\""
+      ]
+    },
+    {
+      "name": "mod",
+      "set": [
+        [
+          "fs_basegame",
+          "parent"
+        ],
+        [
+          "fs_game",
+          "mymod"
+        ]
+      ],
+      "files": {
+        "base/fakk/pak0.pk3": [
+          "a.txt",
+          "b.txt",
+          "c.txt",
+          "d.txt"
+        ],
+        "base/parent/pak0.pk3": [
+          "a.txt",
+          "b.txt"
+        ],
+        "base/mymod/pak0.pk3": [
+          "b.txt"
+        ],
+        "base/mymod/c.txt": null,
+        "home/mymod/d.txt": null,
+        "home/fakk/c.txt": null
+      },
+      "which": [
+        "a.txt",
+        "b.txt",
+        "c.txt",
+        "d.txt"
+      ],
+      "output": [
+        "Current search path:",
+        "<home>/mymod",
+        "<base>/mymod",
+        "<base>/mymod/pak0.pk3 (1 files)",
+        "<home>/parent",
+        "<base>/parent",
+        "<base>/parent/pak0.pk3 (2 files)",
+        "<home>/fakk",
+        "<base>/fakk",
+        "<base>/fakk/pak0.pk3 (4 files)",
+        "",
+        "File \"a.txt\" found in \"<base>/parent/pak0.pk3\"",
+        "File \"b.txt\" found in \"<base>/mymod/pak0.pk3\"",
+        "File \"c.txt\" found at \"<base>/mymod\"",
+        "File \"d.txt\" found at \"<home>/mymod\""
+      ]
+    }
+  ]
+}

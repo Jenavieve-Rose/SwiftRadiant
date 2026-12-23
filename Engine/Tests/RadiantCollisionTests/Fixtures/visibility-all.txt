@@ -1,0 +1,198 @@
+# Visibility on every retail map: the summary lines of the reference's `cmdump` (Reference/parity.py --phase 4).
+# Per map: its counts, the leaf and visibility digests, and the floods with every neighbouring pair open.
+cmdump map maps/bcl_assault.bsp leafs 1170 clusters 519 clusterbytes 72 areas 4 vised 1
+cmdump leafs 093d19704050c2a8 pvs d8e8f48f2560e735 visible 65583
+cmdump chain 0 3 1 1 1 1
+cmdump connected 1
+cmdump map maps/bcl_escape.bsp leafs 1587 clusters 762 clusterbytes 96 areas 3 vised 1
+cmdump leafs ed56fc7601e5ba13 pvs 321ca9833312248d visible 123222
+cmdump chain 0 2 1 1 1
+cmdump connected 1
+cmdump map maps/bcl_mission01.bsp leafs 1955 clusters 975 clusterbytes 128 areas 5 vised 1
+cmdump leafs 6db0008ddad4a31e pvs bb451c3c82b94625 visible 118728
+cmdump chain 0 4 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/bcl_rescue.bsp leafs 674 clusters 300 clusterbytes 40 areas 7 vised 1
+cmdump leafs eab7bbcad495ce84 pvs 694357f7b05902ab visible 21144
+cmdump chain 0 6 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/bcl_tombtiki.bsp leafs 1498 clusters 702 clusterbytes 88 areas 9 vised 1
+cmdump leafs 64252921e51d0e74 pvs 7b3f3dc1780699e3 visible 65385
+cmdump chain 0 8 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/bcl_tombtiki2.bsp leafs 2309 clusters 1071 clusterbytes 136 areas 12 vised 1
+cmdump leafs b3df4d849f0180aa pvs cb1362c8dd72b9e7 visible 110354
+cmdump chain 0 11 1 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/bcl_yr1frolic.bsp leafs 703 clusters 375 clusterbytes 48 areas 4 vised 1
+cmdump leafs 38c2ffe77776f828 pvs 2ea1aa471e3765ed visible 39762
+cmdump chain 0 3 1 1 1 1
+cmdump connected 1
+cmdump map maps/blood.bsp leafs 3089 clusters 2022 clusterbytes 256 areas 8 vised 1
+cmdump leafs 7db45689db0eac77 pvs 6ff44ec5c6074945 visible 1625859
+cmdump chain 0 7 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/cal901.bsp leafs 1440 clusters 671 clusterbytes 88 areas 9 vised 1
+cmdump leafs cb1458923193928a pvs 4604565b0c0c4b58 visible 215010
+cmdump chain 0 8 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/cal902.bsp leafs 2732 clusters 1358 clusterbytes 176 areas 6 vised 1
+cmdump leafs e48e95ae898087cb pvs c0cf5f955d3879c7 visible 369090
+cmdump chain 0 5 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/cal903.bsp leafs 2358 clusters 1116 clusterbytes 144 areas 11 vised 1
+cmdump leafs 8147220b78059b58 pvs c8b1d33e563410d1 visible 238632
+cmdump chain 0 10 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/cemetery.bsp leafs 6407 clusters 3104 clusterbytes 392 areas 17 vised 1
+cmdump leafs 3f88cec8690386d2 pvs 8aa7a6b6d1ea2134 visible 1342742
+cmdump chain 0 16 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/cliff1.bsp leafs 5672 clusters 2613 clusterbytes 328 areas 10 vised 1
+cmdump leafs 5140e9878b2ee453 pvs a9dd35ce170fe91f visible 977956
+cmdump chain 0 9 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/cliff1_demo.bsp leafs 5672 clusters 2613 clusterbytes 328 areas 10 vised 1
+cmdump leafs 5140e9878b2ee453 pvs a9dd35ce170fe91f visible 977956
+cmdump chain 0 9 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/cliff2.bsp leafs 6407 clusters 2926 clusterbytes 368 areas 8 vised 1
+cmdump leafs a96cdb6f95187161 pvs 36445bf6aa0ca571 visible 1036725
+cmdump chain 0 7 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/creeperpens.bsp leafs 3263 clusters 1553 clusterbytes 200 areas 7 vised 1
+cmdump leafs 6ef7c02bea407e08 pvs 8f890dda1a3c3210 visible 437900
+cmdump chain 0 6 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/end.bsp leafs 1201 clusters 536 clusterbytes 72 areas 3 vised 1
+cmdump leafs a190cf3faa400972 pvs 4d8c08f2c98f11a1 visible 217992
+cmdump chain 0 2 1 1 1
+cmdump connected 1
+cmdump map maps/fakkhouse.bsp leafs 2785 clusters 1416 clusterbytes 184 areas 8 vised 1
+cmdump leafs ee6aeb75e6bb61b4 pvs b5b9a8db1f07f122 visible 425050
+cmdump chain 0 7 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/fakkhouse_demo.bsp leafs 2786 clusters 1416 clusterbytes 184 areas 8 vised 1
+cmdump leafs 593f84fa2771a034 pvs 4e9cc0aab0d7543c visible 413570
+cmdump chain 0 7 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/fog.bsp leafs 5182 clusters 2571 clusterbytes 328 areas 8 vised 1
+cmdump leafs ee4ccd7f98cf4041 pvs 825d3eb4832fd0e8 visible 618358
+cmdump chain 0 7 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/gruff.bsp leafs 3960 clusters 1964 clusterbytes 248 areas 6 vised 1
+cmdump leafs 6e53d5832066c598 pvs 2fbb824f43ff00cf visible 1022536
+cmdump chain 0 5 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/gruff_cinema.bsp leafs 2700 clusters 1334 clusterbytes 168 areas 4 vised 1
+cmdump leafs cc6638d8a7df2fa7 pvs f2bc1d55a7d2e374 visible 1629316
+cmdump chain 0 3 1 1 1 1
+cmdump connected 1
+cmdump map maps/homes1.bsp leafs 2624 clusters 1189 clusterbytes 152 areas 7 vised 1
+cmdump leafs 0888cd5c22e0f9c1 pvs 1808ef7369841dea visible 307895
+cmdump chain 0 6 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/homes1_fullvis.bsp leafs 2619 clusters 1180 clusterbytes 152 areas 7 vised 1
+cmdump leafs 9b6efb997805a989 pvs 5b9d3a22640f75a0 visible 300266
+cmdump chain 0 6 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/homes2evil.bsp leafs 6503 clusters 3251 clusterbytes 408 areas 11 vised 1
+cmdump leafs 6a63f3dc485690b8 pvs 2662df745ca7f109 visible 1590418
+cmdump chain 0 10 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/homes2good.bsp leafs 4287 clusters 2168 clusterbytes 272 areas 9 vised 1
+cmdump leafs fc14596f956eb4dc pvs 91838974cadcb8d2 visible 1066817
+cmdump chain 0 8 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/intro.bsp leafs 161 clusters 52 clusterbytes 8 areas 3 vised 1
+cmdump leafs b26285ffc60e97bb pvs f79a73c91ccc561f visible 1192
+cmdump chain 0 2 1 1 1
+cmdump connected 1
+cmdump map maps/landersroost.bsp leafs 1324 clusters 655 clusterbytes 88 areas 3 vised 1
+cmdump leafs 9b7597f39e7ffb96 pvs 9dffc99d11cee188 visible 125951
+cmdump chain 0 2 1 1 1
+cmdump connected 1
+cmdump map maps/maf207.bsp leafs 1900 clusters 805 clusterbytes 104 areas 9 vised 1
+cmdump leafs c26fd13d6f8e2813 pvs f5df16589729abbf visible 187021
+cmdump chain 0 8 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/maf208.bsp leafs 3569 clusters 1749 clusterbytes 224 areas 9 vised 1
+cmdump leafs de3a1810228a39b7 pvs bd56ed6fca15ca6a visible 311145
+cmdump chain 0 8 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/maf211.bsp leafs 2770 clusters 1181 clusterbytes 152 areas 9 vised 1
+cmdump leafs 54b607653ec18b2a pvs 2a6e94c2c00533b4 visible 207155
+cmdump chain 0 8 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/mp_cemetery.bsp leafs 2838 clusters 1363 clusterbytes 176 areas 13 vised 1
+cmdump leafs 2f904faed687b5d7 pvs c779240abea7417c visible 1084391
+cmdump chain 0 12 1 1 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/mp_euthanasia.bsp leafs 1833 clusters 885 clusterbytes 112 areas 2 vised 1
+cmdump leafs 6bda818f8de6457f pvs 365b2a67b6f85e6a visible 336690
+cmdump chain 0 1 1 1
+cmdump connected 1
+cmdump map maps/oracle.bsp leafs 4026 clusters 2007 clusterbytes 256 areas 10 vised 1
+cmdump leafs 949889157e25170a pvs ed2cd5500ea74e25 visible 663896
+cmdump chain 0 9 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/oracleway.bsp leafs 1349 clusters 667 clusterbytes 88 areas 5 vised 1
+cmdump leafs 20812a9cb6f62414 pvs 1a539148fb830728 visible 187242
+cmdump chain 0 4 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/otto.bsp leafs 2978 clusters 1425 clusterbytes 184 areas 6 vised 1
+cmdump leafs 382186dd8310106c pvs cb002e021cfc0b3b visible 345349
+cmdump chain 0 5 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/over.bsp leafs 2546 clusters 1402 clusterbytes 176 areas 3 vised 1
+cmdump leafs 0066ef6837fd3051 pvs 133023fe235245bd visible 393223
+cmdump chain 0 2 1 1 1
+cmdump connected 1
+cmdump map maps/shield.bsp leafs 1425 clusters 784 clusterbytes 104 areas 6 vised 1
+cmdump leafs 810f3fa26896d0ef pvs d22f11f491c43c16 visible 236815
+cmdump chain 0 5 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/swamp1.bsp leafs 4199 clusters 2039 clusterbytes 256 areas 2 vised 1
+cmdump leafs 073899cbb4a2a6ad pvs b88ccd03deca257d visible 575411
+cmdump chain 0 1 1 1
+cmdump connected 1
+cmdump map maps/swamp2.bsp leafs 4787 clusters 2437 clusterbytes 312 areas 6 vised 1
+cmdump leafs 6766b8530b9751c5 pvs bde2db475d3249f0 visible 834851
+cmdump chain 0 5 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/swamp3.bsp leafs 3718 clusters 1993 clusterbytes 256 areas 6 vised 1
+cmdump leafs a45306f3015ee429 pvs c35ac9815778b92f visible 795830
+cmdump chain 0 5 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/towncenter_evil.bsp leafs 3091 clusters 1445 clusterbytes 184 areas 6 vised 1
+cmdump leafs a38e624752dcd180 pvs 90926c2b52bbee6f visible 434683
+cmdump chain 0 5 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/towncenter_good.bsp leafs 5463 clusters 2537 clusterbytes 320 areas 7 vised 1
+cmdump leafs 89883e6b2fd9f830 pvs f16f4104ca2134b3 visible 723303
+cmdump chain 0 6 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/training.bsp leafs 5944 clusters 2741 clusterbytes 344 areas 22 vised 1
+cmdump leafs c0283ce34d44a39f pvs 5c94207f58ed4b01 visible 751334
+cmdump chain 0 21 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/training_demo.bsp leafs 5944 clusters 2741 clusterbytes 344 areas 22 vised 1
+cmdump leafs c0283ce34d44a39f pvs b001eb5559041cd8 visible 760658
+cmdump chain 0 21 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/under.bsp leafs 3403 clusters 1677 clusterbytes 216 areas 8 vised 1
+cmdump leafs 478876fff0d641d0 pvs 5f9edec872fafe9a visible 332943
+cmdump chain 0 7 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/under_demo.bsp leafs 3404 clusters 1677 clusterbytes 216 areas 8 vised 1
+cmdump leafs 6d2889858bd49bd0 pvs 5f9edec872fafe9a visible 332943
+cmdump chain 0 7 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/water.bsp leafs 4196 clusters 2409 clusterbytes 304 areas 15 vised 1
+cmdump leafs f3f6286a28c258ba pvs a4a0bf4d8ed8da07 visible 861127
+cmdump chain 0 14 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1
+cmdump map maps/zoo.bsp leafs 2224 clusters 928 clusterbytes 120 areas 36 vised 1
+cmdump leafs a8f74017ab7c2720 pvs 46f08500382e25e4 visible 356455
+cmdump chain 0 35 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+cmdump connected 1

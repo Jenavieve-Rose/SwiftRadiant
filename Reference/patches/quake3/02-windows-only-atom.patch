@@ -1,0 +1,13 @@
+_printf declares a Windows ATOM outside the Windows-only code that uses it.
+--- a/common/cmdlib.c
++++ b/common/cmdlib.c
+@@ -178,7 +178,9 @@
+ void _printf( const char *format, ... ) {
+ 	va_list argptr;
+   char text[4096];
++#ifdef WIN32
+   ATOM a;
++#endif
+ 
+ 	va_start (argptr,format);
+ 	vsprintf (text, format, argptr);

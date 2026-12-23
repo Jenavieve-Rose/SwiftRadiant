@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SwiftRadiant Design</title>
+<meta name="description" content="The SwiftRadiant design document: the plan for a level editor with built-in map compilers for Quake, Quake II, Quake III Arena, F.A.K.K.², Alice and Elite Force II, in Swift 6.4 on Apple Silicon Macs. Read the goals, standards, architecture and game capabilities, then tick the chunk, test and audit checkboxes of seventeen phases; ticks and section edits save to the page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="page-style">/* Layout: a working plan. Sticky phase index on the left (top on phones), sections on the right;
+   every chunk, test and audit item is a checkbox row. Same layout as the sibling ports' design documents. */
+:root {
+  --bg: #f7f6f6;
+  --surface: #ffffff;
+  --ink: #1d1b1f;
+  --muted: #625c66;
+  --rule: #e0dcdf;
+  --accent: #a84300;      /* Radiant orange: ids, links, focus */
+  --accent-soft: #fbe7d8;
+  --done: #1f7a4d;
+  --done-soft: #e1f2e8;
+  --code-bg: #f0edef;
+  --font-display: "Space Grotesk", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161316; --surface: #1f1b1f; --ink: #ece8ec; --muted: #a9a1ac; --rule: #383139;
+    --accent: #ffa15c; --accent-soft: #40291a; --done: #5fd19a; --done-soft: #19352a; --code-bg: #2a242a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161316; --surface: #1f1b1f; --ink: #ece8ec; --muted: #a9a1ac; --rule: #383139;
+  --accent: #ffa15c; --accent-soft: #40291a; --done: #5fd19a; --done-soft: #19352a; --code-bg: #2a242a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.01em; margin: 0; }
+h1 { font-size: 2.1rem; line-height: 1.15; }
+h2 { font-size: 1.45rem; line-height: 1.25; }
+h3 { font-size: 1.02rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.md h3 { margin-top: 1.4em; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 4px; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* index */
+.index { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 32px); overflow-y: auto; }
+@media (max-width: 860px) { .index { position: static; max-height: none; } }
+.totals { display: grid; gap: 6px; padding: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.totals .row { display: flex; justify-content: space-between; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--done); }
+.nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.88rem; }
+.nav a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; color: var(--ink); text-decoration: none; padding: 5px 8px; border-radius: 6px; }
+.nav a:hover { background: var(--code-bg); }
+.nav .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav .count.full { color: var(--done); }
+.nav .phase a { font-weight: 500; }
+.controls { display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; }
+.toggle { display: flex; gap: 8px; align-items: center; }
+.status { font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; background: var(--code-bg); color: var(--muted); }
+.status[data-kind="saved"] { background: var(--done-soft); color: var(--done); }
+.status[data-kind="error"] { background: var(--accent-soft); color: var(--accent); }
+
+/* main */
+main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.hero { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+section.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+@media (max-width: 520px) { section.card { padding: 18px 14px; } }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sec-head .meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.btn { border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 4px 12px; font-size: 0.84rem; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.quiet { border-color: transparent; color: var(--muted); }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+.md { min-width: 0; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p, .md li { max-width: 72ch; }
+.md table { border-collapse: collapse; font-size: 0.88rem; width: 100%; }
+.md th, .md td { border-bottom: 1px solid var(--rule); padding: 6px 8px; text-align: left; vertical-align: top; }
+.md th { font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.scroll { overflow-x: auto; max-width: 100%; }
+.md pre { background: var(--code-bg); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+.md pre code { background: none; padding: 0; }
+
+/* layer diagram: one row per layer, each layer depends only on the rows below it */
+.layers { display: flex; flex-direction: column; gap: 0; margin: 0; }
+.layer { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: stretch; padding: 10px 0; }
+.layer + .layer { border-top: 1px dashed var(--rule); position: relative; }
+.layer + .layer::before { content: "\2193  depends on"; position: absolute; top: -0.72em; left: 96px; margin-left: 12px; padding: 0 8px; background: var(--surface); color: var(--muted); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em; }
+.layer-name { font-family: var(--font-display); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 8px; }
+.layer-mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.mod { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--bg); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mod b { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
+.mod span { font-size: 0.8rem; color: var(--muted); }
+.layers-caption { font-size: 0.84rem; color: var(--muted); margin: 8px 0 0; }
+@media (max-width: 520px) { .layer { grid-template-columns: minmax(0, 1fr); } .layer + .layer::before { left: 0; margin-left: 0; } }
+
+/* checklists */
+.list { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--rule); }
+.item { display: grid; grid-template-columns: 22px 64px minmax(0, 1fr); gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--rule); align-items: start; }
+@media (max-width: 520px) { .item { grid-template-columns: 22px minmax(0, 1fr); } .item .id { grid-column: 2; } .item .body { grid-column: 2; } }
+.item input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--done); }
+.item .id { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.item .body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.item .when { font-size: 0.84rem; color: var(--muted); }
+.item.done .task { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--rule); }
+.item.done .id { color: var(--done); }
+.list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.list-head .meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.empty-note { font-size: 0.86rem; color: var(--muted); padding: 8px 2px; }
+
+/* editing */
+textarea, .edit-row input { width: 100%; font-family: var(--font-mono); font-size: 0.84rem; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 8px; }
+textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
+.edit-row { display: grid; grid-template-columns: 76px minmax(0, 2fr) minmax(0, 1.4fr) auto; gap: 6px; align-items: start; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+@media (max-width: 640px) { .edit-row { grid-template-columns: minmax(0, 1fr) auto; } }
+.edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.notice { font-size: 0.86rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width 0.3s ease; } }
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><main><p class="notice">Loading the design document…</p></main></div></div>
+<script type="application/json" id="state">{"schema": 1, "title": "SwiftRadiant — Design Document", "intro": "**A modern level editor with built-in map compilers for six games, in Swift 6.4 and SwiftUI on Apple Silicon Macs**\n\n| | |\n| --- | --- |\n| Document version | 1.0 (22 December 2026) |\n| Status | Phase 0 complete; Phase 1's plan is next |\n| Repository | `Developer/SwiftRadiant/SwiftRadiant/` |\n| Basis | SwiftF.A.K.K.²'s map compiler at `d106d0e` |\n| First release | 0.1, for Heavy Metal: F.A.K.K.², at the end of Phase 6 |\n\n**What this page is.** The plan and the checklist. Every chunk, test and audit row is a checkbox, ticked only with evidence; ticks save to the page.", "sections": [{"id": "1-summary", "kind": "prose", "title": "1. Summary", "md": "SwiftRadiant is a macOS app for making maps for six games: **Quake, Quake II, Quake III Arena, Heavy Metal: F.A.K.K.², American McGee's Alice and Star Trek: Elite Force II.** The map compilers are part of the app. Choosing a game decides which tools, texture and surface options, entities and compile settings appear.\n\nIt starts from work that is done: SwiftF.A.K.K.²'s compiler, which reproduces the geometry and light of Ritual's own `swamp1` and `homes2evil` bit for bit. That project's planned editor, TIKI viewer and lip-sync tool move here.\n\nVersion 0.1 (Phase 6) makes and plays F.A.K.K.² maps. Version 0.9 (Phase 13) is public and covers the first four games. Version 1.0 (Phase 16) covers all six; Alice and Elite Force II wait for their own Swift ports."}, {"id": "2-goals", "kind": "prose", "title": "2. Goals and non-goals", "md": "**Goals**\n\n* Build new maps, open and change shipped maps, release the app to mappers, and support the owner's Swift ports: all four.\n* The compilers match the original tools first. Modern profiles come after, and never change the faithful ones.\n* Capabilities come from the game. The interface never offers something the open game can't use.\n* An untouched map saves byte for byte.\n\n**Not included**\n\n* Game-code compilers other than QuakeC's (R11); model or texture painting; Windows, Linux and Intel Macs.\n* Code from TrenchBroom or ericw-tools: both are GPL-3, and this project is GPL-2.0-or-later. TrenchBroom's 3D-first way of working and ÜberRadiant's features guide the design; the code is new.\n* Any game's data, or any studio's tools."}, {"id": "3-starting-point", "kind": "prose", "title": "3. Starting point", "md": "* **F.A.K.K.²'s compiler is finished.** It is copied at `d106d0e` and pinned; `check-upstream.sh` reports later changes there.\n* **Elite Force II and Alice have no compiler source.** `ubermap.exe` and `AliceQ3map.exe` are run and their output compared; they are never disassembled, which Ritual's licence forbids.\n* **Elite Force II has strong test data:** three of Ritual's own `.map` sources whose BSPs also shipped, one with 279 terrain pieces.\n* **Alice is close to F.A.K.K.²:** its version 42 differs from version 12 by one number, `cap`, in each entity light, on all 36 retail maps.\n* **The 62 Quake II `.map` files at hand look decompiled,** so they are test inputs, not id's originals. For id's three games the oracle is id's own tools.\n* **Quake's BSP keeps no brushes,** so its shipped maps can only be rebuilt approximately. The other five formats keep theirs.\n* **Not every port can play a map yet.** SwiftQuake and SwiftQuake3 can. Until the others do, Play opens any app the user picks."}, {"id": "4-standards", "kind": "prose", "title": "4. Engineering standards", "md": "SwiftF.A.K.K.²'s standards, unchanged.\n\n### 4.1 Language and compiler\n\n* Swift 6.4, Swift 6 language mode in every target, `ExistentialAny`, `MemberImportVisibility`, `InferIsolatedConformances`, `NonisolatedNonsendingByDefault`.\n* Strict memory safety; `unsafe` only where bytes go to Metal, each use with a comment.\n* Warnings are errors; `swift format lint --strict` is clean.\n* No force unwraps, `try!`, `fatalError`, `@unchecked Sendable` or `nonisolated(unsafe)`.\n* Value types by default; every class is `final`; typed throws on every decoder.\n* Apple frameworks only. SwiftUI for all interface; AppKit only as the thin view that hosts a Metal layer and its input.\n* Metal 4 and Metal Shading Language 4.1, `.metal` files only, pipelines built at setup.\n\n### 4.2 Naming and structure\n\n* Full words; argument labels read as sentences. The games' own vocabulary stays where mappers know it: brush, patch, `TIKI`, detail, area portal.\n* One primary type per file. Files under about 300 lines, functions under about 40, modules under about 10,000.\n* A Quick Help comment on every declaration. Comments that follow original code name its file and function.\n* An SPDX header on every file.\n\n### 4.3 Errors\n\nDecoders throw `MalformedDataError(file:section:offset:reason:)`. Nothing read from a game or a map can crash the app.\n\n### 4.4 Concurrency\n\nParallel work gives the same bytes as serial work, and a test proves it for each stage. Documents, profiles and compile inputs are `Sendable` values, so a compile never blocks editing.\n\n### 4.5 Tests\n\nSwift Testing only. Tags: `.retailData`, `.parity`, `.gpu`, `.long`. Synthetic fixtures are built in the test. Each gate runs its tests once under Thread Sanitizer."}, {"id": "5-architecture", "kind": "prose", "title": "5. Architecture", "md": "```layers\nApp | SwiftRadiant: the macOS app, SwiftUI | radianttool: every compiler and check from the command line\nInterface | RadiantInterface: windows, inspectors, browsers\nEditing | RadiantEditor: session, selection, tools, undo, issue checks, no interface | RadiantRenderer: Metal 4 viewports\nCompilers | RadiantTech3Compiler: Quake III, FAKK2, Alice, EF2 | RadiantQuake2Compiler | RadiantQuakeCompiler | RadiantBotCompiler: .aas files | RadiantDecompiler\nGames | RadiantGames: one profile per game | RadiantEntities: .def, .fgd, QUAKED comments\nData | RadiantMap: .map files | RadiantBSP | RadiantCollision: traces, visibility | RadiantGeometry | RadiantShaders | RadiantModels | RadiantImages\nBase | RadiantFileSystem: PK3, PAK, WAD, folders | RadiantFoundation\n```\n\nA module joins the package in the phase that first gives it code.\n\n**Game profiles drive everything.** `GameProfile` is a `Sendable` value holding file formats, search paths, capabilities, surface and content flags, entity sources, compile stages with typed options, and launch settings. Views and tools ask the profile what it offers. None of them tests which game is open, and `check-game-gating.sh` fails if one does.\n\n**Documents.** `MapDocument` is an immutable value. A `@MainActor @Observable` session holds the current one; undo keeps earlier values, which share storage. Viewports, checks and compilers receive snapshots.\n\n**Compilers** run in the app, with progress and cancellation. The F.A.K.K.² compiler stays exact; Quake III, Alice and Elite Force II become dialects of it, and the F.A.K.K.² comparison runs again after every shared change. Quake and Quake II get their own ports."}, {"id": "6-capabilities", "kind": "prose", "title": "6. What each game can do", "md": "| | Quake | Quake II | Quake III | FAKK2 | Alice | EF2 |\n| --- | --- | --- | --- | --- | --- | --- |\n| BSP | 29 | 38 | 46 | FAKK 12 | FAKK 42 | EF2! 20 |\n| Textures | WAD | WAL | shaders | shaders | shaders | shaders |\n| Curved patches | – | – | ✓ | ✓ | ✓ | ✓ |\n| Terrain | – | – | – | – | – | ✓ |\n| Detail brushes, area portals | – | ✓ | ✓ | ✓ | ✓ | ✓ |\n| Per-face light and subdivision | – | light value | – | ✓ | to confirm | to confirm |\n| Models | MDL | MD2 | MD3 | TIKI | TIKI | TIKI |\n| Stages | bsp, vis, light | bsp, vis, rad | bsp, vis, light, aas | bsp, vis, light | bsp, vis, light | bsp, vis, light, aas |\n\nThe profiles are the source of this table once Phase 1 lands, and a test compares the two."}, {"id": "7-work", "kind": "prose", "title": "7. How the work is run", "md": "### 7.1 Phases\n\n| Phase | Delivers | Depends on |\n| --- | --- | --- |\n| [0 · Project foundation](#phase-0) | Repository, package, scripts, copied compiler, reference tools | — |\n| [1 · Games and files](#phase-1) | Four game profiles, archives, images, entity definitions | 0 |\n| [2 · Map documents](#phase-2) | `.map` dialects, documents, undo | 1 |\n| [3 · Viewports](#phase-3) | Metal viewports and the app's window | 2 |\n| [4 · Core editing](#phase-4) | Draw, select, move, clip, texture, entities | 3 |\n| [5 · Advanced editing](#phase-5) | Vertices, CSG, patches, UV, layers | 4 |\n| [6 · Compile and play: version 0.1](#phase-6) | Compile window, leaks, Play | 4 |\n| [7 · Retail maps](#phase-7) | BSP viewer, decompiler | 6 |\n| [8 · Quake III Arena](#phase-8) | `q3map` dialect, `.aas` | 7 |\n| [9 · Quake II](#phase-9) | `qbsp3`, `qvis3`, `qrad3` | 7 |\n| [10 · Quake](#phase-10) | `qbsp`, `light`, `vis` | 7 |\n| [11 · Modern profiles](#phase-11) | Modern light and formats | 8, 9, 10 |\n| [12 · TIKI viewer and lip-sync](#phase-12) | Two more windows | 3 |\n| [13 · Public release 0.9](#phase-13) | Signed release for four games | 6 to 11 |\n| [14 · Alice](#phase-14) | Alice | 13, SwiftAlice |\n| [15 · Elite Force II](#phase-15) | Elite Force II | 13, a Swift port of EF2 |\n| [16 · Release 1.0](#phase-16) | All six games | 14, 15 |\n\n### 7.2 The test rule\n\nA phase's gate runs only that phase's tests: the test files added or changed since the last `Phase N:` commit. Nothing that passed is run again, except the F.A.K.K.² comparison after a change to shared compiler code. Anything long is tagged `.long` and runs when a phase's own row needs it or the owner asks.\n\n### 7.3 The gate rule\n\n1. Implement the phase's chunks; tick each when its code and tests are in.\n2. Run `Scripts/verify.sh`, and `Scripts/parity.sh --game \u003cgame>` where the phase touches a compiler.\n3. Run the standard audit and the phase's own audit rows; fix what they find.\n4. Tick every row with its evidence, and write `Docs/audit-phaseN.md`.\n5. Refresh `Docs/DesignDoc.html` from this page, and commit `Phase N: \u003cname>` after the owner confirms. Push only when the owner says.\n\n### 7.4 Bugs in the original tools\n\nA bug found in id's code, or in code built on it, goes to the owner with ways to fix it. The decision and its test are recorded in `Docs/BUGS.md`.\n\n### 7.5 Standard audit\n\n| Id | Check |\n| --- | --- |\n| S1 | Swift 6 mode, zero warnings, Debug and Release, arm64 |\n| S2 | `swift format lint --strict` clean |\n| S3 | No force unwraps, `try!`, `fatalError`, `@unchecked Sendable`, `nonisolated(unsafe)` |\n| S4 | No C idioms: values, enums, option sets and typed errors instead |\n| S5 | Names read as intent |\n| S6 | Files under about 300 lines, functions under about 40, modules under about 10,000 |\n| S7 | Decoders check bounds; errors name file, section and offset |\n| S8 | Tests cover success, malformed input and boundaries, and only this phase's chunks |\n| S9 | SPDX header on every file; no game's bytes committed |\n| S10 | Apple frameworks only; comments on original behaviour cite its file |\n| S11 | No view or tool names a game |"}, {"id": "8-oracles", "kind": "prose", "title": "8. Oracles", "md": "| Game | Compared with | How |\n| --- | --- | --- |\n| FAKK2 | `fakktool` at `d106d0e`, itself equal to Ritual's `swamp1` and `homes2evil` | The same bytes |\n| Quake III | id's `q3map` and `bspc`, built from source | Section by section |\n| Quake II | id's `qbsp3`, `qvis3`, `qrad3`, built from source | Section by section |\n| Quake | id's `qbsp`, `light`, `vis`, built from source | Section by section |\n| Alice | `AliceQ3map.exe`, run in CrossOver | Section by section |\n| Elite Force II | Three retail pairs; `ubermap.exe`, run in CrossOver | Section by section |\n\n`Reference/build.py` compiles id's tools for arm64 with `-ffp-contract=off`, so fused multiply-add can't hide a difference, and with a 32-bit `long`, as the tools expect. Their source folders are only read; changes are patches in `Reference/patches`.\n\nWhere a compile can't be matched exactly, the owner sees measured differences and sets the tolerance. Every compiler comparison ends with 100,000 collision traces through both maps."}, {"id": "phase-0", "kind": "phase", "phase": 0, "title": "Phase 0 — Project foundation", "md": "**Goal.** A repository that builds the copied F.A.K.K.² compiler under every standard, and the original tools to compare the later compilers with.\n\n**Oracle.** `fakktool` at `d106d0e`, whose output equals Ritual's; id's tools reproducing their own output.", "chunks": [{"id": "0.1", "task": "Folder and repository: `Developer/SwiftRadiant/SwiftRadiant/`, GPL-2.0-or-later, `NOTICE`, `README`; the working notes stay outside the repository", "done": true}, {"id": "0.2", "task": "Package: the module table of §5 for the modules that have code, `swift-tools-version: 6.4`, macOS 27, arm64 only; layering enforced by target dependencies", "done": true}, {"id": "0.3", "task": "Copied code: the compiler, and the parts of the foundation, file system, images, shaders, BSP, TIKI and collision modules it and its tests need, from SwiftF.A.K.K.² at `d106d0e`; one row per file in `Docs/UPSTREAM.md`", "done": true}, {"id": "0.4", "task": "`RadiantFileSystem` without the console: `GameFolders` names roots, games and a language; `GameFiles` is a read-only value that any task may share", "done": true}, {"id": "0.5", "task": "`radianttool compile --game fakk2` replaces `fakktool compile`", "done": true}, {"id": "0.6", "task": "XcodeGen `project.yml` with the `SwiftRadiant` app; its scheme runs every test target", "done": true}, {"id": "0.7", "task": "`Scripts/verify.sh` with the lint, import, upstream, game-gating, test-target and project checks run at once, then the builds and the phase's tests", "done": true}, {"id": "0.8", "task": "`Scripts/check-game-gating.sh`: fails if a view or an editing tool names a game", "done": true}, {"id": "0.9", "task": "`Reference/`: id's Quake, Quake II and Quake III tools built from their source with `-ffp-contract=off` and patches in `Reference/patches`; `Scripts/parity.sh --game \u003cgame>`", "done": true}, {"id": "0.10", "task": "`Docs/BUGS.md`: the known bugs of the original tools and the owner's decision on each", "done": true}], "tests": [{"id": "T0.1", "task": "**Proves 0.3 and 0.4.** The copied tests pass, optimised and under Thread Sanitizer", "doneWhen": "Every suite passes; retail suites run, not skip", "done": true}, {"id": "T0.2", "task": "**Proves 0.5.** `parity.sh --game fakk2`: `swamp1.bak` and `homes2evil.map` compiled by both tools", "doneWhen": "The same bytes", "done": true}, {"id": "T0.3", "task": "**Proves 0.7.** The import, upstream and phase-test scripts on planted faults", "doneWhen": "Each fault is named", "done": true}, {"id": "T0.4", "task": "**Proves 0.8.** `check-game-gating.sh` on a planted game test and on a comment", "doneWhen": "The test is named, the comment is not", "done": true}, {"id": "T0.5", "task": "**Proves 0.9.** id's tools for the three games build and compile a small room twice", "doneWhen": "The same bytes both times", "done": true}], "audit": [{"id": "A0.1", "task": "Standard audit S1–S11 passes", "done": true}, {"id": "A0.2", "task": "SwiftF.A.K.K.²'s working tree shows no change from this work", "done": true}, {"id": "A0.3", "task": "No retail file, and no file of Ritual's, is in the repository", "done": true}], "gate": "**Exit gate.** `verify.sh` and `parity.sh` pass, `Docs/audit-phase0.md` is written, and the owner confirms the commit."}, {"id": "phase-1", "kind": "phase", "phase": 1, "title": "Phase 1 — Games and files", "md": "**Goal.** The app knows the first four games: where each is installed, what it can do, and how to read its files.\n\n**Oracle.** Every pak of the four games; their Swift ports' readers.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "1.1", "task": "`RadiantGames`: `GameProfile`, a `Sendable` value with formats, search paths, capabilities, surface and content flags, entity sources, compile stages and launch settings; profiles for FAKK2, Quake III, Quake II and Quake", "done": false}, {"id": "1.2", "task": "PAK and WAD archives beside PK3, under one search path", "done": false}, {"id": "1.3", "task": "WAL, MIP, PCX and JPEG images, and palettes, beside TGA and FTX", "done": false}, {"id": "1.4", "task": "Entity definitions: `.def`, `.fgd` and QUAKED comments, read into one model", "done": false}, {"id": "1.5", "task": "Game-folder setup in the app, with each folder checked and remembered", "done": false}], "tests": [{"id": "T1.1", "task": "Every retail pak of the four games lists, and its images decode", "doneWhen": "No file fails, or each failure is explained", "done": false}, {"id": "T1.2", "task": "One test walks every game and every capability against §6's table", "doneWhen": "The table and the profiles agree", "done": false}], "audit": [{"id": "A1.1", "task": "Standard audit S1–S11 passes", "done": false}, {"id": "A1.2", "task": "No view names a game", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-2", "kind": "phase", "phase": 2, "title": "Phase 2 — Map documents", "md": "**Goal.** Every dialect of `.map` the first four games use can be read, changed, undone and saved.\n\n**Oracle.** The `.map` files on disk for those games.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "2.1", "task": "Dialects: classic, Valve 220, Quake II flags, brush primitives, patches, Ritual's face settings", "done": false}, {"id": "2.2", "task": "`MapDocument`, an immutable value; saving rewrites only the objects that changed", "done": false}, {"id": "2.3", "task": "`EditorSession` with undo that keeps earlier values, which share storage", "done": false}, {"id": "2.4", "task": "Layers and groups in the `_tb_` keys TrenchBroom documents, so maps move between both editors", "done": false}], "tests": [{"id": "T2.1", "task": "Every source map on disk is read and saved", "doneWhen": "The same bytes", "done": false}, {"id": "T2.2", "task": "An edit, then undo, then save", "doneWhen": "The same bytes", "done": false}], "audit": [{"id": "A2.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-3", "kind": "phase", "phase": 3, "title": "Phase 3 — Viewports", "md": "**Goal.** A map can be seen: one 3D view and up to three 2D views.\n\n**Oracle.** Hashed frames; the largest F.A.K.K.² source.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "3.1", "task": "`RadiantRenderer`: Metal 4, pipelines built at setup, `.metal` files only", "done": false}, {"id": "3.2", "task": "Brush and patch geometry, textured; TIKI, MD3, MD2 and MDL models", "done": false}, {"id": "3.3", "task": "Grids, 2D wireframes, cameras and picking", "done": false}, {"id": "3.4", "task": "The app's window: viewports, map list, inspector and status bar, all SwiftUI around a thin Metal host view", "done": false}], "tests": [{"id": "T3.1", "task": "Pinned frames of synthetic maps", "doneWhen": "Equal hashes", "done": false}, {"id": "T3.2", "task": "The largest F.A.K.K.² source in the running app", "doneWhen": "60 frames a second", "done": false}], "audit": [{"id": "A3.1", "task": "Standard audit S1–S11 passes", "done": false}, {"id": "A3.2", "task": "Metal validation is silent", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-4", "kind": "phase", "phase": 4, "title": "Phase 4 — Core editing", "md": "**Goal.** A room can be built by hand.\n\n**Oracle.** Tool fixtures; the running app.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "4.1", "task": "Draw, select, move, resize, rotate, clip", "done": false}, {"id": "4.2", "task": "Texture tools and the texture browser", "done": false}, {"id": "4.3", "task": "Entity inspector driven by the game's definitions; entity and model browsers", "done": false}, {"id": "4.4", "task": "Grid, snapping, keyboard shortcuts, copy and paste", "done": false}], "tests": [{"id": "T4.1", "task": "Each tool against fixtures of a map before and after", "doneWhen": "Equal maps", "done": false}, {"id": "T4.2", "task": "A room built by hand in the running app, saved and compiled", "doneWhen": "It compiles without a leak", "done": false}], "audit": [{"id": "A4.1", "task": "Standard audit S1–S11 passes", "done": false}, {"id": "A4.2", "task": "Every control has a label and a keyboard path", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-5", "kind": "phase", "phase": 5, "title": "Phase 5 — Advanced editing", "md": "**Goal.** The tools a finished map needs.\n\n**Oracle.** CSG and patch fixtures.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "5.1", "task": "Vertex, edge and face editing", "done": false}, {"id": "5.2", "task": "CSG: hollow, merge, subtract, intersect", "done": false}, {"id": "5.3", "task": "Patches: caps, bevels, cylinders, thicken, bend", "done": false}, {"id": "5.4", "task": "UV editor", "done": false}, {"id": "5.5", "task": "Layers, groups and an issue browser with fixes", "done": false}], "tests": [{"id": "T5.1", "task": "CSG and patch operations against fixtures", "doneWhen": "Equal results", "done": false}, {"id": "T5.2", "task": "Each issue check on a map that has the issue", "doneWhen": "Found, and its fix clears it", "done": false}], "audit": [{"id": "A5.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-6", "kind": "phase", "phase": 6, "title": "Phase 6 — Compile and play: version 0.1", "md": "**Goal.** A new F.A.K.K.² map goes from nothing to playing without leaving the app.\n\n**Oracle.** `parity.sh --game fakk2`; the running game.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "6.1", "task": "Compile window: stages and options from the game's profile, progress, cancel, messages that select what they name", "done": false}, {"id": "6.2", "task": "Leak trail and portals drawn in the viewport", "done": false}, {"id": "6.3", "task": "Play: launches the game, a Swift port or an app of the owner's choice, a CrossOver bottle included", "done": false}, {"id": "6.4", "task": "Autosave, and recovery after a crash", "done": false}], "tests": [{"id": "T6.1", "task": "A new map is built, compiled and played", "doneWhen": "Walked in the game", "done": false}, {"id": "T6.2", "task": "A map with a leak", "doneWhen": "The trail leads to it", "done": false}], "audit": [{"id": "A6.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes, and the owner has played a map made with it."}, {"id": "phase-7", "kind": "phase", "phase": 7, "title": "Phase 7 — Retail maps", "md": "**Goal.** Shipped maps open, for study or as a start for a new one.\n\n**Oracle.** Collision traces: the shipped map against its recompiled copy.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "7.1", "task": "BSP viewer: surfaces, brushes, leaves, visibility, lightmaps, entities", "done": false}, {"id": "7.2", "task": "`RadiantDecompiler`, based on id's `bspc`, for F.A.K.K.² first", "done": false}], "tests": [{"id": "T7.1", "task": "Decompile, recompile, then 100,000 traces", "doneWhen": "The same hits, within the tolerance the phase's plan sets", "done": false}], "audit": [{"id": "A7.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-8", "kind": "phase", "phase": 8, "title": "Phase 8 — Quake III Arena", "md": "**Goal.** Quake III's maps, bots included.\n\n**Oracle.** id's `q3map` and `bspc`, built from source.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "8.1", "task": "id's `q3map` as a dialect of `RadiantTech3Compiler`", "done": false}, {"id": "8.2", "task": "`RadiantBotCompiler`: `.aas` files as `bspc` makes them", "done": false}, {"id": "8.3", "task": "Decompiler for version 46", "done": false}, {"id": "8.4", "task": "Launch in SwiftQuake3", "done": false}], "tests": [{"id": "T8.1", "task": "Every section of the BSP and the `.aas` against id's tools", "doneWhen": "Equal, or a measured tolerance the owner accepts", "done": false}, {"id": "T8.2", "task": "The F.A.K.K.² comparison, again", "doneWhen": "The same bytes", "done": false}], "audit": [{"id": "A8.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-9", "kind": "phase", "phase": 9, "title": "Phase 9 — Quake II", "md": "**Goal.** Quake II's maps.\n\n**Oracle.** id's `qbsp3`, `qvis3` and `qrad3`, built from source.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "9.1", "task": "`RadiantQuake2Compiler`: `qbsp3`, `qvis3`, `qrad3`", "done": false}, {"id": "9.2", "task": "Face light values and flags in the inspector", "done": false}, {"id": "9.3", "task": "Decompiler for version 38", "done": false}], "tests": [{"id": "T9.1", "task": "Every section of the BSP against id's tools", "doneWhen": "Equal, or a measured tolerance the owner accepts", "done": false}], "audit": [{"id": "A9.1", "task": "Standard audit S1–S11 passes", "done": false}, {"id": "A9.2", "task": "The precision `qbsp3` is compared at (id's makefile asks for doubles) is settled", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-10", "kind": "phase", "phase": 10, "title": "Phase 10 — Quake", "md": "**Goal.** Quake's maps.\n\n**Oracle.** id's `qbsp`, `light` and `vis`, built from source.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "10.1", "task": "`RadiantQuakeCompiler`: `qbsp`, `light`, `vis`", "done": false}, {"id": "10.2", "task": "WAD browser", "done": false}, {"id": "10.3", "task": "An approximate decompiler: version 29 keeps no brushes", "done": false}, {"id": "10.4", "task": "Launch in SwiftQuake", "done": false}, {"id": "10.5", "task": "A QuakeC compiler after id's `qcc`, and `qcc` among the reference tools (R11)", "done": false}], "tests": [{"id": "T10.1", "task": "Every section of the BSP against id's tools", "doneWhen": "Equal, or a measured tolerance the owner accepts", "done": false}, {"id": "T10.2", "task": "**Proves 10.5.** The same QuakeC source compiled by id's `qcc` and ours", "doneWhen": "The same `progs.dat`", "done": false}], "audit": [{"id": "A10.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-11", "kind": "phase", "phase": 11, "title": "Phase 11 — Modern profiles", "md": "**Goal.** Better results than the original tools, for those who want them.\n\n**Oracle.** The faithful profiles, unchanged; the Swift ports.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "11.1", "task": "Quake III: bounced light and the `q3map2` features the owner picks", "done": false}, {"id": "11.2", "task": "Quake: BSP2 and coloured light", "done": false}, {"id": "11.3", "task": "Others as the owner chooses", "done": false}], "tests": [{"id": "T11.1", "task": "Every faithful comparison, again", "doneWhen": "Unchanged", "done": false}, {"id": "T11.2", "task": "Each modern profile's map in its port", "doneWhen": "Loads and plays", "done": false}], "audit": [{"id": "A11.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-12", "kind": "phase", "phase": 12, "title": "Phase 12 — TIKI viewer and lip-sync", "md": "**Goal.** SwiftF.A.K.K.²'s planned Tracks V and L, as windows of this app.\n\n**Oracle.** Shipped `.tik` and `.lip` files.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "12.1", "task": "TIKI viewer: animations, tags, surfaces, commands", "done": false}, {"id": "12.2", "task": "Lip-sync: `.lip` files from speech, and an editor for them", "done": false}], "tests": [{"id": "T12.1", "task": "Every shipped `.lip` file read and written", "doneWhen": "The same bytes", "done": false}], "audit": [{"id": "A12.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-13", "kind": "phase", "phase": 13, "title": "Phase 13 — Public release 0.9", "md": "**Goal.** Mappers can use it for the first four games.\n\n**Oracle.** A clean Mac.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "13.1", "task": "User guide and a sample map for each game", "done": false}, {"id": "13.2", "task": "Signing and notarisation", "done": false}, {"id": "13.3", "task": "Accessibility and performance pass", "done": false}], "tests": [{"id": "T13.1", "task": "A clean Mac installs it and builds a map for each game", "doneWhen": "All four play", "done": false}], "audit": [{"id": "A13.1", "task": "Standard audit S1–S11 passes", "done": false}, {"id": "A13.2", "task": "Nothing in the release belongs to a game", "done": false}], "gate": "**Exit gate.** The gate passes and the owner publishes it."}, {"id": "phase-14", "kind": "phase", "phase": 14, "title": "Phase 14 — Alice", "md": "**Goal.** American McGee's Alice, once SwiftAlice can load a map.\n\n**Oracle.** `AliceQ3map.exe`, run and never disassembled; all 36 retail maps.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "14.1", "task": "Profile; the version 42 dialect and its light `cap`", "done": false}, {"id": "14.2", "task": "Decompiler", "done": false}, {"id": "14.3", "task": "Launch in SwiftAlice", "done": false}], "tests": [{"id": "T14.1", "task": "All 36 retail maps are read", "doneWhen": "No error", "done": false}, {"id": "T14.2", "task": "Maps compiled by both tools", "doneWhen": "Equal, or a measured tolerance the owner accepts", "done": false}], "audit": [{"id": "A14.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-15", "kind": "phase", "phase": 15, "title": "Phase 15 — Elite Force II", "md": "**Goal.** Star Trek: Elite Force II, once a Swift port can load a map.\n\n**Oracle.** `ubermap.exe`, run and never disassembled; the three of Ritual's sources that shipped as BSPs.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "15.1", "task": "Profile; the version 20 format, read with the port's findings", "done": false}, {"id": "15.2", "task": "The `ubermap` dialect", "done": false}, {"id": "15.3", "task": "Terrain sculpting and painting", "done": false}, {"id": "15.4", "task": "`.aas` files; decompiler", "done": false}], "tests": [{"id": "T15.1", "task": "The three retail pairs", "doneWhen": "Equal, or a measured tolerance the owner accepts", "done": false}], "audit": [{"id": "A15.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner confirms."}, {"id": "phase-16", "kind": "phase", "phase": 16, "title": "Phase 16 — Release 1.0", "md": "**Goal.** All six games.\n\n**Oracle.** The 0.9 checks, for all six.\n\nThese chunks are an outline. The phase gets its own detailed plan, approved by the owner, before work starts.", "chunks": [{"id": "16.1", "task": "Guide and sample maps for Alice and Elite Force II", "done": false}, {"id": "16.2", "task": "The 0.9 checks again, for all six games", "done": false}], "tests": [{"id": "T16.1", "task": "A clean Mac installs it and builds a map for each game", "doneWhen": "All six play", "done": false}], "audit": [{"id": "A16.1", "task": "Standard audit S1–S11 passes", "done": false}], "gate": "**Exit gate.** The gate passes and the owner publishes it."}, {"id": "9-risks", "kind": "prose", "title": "9. Risks", "md": "| Risk | Response |\n| --- | --- |\n| Elite Force II's format and compiler are undocumented | Its Swift port reads the format first, and this project reuses the findings. If exact output is out of reach, the owner sets a tolerance |\n| A shared compiler change breaks F.A.K.K.²'s exact match | The F.A.K.K.² comparison runs after every shared change |\n| The scope is very large | Version 0.1 is useful for one game, and each later game is a usable step |\n| The Alice and Elite Force II ports arrive late | Version 0.9 doesn't need them; Phases 14 and 15 move freely |\n| SwiftF.A.K.K.² keeps changing | The copy is pinned, and `check-upstream.sh` reports drift |\n| Ritual's licence | Its tools are only run, and no file of Ritual's enters the repository |\n| id's tools behave differently on a 64-bit Mac than on the machines they shipped for | The reference build corrects what is known; each difference found is patched and recorded |"}, {"id": "10-ledger", "kind": "prose", "title": "10. Deferred tests", "md": "Tests copied with `.long` were proved in SwiftF.A.K.K.² at `d106d0e`. They run here when a phase changes the code they cover."}, {"id": "11-decisions", "kind": "prose", "title": "11. Decisions", "md": "Made on 22 December 2026.\n\n| # | Decision | By |\n| --- | --- | --- |\n| R1 | **Its own repository.** The editor leaves SwiftF.A.K.K.², whose code and design document stay untouched until its current code changes are done | Owner |\n| R2 | **The name is SwiftRadiant,** and so is the folder's | Owner |\n| R3 | **Order of games:** FAKK2, Quake III, Quake II, Quake; Alice and Elite Force II last, after their Swift ports | Owner |\n| R4 | **Compilers are faithful first,** modern after | Owner |\n| R5 | **Four uses:** new maps, shipped maps, a release for mappers, support for the Swift ports | Owner |\n| R6 | The TIKI viewer and lip-sync tool move here with the editor | Plan, approved |\n| R7 | Bot files are in scope, so `bspc` is one of the built-in compilers | Plan, approved |\n| R8 | `RadiantCollision` joins the module table: the compiler's tests and Phase 7 need its traces | Phase 0 |\n| R9 | `RadiantTech3Compiler` is about 11,400 lines, over the 10,000 guideline, and stays whole while it must equal its original. Phase 8 decides how to split it when the Quake III dialect lands | Phase 0 |\n| R10 | id's `qbsp3` is built with double-precision vectors, as id's own makefile does; the other tools use single precision | Phase 0 |\n| R11 | **A QuakeC compiler** joins Phase 10, after id's `qcc`. The other games' code stays out: `lcc`'s licence conflicts with the GPL, and the rest needs a full C or C++ compiler | Owner |"}]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script id="app-script">(function () {
+  "use strict";
+  var PAGE_TITLE = 'SwiftRadiant Design';
+  var EYEBROW = 'Design document · A level editor for six games, in Swift 6.4 on Apple Silicon';
+  var FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap';
+  var MARKED = 'https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js';
+  var SCRIPT_END = '</' + 'script>';
+
+  var state = JSON.parse(document.getElementById('state').textContent);
+  var app = document.getElementById('app');
+  var artifact = null;          // namespace once the viewer grants it
+  var writable = false;         // becomes true when the namespace resolves; false after a read-only rejection
+  var editing = {};             // section id -> draft
+  var saveTimer = null;
+  var status = { kind: 'idle', text: 'Connecting…' };
+  var openOnly = false;
+  try { openOnly = localStorage.getItem('swiftradiant-open-only') === '1'; } catch (e) { /* storage unavailable */ }
+
+  // ---------------------------------------------------------------- text helpers
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function safeHref(href) {
+    href = String(href || '');
+    return /^https:\/\//i.test(href) || /^#[A-Za-z0-9_-]+$/.test(href) ? href : null;
+  }
+  // A ```layers block draws the module stack: one line per layer, "Layer | Module: what it does | Module: …".
+  function layersHtml(src) {
+    var h = '<div class="layers" role="img" aria-label="Module layers, top to bottom; each layer depends only on the layers below it">';
+    String(src || '').split('\n').forEach(function (line) {
+      var parts = line.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
+      if (parts.length < 2) { return; }
+      h += '<div class="layer"><div class="layer-name">' + esc(parts[0]) + '</div><div class="layer-mods">';
+      parts.slice(1).forEach(function (p) {
+        var cut = p.indexOf(':');
+        var name = cut < 0 ? p : p.slice(0, cut).trim();
+        var what = cut < 0 ? '' : p.slice(cut + 1).trim();
+        h += '<div class="mod"><b>' + esc(name) + '</b>' + (what ? '<span>' + esc(what) + '</span>' : '') + '</div>';
+      });
+      h += '</div></div>';
+    });
+    return h + '</div>';
+  }
+  var renderer = null;
+  function setupMarked() {
+    if (!window.marked || renderer) { return; }
+    renderer = new window.marked.Renderer();
+    renderer.html = function (html) { return esc(typeof html === 'string' ? html : (html && html.text) || ''); };
+    renderer.image = function (href, title, text) { return esc(typeof href === 'object' ? href.text : text); };
+    renderer.link = function (href, title, text) {
+      if (typeof href === 'object' && href) { text = href.text; title = href.title; href = href.href; }
+      var ok = safeHref(href);
+      if (!ok) { return '<span>' + text + '</span>'; }
+      return ok.charAt(0) === '#' ? '<a href="' + esc(ok) + '">' + text + '</a>' : '<a href="' + esc(ok) + '" target="_blank" rel="noopener">' + text + '</a>';
+    };
+    renderer.code = function (code, lang) {
+      if (typeof code === 'object' && code) { lang = code.lang; code = code.text; }
+      if ((lang || '').trim() === 'layers') { return layersHtml(code); }
+      return '<pre><code>' + esc(code) + '</code></pre>';
+    };
+    renderer.table = function (header, body) {
+      if (typeof header === 'object' && header && header.header) { return false; }
+      return '<div class="scroll"><table><thead>' + header + '</thead><tbody>' + body + '</tbody></table></div>';
+    };
+  }
+  function md(src) {
+    setupMarked();
+    if (renderer) {
+      try { return window.marked.parse(String(src || ''), { renderer: renderer, gfm: true, async: false }); } catch (e) { /* fall through */ }
+    }
+    return String(src || '').split(/\n{2,}/).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+  }
+  function inline(src) {
+    setupMarked();
+    if (renderer) {
+      try { return window.marked.parseInline(String(src || ''), { renderer: renderer, async: false }); } catch (e) { /* fall through */ }
+    }
+    return esc(src);
+  }
+
+  // ---------------------------------------------------------------- counts
+  function lists() { return [['chunks', 'Chunks'], ['tests', 'Tests'], ['audit', 'Audit']]; }
+  function tally(sec) {
+    var done = 0, total = 0;
+    lists().forEach(function (l) { (sec[l[0]] || []).forEach(function (it) { total++; if (it.done) { done++; } }); });
+    return { done: done, total: total };
+  }
+  function totals() {
+    var t = { chunks: [0, 0], tests: [0, 0], audit: [0, 0] };
+    state.sections.forEach(function (s) {
+      if (s.kind !== 'phase') { return; }
+      ['chunks', 'tests', 'audit'].forEach(function (k) { (s[k] || []).forEach(function (it) { t[k][1]++; if (it.done) { t[k][0]++; } }); });
+    });
+    return t;
+  }
+  function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+
+  // ---------------------------------------------------------------- render
+  function render() {
+    var scrollY = window.scrollY;
+    var t = totals();
+    var h = '<div class="wrap">';
+    h += '<aside class="index" aria-label="Contents and progress">';
+    h += '<div class="totals">';
+    [['chunks', 'Chunks'], ['tests', 'Tests'], ['audit', 'Audit items']].forEach(function (k) {
+      var v = t[k[0]];
+      h += '<div class="row"><span>' + k[1] + '</span><span>' + v[0] + ' / ' + v[1] + '</span></div>';
+      h += '<div class="bar" role="progressbar" aria-label="' + k[1] + ' done" aria-valuemin="0" aria-valuemax="' + v[1] + '" aria-valuenow="' + v[0] + '"><i style="width:' + pct(v[0], v[1]) + '%"></i></div>';
+    });
+    h += '</div>';
+    h += '<div class="controls">';
+    h += '<label class="toggle"><input type="checkbox" id="open-only"' + (openOnly ? ' checked' : '') + '> Show open items only</label>';
+    h += '<div class="status" id="save-status" data-kind="' + esc(status.kind) + '" role="status">' + esc(status.text) + '</div>';
+    h += '</div>';
+    h += '<ul class="nav">';
+    state.sections.forEach(function (s) {
+      if (s.kind === 'phase') {
+        var c = tally(s);
+        h += '<li class="phase"><a href="#' + esc(s.id) + '"><span>' + esc(s.title.replace(/ — .*/, '')) + ' · ' + esc(s.title.replace(/^(Phase \d+|Track [A-Z]) — /, '')) + '</span><span class="count' + (c.total && c.done === c.total ? ' full' : '') + '">' + c.done + '/' + c.total + '</span></a></li>';
+      } else {
+        h += '<li><a href="#' + esc(s.id) + '"><span>' + esc(s.title) + '</span><span></span></a></li>';
+      }
+    });
+    h += '</ul></aside>';
+
+    h += '<main>';
+    h += '<header class="hero"><div class="eyebrow">' + esc(EYEBROW) + '</div><h1>' + esc(state.title) + '</h1>';
+    h += '<div class="md">' + md(state.intro) + '</div>';
+    if (state.savedAt) { h += '<p class="notice">Last saved from this page ' + esc(new Date(state.savedAt).toLocaleString()) + '.</p>'; }
+    h += '</header>';
+    state.sections.forEach(function (s) { h += s.kind === 'phase' ? phaseHtml(s) : proseHtml(s); });
+    h += '</main></div>';
+    app.innerHTML = h;
+    window.scrollTo(0, scrollY);
+  }
+
+  function editButton(s) {
+    if (!writable) { return ''; }
+    return editing[s.id] ? '' : '<button class="btn quiet" data-act="edit" data-sec="' + esc(s.id) + '">Edit</button>';
+  }
+
+  function proseHtml(s) {
+    var h = '<section class="card" id="' + esc(s.id) + '"><div class="sec-head"><h2>' + esc(s.title) + '</h2>' + editButton(s) + '</div>';
+    if (editing[s.id]) {
+      var d = editing[s.id];
+      h += '<label class="notice" for="edit-title-' + esc(s.id) + '">Heading</label><div class="edit-row" style="grid-template-columns:1fr"><input id="edit-title-' + esc(s.id) + '" data-field="title" data-sec="' + esc(s.id) + '" value="' + esc(d.title) + '"></div>';
+      h += '<label class="notice" for="edit-md-' + esc(s.id) + '">Text (Markdown)</label><textarea id="edit-md-' + esc(s.id) + '" data-field="md" data-sec="' + esc(s.id) + '">' + esc(d.md) + '</textarea>';
+      h += editActions(s);
+    } else {
+      h += '<div class="md">' + md(s.md) + '</div>';
+    }
+    return h + '</section>';
+  }
+
+  function phaseHtml(s) {
+    var c = tally(s);
+    var h = '<section class="card" id="' + esc(s.id) + '"><div class="sec-head"><h2>' + esc(s.title) + '</h2><span class="meta">' + c.done + ' of ' + c.total + ' checked</span>' + editButton(s) + '</div>';
+    h += '<div class="bar"><i style="width:' + pct(c.done, c.total) + '%"></i></div>';
+    if (editing[s.id]) {
+      var d = editing[s.id];
+      h += '<label class="notice" for="edit-md-' + esc(s.id) + '">Goal and notes (Markdown)</label><textarea id="edit-md-' + esc(s.id) + '" data-field="md" data-sec="' + esc(s.id) + '" style="min-height:120px">' + esc(d.md) + '</textarea>';
+      lists().forEach(function (l) {
+        h += '<h3>' + l[1] + '</h3>';
+        (d[l[0]] || []).forEach(function (it, i) {
+          h += '<div class="edit-row">';
+          h += '<input aria-label="' + l[1] + ' id" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '" data-key="id" id="e-' + esc(s.id) + '-' + l[0] + '-' + i + '-id" value="' + esc(it.id) + '">';
+          h += '<input aria-label="Task" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '" data-key="task" id="e-' + esc(s.id) + '-' + l[0] + '-' + i + '-task" value="' + esc(it.task) + '">';
+          h += l[0] === 'audit' ? '<span></span>' : '<input aria-label="Done when" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '" data-key="doneWhen" id="e-' + esc(s.id) + '-' + l[0] + '-' + i + '-when" value="' + esc(it.doneWhen || '') + '">';
+          h += '<button class="btn quiet" data-act="remove" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '" aria-label="Remove ' + esc(it.id) + '">Remove</button>';
+          h += '</div>';
+        });
+        h += '<div><button class="btn" data-act="add" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '">Add ' + (l[0] === 'chunks' ? 'chunk' : l[0] === 'tests' ? 'test' : 'audit item') + '</button></div>';
+      });
+      h += '<label class="notice" for="edit-gate-' + esc(s.id) + '">Exit gate (Markdown)</label><textarea id="edit-gate-' + esc(s.id) + '" data-field="gate" data-sec="' + esc(s.id) + '" style="min-height:70px">' + esc(d.gate) + '</textarea>';
+      h += editActions(s);
+      return h + '</section>';
+    }
+    if (s.md) { h += '<div class="md">' + md(s.md) + '</div>'; }
+    lists().forEach(function (l) {
+      var items = s[l[0]] || [];
+      var done = items.filter(function (it) { return it.done; }).length;
+      h += '<div class="list-head"><h3>' + l[1] + '</h3><span class="meta">' + done + '/' + items.length + '</span></div>';
+      var shown = items.filter(function (it) { return !openOnly || !it.done; });
+      if (!shown.length) {
+        h += '<p class="empty-note">' + (items.length ? 'All ' + items.length + ' checked.' : 'None yet.') + '</p>';
+        return;
+      }
+      h += '<div class="list">';
+      items.forEach(function (it, i) {
+        if (openOnly && it.done) { return; }
+        var cid = 'chk-' + s.id + '-' + l[0] + '-' + i;
+        h += '<div class="item' + (it.done ? ' done' : '') + '">';
+        h += '<input type="checkbox" id="' + esc(cid) + '" data-act="check" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '"' + (it.done ? ' checked' : '') + (writable ? '' : ' disabled') + '>';
+        h += '<label class="id" for="' + esc(cid) + '">' + esc(it.id) + '</label>';
+        h += '<div class="body"><div class="task">' + inline(it.task) + '</div>' + (it.doneWhen ? '<div class="when">' + inline(it.doneWhen) + '</div>' : '') + '</div>';
+        h += '</div>';
+      });
+      h += '</div>';
+    });
+    if (s.gate) { h += '<div class="md">' + md(s.gate) + '</div>'; }
+    return h + '</section>';
+  }
+
+  function editActions(s) {
+    return '<div class="edit-actions"><button class="btn primary" data-act="save" data-sec="' + esc(s.id) + '">Save section</button><button class="btn" data-act="cancel" data-sec="' + esc(s.id) + '">Cancel</button></div>';
+  }
+
+  function setStatus(kind, text) {
+    status = { kind: kind, text: text };
+    var el = document.getElementById('save-status');
+    if (el) { el.dataset.kind = kind; el.textContent = text; }
+  }
+
+  // ---------------------------------------------------------------- saving
+  // The page is its own record: saving republishes this whole document with the new state inside it.
+  function buildDocument() {
+    var style = document.getElementById('page-style').textContent;
+    var script = document.getElementById('app-script').textContent;
+    var search = null;
+    var json = JSON.stringify(state).replace(/</g, '\\u003c');
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
+      '<title>' + esc(PAGE_TITLE) + '</title>\n' +
+      '<link rel="stylesheet" href="' + FONTS + '">\n' +
+      '<style id="page-style">' + style + '</style>\n</head>\n<body>\n' +
+      '<div id="app"><div class="wrap"><main><p class="notice">Loading the design document…</p></main></div></div>\n' +
+      '<script type="application/json" id="state">' + json + SCRIPT_END + '\n' +
+      '<script src="' + MARKED + '">' + SCRIPT_END + '\n' +
+      '<script id="app-script">' + script + SCRIPT_END + '\n' +
+      '</body>\n</html>\n';
+  }
+
+  function scheduleSave() {
+    if (!writable) { return; }
+    setStatus('pending', 'Unsaved changes…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 1200);
+  }
+
+  function save() {
+    clearTimeout(saveTimer);
+    if (!artifact || !writable) { return; }
+    state.savedAt = new Date().toISOString();
+    setStatus('pending', 'Saving…');
+    artifact.publish(buildDocument()).then(function () {
+      setStatus('saved', 'Saved for everyone.');
+    }, function (err) {
+      var code = err && err.code;
+      if (code === 'conflict') {
+        setStatus('pending', 'Someone saved a newer version; loading it.');
+      } else if (code === 'not_writer' || code === 'not_granted' || code === 'consent_required' || code === 'not_declared') {
+        writable = false;
+        setStatus('idle', 'Read-only: you can view this page but not change it.');
+        render();
+      } else if (code === 'rate_limited') {
+        setStatus('error', 'Saving too often; your change will go with the next one.');
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(save, 8000);
+      } else {
+        setStatus('error', 'Could not save (' + (code || 'error') + '). Your change is still on this page; check another box or press Save to try again.');
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------- events
+  function find(id) { for (var i = 0; i < state.sections.length; i++) { if (state.sections[i].id === id) { return state.sections[i]; } } return null; }
+
+  app.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.id === 'open-only') {
+      openOnly = el.checked;
+      try { localStorage.setItem('swiftradiant-open-only', openOnly ? '1' : '0'); } catch (err) { /* storage unavailable */ }
+      render();
+      return;
+    }
+    if (el.dataset.act === 'check') {
+      var s = find(el.dataset.sec);
+      if (!s) { return; }
+      s[el.dataset.list][+el.dataset.idx].done = el.checked;
+      render();
+      scheduleSave();
+    }
+  });
+
+  app.addEventListener('input', function (e) {
+    var el = e.target;
+    var d = el.dataset.sec && editing[el.dataset.sec];
+    if (!d) { return; }
+    if (el.dataset.field) { d[el.dataset.field] = el.value; }
+    else if (el.dataset.list) { d[el.dataset.list][+el.dataset.idx][el.dataset.key] = el.value; }
+  });
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.dataset.act === 'check') { return; }
+    var id = el.dataset.sec, s = find(id);
+    if (!s) { return; }
+    var act = el.dataset.act;
+    if (act === 'edit') {
+      editing[id] = JSON.parse(JSON.stringify(s));
+      render();
+      var first = document.getElementById(s.kind === 'phase' ? 'edit-md-' + id : 'edit-title-' + id);
+      if (first) { first.focus(); }
+    } else if (act === 'cancel') {
+      delete editing[id];
+      render();
+    } else if (act === 'add') {
+      var list = editing[id][el.dataset.list];
+      var prefix = el.dataset.list === 'chunks' ? (s.phase + '.') : el.dataset.list === 'tests' ? ('T' + s.phase + '.') : ('A' + s.phase + '.');
+      list.push({ id: prefix + (list.length + 1), task: '', doneWhen: '', done: false });
+      render();
+    } else if (act === 'remove') {
+      editing[id][el.dataset.list].splice(+el.dataset.idx, 1);
+      render();
+    } else if (act === 'save') {
+      var d = editing[id];
+      ['title', 'md', 'gate', 'chunks', 'tests', 'audit'].forEach(function (k) { if (k in d) { s[k] = d[k]; } });
+      ['chunks', 'tests', 'audit'].forEach(function (k) {
+        if (s[k]) { s[k] = s[k].filter(function (it) { return String(it.id).trim() || String(it.task).trim(); }); }
+      });
+      delete editing[id];
+      render();
+      save();
+    }
+  });
+
+  // ---------------------------------------------------------------- start
+  render();
+  setStatus('idle', 'Read-only copy of the design document.');
+  render();
+  window.addEventListener('load', function () { render(); });
+})();
+</script>
+</body>
+</html>

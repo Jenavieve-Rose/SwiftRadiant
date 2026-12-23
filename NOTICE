@@ -1,0 +1,23 @@
+SwiftRadiant
+============
+
+SwiftRadiant is a level editor with built-in map compilers for Apple Silicon Macs. It is for Quake, Quake II,
+Quake III Arena, Heavy Metal: F.A.K.K.², American McGee's Alice and Star Trek: Elite Force II.
+
+Its compilers are Swift translations of id Software's map tools: qutils for Quake, qbsp3, qvis3 and qrad3 for
+Quake II, and q3map and bspc for Quake III Arena. Those tools are copyright (C) 1996-2005 id Software, Inc.,
+released under the GNU General Public License, version 2 or later. SwiftRadiant is a derived work and is
+distributed under the GNU General Public License, version 2 or (at your option) any later version. The licence
+text is in the file LICENSE, which comes with the source and with the app.
+
+The F.A.K.K.² compiler and the readers it needs come from SwiftF.A.K.K.², a Swift port of Heavy Metal:
+F.A.K.K.², under the same licence. Docs/UPSTREAM.md lists each file.
+
+SwiftRadiant includes none of the games' data (archives, maps, models, textures, sounds or scripts) and none of
+the studios' own tools. To edit maps for a game you need your own copy of it; SwiftRadiant reads its folder and
+changes nothing there unless you save or compile into it.
+
+Quake, Quake II and Quake III Arena are registered trademarks of id Software LLC. Heavy Metal: F.A.K.K.²,
+American McGee's Alice, Star Trek and Star Trek: Elite Force II are trademarks of their owners. SwiftRadiant is
+not affiliated with or endorsed by id Software, Bethesda, ZeniMax, Ritual Entertainment, Rogue Entertainment,
+Electronic Arts, Activision, Paramount or Heavy Metal Media.

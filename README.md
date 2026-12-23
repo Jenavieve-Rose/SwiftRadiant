@@ -1,0 +1,55 @@
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+# SwiftRadiant
+
+SwiftRadiant is a level editor for Apple Silicon Macs with the map compilers built in. It is being written in
+Swift 6.4, SwiftUI and Metal 4, for six games:
+
+- Heavy Metal: F.A.K.K.²
+- Quake III Arena
+- Quake II
+- Quake
+- American McGee's Alice
+- Star Trek: Elite Force II
+
+You choose a game, and the app offers what that game can use: its textures or shaders, curved patches, terrain,
+entities, models and compile stages.
+
+## Where it stands
+
+The foundation is in place. There is no editor yet: the app opens a window that says so. What works today is the
+F.A.K.K.² map compiler, from the command line. It writes the same bytes as SwiftF.A.K.K.²'s, which reproduces the
+geometry and light of two of the game's own maps bit for bit.
+
+[Docs/DesignDoc.html](Docs/DesignDoc.html) holds the plan. Version 0.1 will make and play F.A.K.K.² maps, 0.9
+covers the first four games, and 1.0 covers all six.
+
+## Compile a map
+
+You need macOS 27, Swift 6.4 and your own copy of the game.
+
+```bash
+swift run --package-path Engine -c release radianttool compile --game fakk2 mymap.map -data "/path/to/FAKK2/fakk"
+```
+
+`-fastvis` makes a quick visibility pass, `-noextra` leaves out the extra light samples, and `-fixbugs` fixes known
+bugs of the original compilers, which are listed in [Docs/BUGS.md](Docs/BUGS.md). Run `compile` alone to see
+every switch.
+
+## Work on it
+
+| Command | What it does |
+| --- | --- |
+| `Scripts/verify.sh` | Every check, clean Debug and Release builds, and the current phase's tests |
+| `Scripts/parity.sh --game fakk2` | Compiles two maps with SwiftRadiant and with the original, and compares the bytes |
+| `xcodegen generate` | Makes the Xcode project again after `project.yml` changes |
+
+Tests that need a game's files look for `Heavy Metal - FAKK 2/fakk`, `Map Sources` and `Example Maps` beside this
+repository, or at `SWIFTRADIANT_FAKK2_DATA`, `SWIFTRADIANT_MAP_SOURCES` and `SWIFTRADIANT_EXAMPLES`. Without them
+those tests are skipped.
+
+## Credits and licence
+
+SwiftRadiant is free software under the GNU General Public License, version 2 or later ([LICENSE](LICENSE)). Its
+compilers are translations of id Software's map tools, released under the same licence. [NOTICE](NOTICE) gives the
+details, and [Docs/UPSTREAM.md](Docs/UPSTREAM.md) lists every file that came from another project. No game's data
+is included.

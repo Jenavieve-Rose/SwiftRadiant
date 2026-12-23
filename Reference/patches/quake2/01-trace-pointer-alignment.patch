@@ -1,0 +1,13 @@
+The trace nodes are aligned to 32 bytes by way of `int`, which loses the upper half of a 64-bit pointer, so the
+first node written crashes the program. `size_t` holds a pointer.
+--- a/bsp/qrad3/trace.c
++++ b/bsp/qrad3/trace.c
+@@ -85,7 +85,7 @@
+ {
+ 	// 32 byte align the structs
+ 	tnodes = malloc( (numnodes+1) * sizeof(tnode_t));
+-	tnodes = (tnode_t *)(((int)tnodes + 31)&~31);
++	tnodes = (tnode_t *)(((size_t)tnodes + 31)&~(size_t)31);
+ 	tnode_p = tnodes;
+ 
+ 	MakeTnode (0);
