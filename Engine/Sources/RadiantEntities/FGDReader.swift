@@ -152,7 +152,7 @@ struct FGDParser {
         case "model", "studio":
             let path = arguments.first { $0.isText && $0.text.contains("/") }?.text
             // Quake's models can begin with a colon, which tells the editor that the path is a file's.
-            statement.entity.model = path.map { String($0.trimmingPrefix(":")) } ?? statement.entity.model
+            if let path { statement.entity.models = [EntityModel(path: String(path.trimmingPrefix(":")))] }
         default: break
         }
     }
@@ -168,7 +168,7 @@ struct FGDParser {
         statement.entity.flags += base.entity.flags.filter { flag in !own.flags.contains { $0.bit == flag.bit } }
         statement.entity.flags.sort { $0.bit < $1.bit }
         statement.entity.color = own.color ?? base.entity.color
-        statement.entity.model = own.model ?? base.entity.model
+        statement.entity.models = own.models.isEmpty ? base.entity.models : own.models
         if !statement.hasBox, base.hasBox, case .point = own.shape {
             statement.entity.shape = base.entity.shape
             statement.hasBox = true

@@ -3,19 +3,21 @@
 // Follows: `SURF_*` and `CONTENTS_*` in Ritual's `surfaceflags.h`, and the switches of `radianttool compile`
 import RadiantFileSystem
 import RadiantMap
+import RadiantShaders
 
 extension GameProfile {
     /// Heavy Metal: F.A.K.K.²'s profile.
     static let fakk2 = GameProfile(
         id: .fakk2,
         name: "Heavy Metal: F.A.K.K.²",
+        shortName: "F.A.K.K.²",
         files: GameFileLayout(
             baseFolder: "fakk", archives: .zipsByNumber,
             signatureFiles: ["ai/gasyerass.st", "models/julie.tik"]),
         // Ritual's compiler keeps the fraction of a rotation, where id's drops it.
         map: MapDialect(formats: [.standard], comments: .script, hasWholeShifts: true, hasFaceFlags: true),
         bsp: BSPFormat(signature: "FAKK", version: 12),
-        textures: .shaders,
+        textures: .shaders(.last),
         imageFormats: [.ftx, .tga, .jpg],
         features: [.patches, .detailBrushes, .areaPortals, .faceLighting, .faceSubdivision],
         models: [.tiki],

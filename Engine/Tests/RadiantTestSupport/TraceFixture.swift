@@ -79,7 +79,7 @@ public struct TraceFixture: Sendable {
     ///
     /// - Parameter rows: The rows.
     /// - Returns: Sixteen lowercase hexadecimal digits.
-    static func digest(_ rows: ArraySlice<String>) -> String {
+    public static func digest(_ rows: ArraySlice<String>) -> String {
         var value: UInt64 = 0xcbf2_9ce4_8422_2325
         for row in rows {
             for byte in row.utf8 { value = (value ^ UInt64(byte)) &* 0x100_0000_01b3 }

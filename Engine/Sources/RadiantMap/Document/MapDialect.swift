@@ -47,6 +47,10 @@ public struct MapDialect: Equatable, Sendable {
     /// A Boolean value that indicates whether every face has flags, so that a new face gets them too.
     public let hasFaceFlags: Bool
 
+    /// A Boolean value that indicates whether the game's compiler turns a face that is almost along an axis onto it
+    /// (`SnapPlane`, `q3map/map.c`).
+    public let snapsPlanes: Bool
+
     /// Creates a dialect.
     ///
     /// - Parameters:
@@ -55,15 +59,17 @@ public struct MapDialect: Equatable, Sendable {
     ///   - hasWholeShifts: `true` if the compiler drops the fraction of a shift.
     ///   - hasWholeRotation: `true` if the compiler drops the fraction of a rotation.
     ///   - hasFaceFlags: `true` if every face has flags.
+    ///   - snapsPlanes: `true` if the compiler turns a face that is almost along an axis onto it.
     public init(
         formats: [MapFormat], comments: Comments, hasWholeShifts: Bool = false, hasWholeRotation: Bool = false,
-        hasFaceFlags: Bool = false
+        hasFaceFlags: Bool = false, snapsPlanes: Bool = true
     ) {
         self.formats = formats
         self.comments = comments
         self.hasWholeShifts = hasWholeShifts
         self.hasWholeRotation = hasWholeRotation
         self.hasFaceFlags = hasFaceFlags
+        self.snapsPlanes = snapsPlanes
     }
 
     /// A dialect that reads every format and changes no number, for looking into a map of an unknown game.

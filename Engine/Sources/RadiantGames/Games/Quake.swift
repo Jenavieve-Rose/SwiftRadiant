@@ -10,11 +10,13 @@ extension GameProfile {
     static let quake = GameProfile(
         id: .quake,
         name: "Quake",
+        shortName: "Quake",
         files: GameFileLayout(
             baseFolder: "id1", archives: .packsInSequence, signatureFiles: ["gfx/palette.lmp", "progs/player.mdl"]),
         // id's qbsp reads only the first; the maps sold in 2021 also use the second.
         map: MapDialect(
-            formats: [.standard, .valve], comments: .slashes, hasWholeShifts: true, hasWholeRotation: true),
+            formats: [.standard, .valve], comments: .slashes, hasWholeShifts: true, hasWholeRotation: true,
+            snapsPlanes: false),
         bsp: BSPFormat(signature: "", version: 29),
         textures: .wad,
         imageFormats: [],

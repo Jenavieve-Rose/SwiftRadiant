@@ -45,7 +45,10 @@ step() { print -P "\n%B==> $1%b" }
 # package treats all of them as errors.
 build() {
     "$@" 2>&1 | tee "$build_root/build.log"
-    if grep -q 'warning: ' "$build_root/build.log"; then
+    # SwiftPM prints one line about its own build graph for the bundle that holds the Metal library; it says
+    # nothing about our code and nothing here can turn it off.
+    if grep 'warning: ' "$build_root/build.log" \
+        | grep -qv 'missing creator for mutated node: .*_RadiantRenderer\.bundle/Contents/MacOS'; then
         print "The build has warnings." >&2
         exit 1
     fi

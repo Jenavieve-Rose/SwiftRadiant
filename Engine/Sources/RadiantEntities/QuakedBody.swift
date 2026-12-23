@@ -10,7 +10,7 @@ import RadiantFoundation
 /// - `START_OPEN  begins open` names a flag, if the header has it;
 /// - `1) stone` and `1 = stone` are choices for the key named last;
 /// - a line that begins with space goes on with the key or flag above it;
-/// - `model="models/flag.md3"` names a model to show.
+/// - `model="models/flag.md3"` names a model to show, as ``EntityModel`` says.
 struct QuakedBody {
     /// What the last line named, which the next one can go on with.
     private enum Subject {
@@ -33,8 +33,8 @@ struct QuakedBody {
     /// The header's flags, with what the lines say about them.
     private(set) var flags: [EntityFlag]
 
-    /// The path of a model to show, or `nil`.
-    private(set) var model: String?
+    /// The models to show, in the order of their lines.
+    private(set) var models: [EntityModel] = []
 
     /// What the last line named.
     private var subject = Subject.none
@@ -83,8 +83,9 @@ struct QuakedBody {
         }
         // A heading such as "-------- KEYS --------".
         if text.hasPrefix("---") { return true }
-        if let match = text.wholeMatch(of: /model\s*=\s*"([^"]+)"/) {
-            model = String(match.1)
+        if EntityModel.isLine(text) {
+            guard let model = EntityModel(line: text) else { return false }
+            models.append(model)
             return true
         }
         if readChoice(text) || readFlag(text) || readKey(text) { return true }

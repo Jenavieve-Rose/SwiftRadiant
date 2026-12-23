@@ -3,6 +3,7 @@ import Foundation
 import RadiantEditor
 import RadiantFoundation
 import RadiantGames
+import RadiantGeometry
 import RadiantMap
 
 /// `radianttool map`: what is in a map source, and proof that it can be edited safely.
@@ -91,9 +92,9 @@ enum MapCommand {
         return maps
     }
 
-    /// Checks that maps would be saved byte for byte.
+    /// Checks that maps would be saved byte for byte, and names those with brushes that enclose no space.
     ///
-    /// Nothing is written.
+    /// Nothing is written. Broken brushes are the map's own and don't make the check fail.
     ///
     /// - Parameters:
     ///   - maps: The maps' files.
@@ -105,6 +106,10 @@ enum MapCommand {
             do {
                 let bytes = Array(try Data(contentsOf: map))
                 let document = try MapDocument(bytes: bytes, file: map.lastPathComponent, dialect: dialect)
+                let broken = brokenBrushes(in: document)
+                if broken > 0 {
+                    print("\(map.lastPathComponent): \(broken) broken \(broken == 1 ? "brush" : "brushes")")
+                }
                 if document.bytes == bytes { continue }
                 _ = fail("\(map.lastPathComponent) would be saved with other bytes", status: 1)
             } catch {
@@ -114,6 +119,17 @@ enum MapCommand {
         }
         print("\(maps.count) maps: \(maps.count - failures) are saved byte for byte, \(failures) are not")
         return failures == 0 ? 0 : 1
+    }
+
+    /// Counts the brushes that enclose no space or go on forever.
+    ///
+    /// - Parameter document: The map.
+    /// - Returns: The number.
+    private static func brokenBrushes(in document: MapDocument) -> Int {
+        document.entities.flatMap(\.primitives).count { primitive in
+            guard case .brush(let brush) = primitive else { return false }
+            return BrushShape(brush, dialect: document.dialect).problem != nil
+        }
     }
 
     /// Prints what is in a map.

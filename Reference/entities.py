@@ -4,6 +4,8 @@
 
 Each game gets one .def file in Engine/Sources/RadiantEntities/Resources, and each mission pack one with only the
 classes it adds or changes. The words are id's; only their layout is made even. The source folders are only read.
+Each class that the game draws with a model of its own also gets `model="..."` lines, which entity_models.py reads
+from the same code.
 fakk2.def isn't made here: it was written by hand, because Ritual's game code may not be copied.
 
     python3 Reference/entities.py              write the files
@@ -15,6 +17,8 @@ import os
 from pathlib import Path
 import re
 import sys
+
+import entity_models as models
 
 ROOT = Path(__file__).resolve().parent.parent
 PORTS = Path(os.environ.get('SWIFTRADIANT_PORTS', ROOT.parent.parent))
@@ -143,38 +147,53 @@ def with_flags(text, flags):
     return f'{header[1]} ({header[2]}) {header[3]} {flags}\n{rest}'.strip()
 
 
-def pack2(pack, base, shared):
+def pack2(pack, base, shared, base_models, shared_models):
     """The descriptions a Quake II mission pack adds or changes."""
-    result = {name: shared[name] for name in PACK_CLASSES[pack].split() if name in shared}
+    added = {name: shared[name] for name in PACK_CLASSES[pack].split() if name in shared}
     for name in PACK_CLASSES[pack].split():
         if name in OURS:
-            result[name] = even(OURS[name])[0]
-        elif name not in result:
+            added[name] = even(OURS[name])[0]
+        elif name not in added:
             sys.exit(f'{pack}: no description of {name}')
-    for name, flags in PACK_FLAGS[pack].items():
-        result[name] = with_flags(base[name], flags)
+    changed = {name: with_flags(base[name], flags) for name, flags in PACK_FLAGS[pack].items()}
     if pack == 'quake2-rogue':
         for name, text in base.items():
-            if ITEMS_THAT_WAIT.match(name):
-                result.setdefault(name, with_flags(text, 'TRIGGER_SPAWN'))
-    return result
+            if ITEMS_THAT_WAIT.match(name) and name not in added:
+                changed.setdefault(name, with_flags(text, 'TRIGGER_SPAWN'))
+    return models.with_models(added, shared_models) | models.with_models(changed, base_models)
+
+
+def quake_files():
+    """Quake's file and its mission packs'."""
+    base = comments(f'{QUAKE}/quakec', '*.qc')
+    folders = [('quake', PORTS / QUAKE / 'quakec')]
+    found = models.quake(folders, base)
+    yield 'quake', GPL2_OR_LATER, '1996-2022 id Software LLC', 'Quake', models.with_models(base, found)
+    for pack, title in [('hipnotic', 'Scourge of Armagon'), ('rogue', 'Dissolution of Eternity')]:
+        texts = comments(f'{QUAKE}/quakec_{pack}', '*.qc')
+        merged = base | texts
+        theirs = models.quake(folders + [(f'quake-{pack}', PORTS / QUAKE / f'quakec_{pack}')], merged)
+        # A class is the pack's own when its words or its models differ.
+        own = {n: t for n, t in merged.items() if base.get(n) != t or found.get(n) != theirs.get(n)}
+        yield f'quake-{pack}', GPL2_OR_LATER, '1996-2022 id Software LLC', f'Quake: {title}', \
+            models.with_models(own, theirs)
 
 
 def files():
     """Every file's name, licence, copyright line, title and descriptions."""
-    quake = comments(f'{QUAKE}/quakec', '*.qc')
-    yield 'quake', GPL2_OR_LATER, '1996-2022 id Software LLC', 'Quake', quake
-    for pack, title in [('hipnotic', 'Scourge of Armagon'), ('rogue', 'Dissolution of Eternity')]:
-        own = {n: t for n, t in comments(f'{QUAKE}/quakec_{pack}', '*.qc').items() if quake.get(n) != t}
-        yield f'quake-{pack}', GPL2_OR_LATER, '1996-2022 id Software LLC', f'Quake: {title}', own
+    yield from quake_files()
     quake2 = comments('Quake2_Mac/Quake-2/game', '*.c')
-    yield 'quake2', GPL2_OR_LATER, '1997-2001 Id Software, Inc.', 'Quake II', quake2
+    found = models.quake2(PORTS / 'Quake2_Mac/Quake-2/game', quake2)
+    yield 'quake2', GPL2_OR_LATER, '1997-2001 Id Software, Inc.', 'Quake II', models.with_models(quake2, found)
     shared = comments(QUAKE2_PACKS, '*.c')
     for pack, title in [('quake2-xatrix', 'The Reckoning'), ('quake2-rogue', 'Ground Zero')]:
-        yield pack, GPL2, 'ZeniMax Media Inc.', f'Quake II: {title}', pack2(pack, quake2, shared)
+        theirs = models.quake2(PORTS / QUAKE2_PACKS, PACK_CLASSES[pack].split())
+        yield pack, GPL2, 'ZeniMax Media Inc.', f'Quake II: {title}', pack2(pack, quake2, shared, found, theirs)
     quake3 = comments('Quake3_Mac/Quake-III-Arena/code/game', '*.c', game='quake3')
     quake3['item_botroam'] = even(OURS['item_botroam'])[0]
-    yield 'quake3', GPL2_OR_LATER, '1999-2005 Id Software, Inc.', 'Quake III Arena', quake3
+    found = models.quake3(PORTS / 'Quake3_Mac/Quake-III-Arena/code/game')
+    yield 'quake3', GPL2_OR_LATER, '1999-2005 Id Software, Inc.', 'Quake III Arena', \
+        models.with_models(quake3, found)
 
 
 def main():

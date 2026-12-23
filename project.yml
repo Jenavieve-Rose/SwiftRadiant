@@ -39,7 +39,8 @@ targets:
     type: application
     platform: macOS
     sources:
-      - App
+      - path: App
+        excludes: [Info.plist]
       # The GPL and the source notice travel with every built app.
       - path: LICENSE
         buildPhase: resources
@@ -52,6 +53,8 @@ targets:
         # App/AppIcon.icon, an Icon Composer document.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: YES
+        # The kinds of file the app opens; the rest of the list is generated.
+        INFOPLIST_FILE: App/Info.plist
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
         INFOPLIST_KEY_NSHumanReadableCopyright: "Based on id Software's map tools. GPL-2.0-or-later; see LICENSE and NOTICE."
         ENABLE_HARDENED_RUNTIME: YES
@@ -86,6 +89,8 @@ schemes:
         - package: SwiftRadiantEngine/RadiantMapTests
         - package: SwiftRadiantEngine/RadiantEntitiesTests
         - package: SwiftRadiantEngine/RadiantGamesTests
+        - package: SwiftRadiantEngine/RadiantGeometryTests
+        - package: SwiftRadiantEngine/RadiantRendererTests
         - package: SwiftRadiantEngine/RadiantEditorTests
         - package: SwiftRadiantEngine/RadiantInterfaceTests
         - package: SwiftRadiantEngine/RadiantTech3CompilerTests

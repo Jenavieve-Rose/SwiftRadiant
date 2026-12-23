@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import RadiantFoundation
+import RadiantShaders
 import Testing
 
 @testable import RadiantGames
@@ -39,11 +40,11 @@ struct CapabilityTableTests {
             features: [.detailBrushes, .areaPortals, .faceFlags, .faceLightValue], models: [.md2],
             stages: [.geometry, .visibility, .light]),
         Column(
-            game: .quake3, signature: "IBSP", version: 46, textures: .shaders,
+            game: .quake3, signature: "IBSP", version: 46, textures: .shaders(.first),
             features: [.patches, .detailBrushes, .areaPortals], models: [.md3],
             stages: [.geometry, .visibility, .light, .botAreas]),
         Column(
-            game: .fakk2, signature: "FAKK", version: 12, textures: .shaders,
+            game: .fakk2, signature: "FAKK", version: 12, textures: .shaders(.last),
             features: [.patches, .detailBrushes, .areaPortals, .faceLighting, .faceSubdivision], models: [.tiki],
             stages: [.geometry, .visibility, .light]),
     ]

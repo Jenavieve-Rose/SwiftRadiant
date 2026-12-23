@@ -119,6 +119,73 @@ struct TextureLibraryTests {
         #expect(try library.texture(named: "a/nothing") == nil)
     }
 
+    @Test(
+        "Of two definitions in one script, the editor shows the one the game draws",
+        arguments: [(.fakk2, 20), (.quake3, 10)] as [(game: GameID, red: UInt8)])
+    func shaderDefinedTwice(game: GameID, red: UInt8) throws {
+        let script = """
+            textures/a/arch
+            {
+                { map textures/a/first.tga }
+            }
+            textures/a/arch
+            {
+                { map textures/a/last.tga }
+            }
+            """
+        let library = try library(
+            game,
+            [
+                "scripts/a.shader": Data(script.utf8), "textures/a/first.tga": targa(width: 4, height: 4, red: 10),
+                "textures/a/last.tga": targa(width: 4, height: 4, red: 20),
+            ])
+        #expect(try library.texture(named: "a/arch")?.image.pixels[0] == red)
+    }
+
+    @Test("An editor sees through what its shader says")
+    func transparency() throws {
+        let script = """
+            textures/a/clip
+            {
+                qer_trans 0.40
+                surfaceparm nodraw
+                { map textures/a/plain.tga }
+            }
+            textures/a/fire
+            {
+                { map textures/a/plain.tga
+                  blendFunc GL_ONE GL_ONE }
+            }
+            textures/a/wall
+            {
+                { map $lightmap }
+                { map textures/a/plain.tga
+                  blendFunc filter }
+            }
+            """
+        let library = try library(
+            .quake3,
+            ["scripts/a.shader": Data(script.utf8), "textures/a/plain.tga": targa(width: 4, height: 4, red: 1)])
+        let expected: [String: TextureTransparency] = [
+            "clip": .blended(0.4), "fire": .blended(0.5), "wall": .none, "plain": .none,
+        ]
+        for (name, transparency) in expected {
+            #expect(try library.texture(named: "a/\(name)")?.transparency == transparency, "\(name)")
+            #expect(try library.texture(named: "a/\(name)")?.isHelper == (name == "clip"), "\(name)")
+        }
+    }
+
+    @Test("Water, triggers and a face's own flags let see through, by the game's rules")
+    func transparencyByNameAndFlag() {
+        #expect(TextureTransparency(ofName: "*water1", hasAlpha: false) == .blended(0.5))
+        #expect(TextureTransparency(ofName: "trigger", hasAlpha: false) == .blended(0.5))
+        #expect(TextureTransparency(ofName: "{fence", hasAlpha: true) == .holes)
+        #expect(TextureTransparency(ofName: "wall", hasAlpha: false) == .none)
+        #expect(TextureTransparency.isHelper("e1u1/trigger") && !TextureTransparency.isHelper("e1u1/clip_1"))
+        #expect(GameProfile.quake2.opacity(ofSurfaceFlags: 0x10 | 1) == 0.33)
+        #expect(GameProfile.quake2.opacity(ofSurfaceFlags: 1) == 1)
+    }
+
     @Test("A dot in a name is part of it unless an image's extension follows")
     func dottedName() throws {
         let library = try library(.quake3, ["textures/a/lamp.glow.tga": targa(width: 4, height: 4, red: 30)])

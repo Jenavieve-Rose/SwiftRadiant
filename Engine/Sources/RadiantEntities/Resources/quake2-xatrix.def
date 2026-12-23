@@ -3,9 +3,11 @@
 // Quake II: The Reckoning: entity descriptions from id's game code. Written by Reference/entities.py.
 
 /*QUAKED ammo_magslug (.3 .3 1) (-16 -16 -16) (16 16 16)
+model="models/objects/ammo/tris.md2"
 */
 
 /*QUAKED ammo_trap (.3 .3 1) (-16 -16 -16) (16 16 16)
+model="models/weapons/g_trap/tris.md2"
 */
 
 /*QUAKED func_object_repair (1 .5 0) (-8 -8 -8) (8 8 8)
@@ -15,10 +17,12 @@ The default delay is 1 second
 */
 
 /*QUAKED item_quadfire (.3 .3 1) (-16 -16 -16) (16 16 16)
+model="models/items/quadfire/tris.md2"
 */
 
 /*QUAKED key_green_key (0 .5 .8) (-16 -16 -16) (16 16 16)
 normal door key - blue
+model="models/items/keys/green_key/tris.md2"
 */
 
 /*QUAKED misc_amb4 (1 0 0) (-16 -16 -16) (16 16 16)
@@ -27,6 +31,7 @@ Mal's amb4 loop entity
 
 /*QUAKED misc_crashviper (1 .5 0) (-176 -120 -24) (176 120 72)
 This is a large viper about to crash
+model="models/ships/bigviper/tris.md2"
 */
 
 /*QUAKED misc_nuke (1 0 0) (-16 -16 -16) (16 16 16)
@@ -34,41 +39,53 @@ This is a large viper about to crash
 
 /*QUAKED misc_transport (1 0 0) (-8 -8 -8) (8 8 8) TRIGGER_SPAWN
 Maxx's transport at end of game
+model="models/objects/ship/tris.md2"
 */
 
 /*QUAKED misc_viper_missile (1 0 0) (-8 -8 -8) (8 8 8)
 "dmg"	how much boom should the bomb make? the default value is 250
+model="models/objects/bomb/tris.md2"
 */
 
 /*QUAKED monster_boss5 (1 .5 0) (-64 -64 0) (64 64 72) Ambush Trigger_Spawn Sight
+model="models/monsters/boss5/tris.md2"
 */
 
 /*QUAKED monster_chick_heat (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight
+model="models/monsters/bitch/tris.md2" skin="3"
 */
 
 /*QUAKED monster_fixbot (1 .5 0) (-32 -32 -24) (32 32 24) Ambush Trigger_Spawn Fixit Takeoff Landing
+model="models/monsters/fixbot/tris.md2"
 */
 
 /*QUAKED monster_gekk (1 .5 0) (-24 -24 -24) (24 24 24) Ambush Trigger_Spawn Sight Chant
+model="models/monsters/gekk/tris.md2"
 */
 
 /*QUAKED monster_gladb (1 .5 0) (-32 -32 -24) (32 32 64) Ambush Trigger_Spawn Sight
+model="models/monsters/gladb/tris.md2"
 */
 
 /*QUAKED monster_soldier_hypergun (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight
+model="models/monsters/soldierh/tris.md2" skin="2"
 */
 
 /*QUAKED monster_soldier_lasergun (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight
+model="models/monsters/soldierh/tris.md2" skin="4"
 */
 
 /*QUAKED monster_soldier_ripper (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight
+model="models/monsters/soldierh/tris.md2"
 */
 
 /*QUAKED monster_supertank (1 .5 0) (-64 -64 0) (64 64 72) Ambush Trigger_Spawn Sight Powershield
+model="models/monsters/boss1/tris.md2"
 */
 
 /*QUAKED rotating_light (0 .5 .8) (-8 -8 -8) (8 8 8) START_OFF ALARM
 "health"	if set, the light may be killed.
+model="models/objects/light/tris.md2"
 */
 
 /*QUAKED target_mal_laser (1 0 0) (-4 -4 -4) (4 4 4) START_ON RED GREEN BLUE YELLOW ORANGE FAT
@@ -94,7 +111,9 @@ Pushes the player
 */
 
 /*QUAKED weapon_boomer (.3 .3 1) (-16 -16 -16) (16 16 16)
+model="models/weapons/g_boom/tris.md2"
 */
 
 /*QUAKED weapon_phalanx (.3 .3 1) (-16 -16 -16) (16 16 16)
+model="models/weapons/g_shotx/tris.md2"
 */

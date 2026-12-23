@@ -40,7 +40,7 @@ struct ShaderReportTests {
             report.entryCount += 1
         }
         let ordered = scripts.sorted { $0.gameBytes.lexicographicallyPrecedes($1.gameBytes) }
-        let library = try ShaderLibrary(scripts: ordered) { assets.contents(atPath: $0) }
+        let library = try ShaderLibrary(scripts: ordered, rule: .first) { assets.contents(atPath: $0) }
         report.shaderCount = library.byName.count
         var lines = Set(library.unknown.map { "unknown \($0.file):\($0.line) \($0.message)" })
         for (entry, shaders, fogs) in try mapShaders(in: assets) {

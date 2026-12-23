@@ -101,6 +101,11 @@ public final class EditorSession {
         return EditorSession(profile: profile, document: document, file: url, stamp: stamp)
     }
 
+    /// A number that tells the versions of the map apart.
+    ///
+    /// Undoing a change brings its earlier number back.
+    public var version: Int { current.number }
+
     /// The current version of the map.
     public var document: MapDocument { current.document }
 

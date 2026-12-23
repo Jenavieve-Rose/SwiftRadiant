@@ -10,6 +10,7 @@ extension GameProfile {
     static let quake2 = GameProfile(
         id: .quake2,
         name: "Quake II",
+        shortName: "Quake II",
         files: GameFileLayout(
             baseFolder: "baseq2", archives: .tenPacks,
             signatureFiles: ["pics/colormap.pcx", "models/monsters/soldier/tris.md2"]),

@@ -71,7 +71,7 @@ public struct GamesView: View {
         } message: { name in
             Text("“\(name)” and the folders directly inside it hold none of the games.")
         }
-        .task { await library.checkAll() }
+        .task { await library.whenReady() }
         .frame(minWidth: 680, minHeight: 380)
     }
 

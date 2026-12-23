@@ -324,10 +324,12 @@ Used as the point of rotation for rotatable objects.
 
 /*QUAKED item_artifact_empathy_shields (0 .5 .8) (-16 -16 0) (16 16 32)
 Empathy Shield.
+model="progs/empathy.mdl"
 */
 
 /*QUAKED item_artifact_wetsuit (0 .5 .8) (-16 -16 -24) (16 16 32)
 Player takes no damage from electrical attacks and swims faster for 30 seconds
+model="progs/wetsuit.mdl"
 */
 
 /*QUAKED item_deathball (.3 .3 1) (0 0 0) (32 32 32)
@@ -337,18 +339,23 @@ Player takes no damage from electrical attacks and swims faster for 30 seconds
 Horn of Conjuring.
 You must make func_spawn entities connected to this entity
 to spawn the charmed creature.
+model="progs/horn.mdl"
 */
 
 /*QUAKED monster_armagon (1 0 0) (-32 -32 -24) (32 32 64) Ambush
+model="progs/armalegs.mdl"
 */
 
 /*QUAKED monster_decoy (1 0 0) (-16 -16 -24) (16 16 40)
+model="progs/player.mdl"
 */
 
 /*QUAKED monster_gremlin (1 0 0) (-32 -32 -24) (32 32 64) Ambush
+model="progs/grem.mdl"
 */
 
 /*QUAKED monster_scourge (1 0 0) (-16 -16 -24) (16 16 40) Ambush
+model="progs/scor.mdl"
 */
 
 /*QUAKED monster_zombie (1 0 0) (-16 -16 -24) (16 16 32) Crucified ambush lying_down
@@ -356,6 +363,7 @@ to spawn the charmed creature.
 If crucified, stick the bounding box 12 pixels back into a wall to look right.
 If lying_down, the zombie will be lying down when spawned and will rise up
 when awakened by the player.
+model="progs/zombie.mdl"
 */
 
 /*QUAKED path_camera (0.5 0.3 0) (-8 -8 -8) (8 8 8)
@@ -516,6 +524,7 @@ Continuously fires spikes.
 */
 
 /*QUAKED trap_spike_mine (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/spikmine.mdl"
 */
 
 /*QUAKED trap_spikeshooter (0 .5 .8) (-8 -8 -8) (8 8 8) superspike laser lavaball rocket silent
@@ -638,13 +647,17 @@ Variable sized single use trigger that requires a key to trigger targets.  Must 
 Places a sprite on a wall.  Angles should be opposite of face.
 
 "model" sprite to place on wall.  Default is "progs/s_blood1.spr".
+model="progs/s_blood1.spr"
 */
 
 /*QUAKED weapon_laser_gun (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_laserg.mdl"
 */
 
 /*QUAKED weapon_mjolnir (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_hammer.mdl"
 */
 
 /*QUAKED weapon_proximity_gun (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_prox.mdl"
 */

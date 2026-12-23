@@ -37,8 +37,8 @@ public struct EntityClass: Equatable, Sendable {
     /// The spawn flags, the lowest bit first.
     public var flags: [EntityFlag] = []
 
-    /// The path of a model to show in its place, or `nil`.
-    public var model: String?
+    /// The models to show in its place, in the description's order; see ``model(spawnFlags:)``.
+    public var models: [EntityModel] = []
 
     /// The file that describes it.
     public var source: String

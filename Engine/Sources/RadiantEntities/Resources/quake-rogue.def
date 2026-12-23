@@ -16,10 +16,12 @@ Place on a monster path if you want it to move.
 If it is targeted, it will wait until triggered to activate.
 
 It will not damage players until activated.
+model="progs/buzzsaw.mdl"
 */
 
 /*QUAKED dmatch_tag_token (1 1 0) (-16 -16 -16) (16 16 16)
 The deathmatch tag token.
+model="progs/sphere.mdl" skin="1"
 */
 
 /*QUAKED dragon_corner (0.5 0.3 0) (-16 -16 -16) (16 16 16)
@@ -134,6 +136,8 @@ potential spawning position for CTF games team 2.
 
 /*QUAKED item_cells (0 .5 .8) (0 0 0) (32 32 32) big
 Small box is 6, Big box is 12.
+model="maps/b_batt1.bsp" flags="1"
+model="maps/b_batt0.bsp"
 */
 
 /*QUAKED item_flag (0 .5 .8) (-8 -8 -32) (8 8 24)
@@ -143,6 +147,7 @@ Only appears in CTF teamplay
 The flag waves 90 degrees off from the entity angle. If
 you want the flag to point at 180, set then entity angle
 to 90.
+model="progs/ctfmodel.mdl" skin="2"
 */
 
 /*QUAKED item_flag_team1 (0 .5 .8) (-8 -8 -32) (8 8 24)
@@ -152,6 +157,7 @@ Only appears in CTF teamplay
 The flag waves 90 degrees off from the entity angle. If
 you want the flag to point at 180, set then entity angle
 to 90.
+model="progs/ctfmodel.mdl"
 */
 
 /*QUAKED item_flag_team2 (0 .5 .8) (-8 -8 -32) (8 8 24)
@@ -161,26 +167,35 @@ Only appears in CTF teamplay
 The flag waves 90 degrees off from the entity angle. If
 you want the flag to point at 180, set then entity angle
 to 90.
+model="progs/ctfmodel.mdl" skin="1"
 */
 
 /*QUAKED item_lava_spikes (0 .5 .8) (0 0 0) (32 32 32) big
 Small box is 25, Big box is 50.
+model="maps/b_lnail1.bsp" flags="1"
+model="maps/b_lnail0.bsp"
 */
 
 /*QUAKED item_multi_rockets (0 .5 .8) (0 0 0) (32 32 32) big
 Small box is 5, Big box is 10.
+model="maps/b_mrock1.bsp" flags="1"
+model="maps/b_mrock0.bsp"
 */
 
 /*QUAKED item_plasma (0 .5 .8) (0 0 0) (32 32 32) big
 Small box is 6, Big box is 12.
+model="maps/b_plas1.bsp" flags="1"
+model="maps/b_plas0.bsp"
 */
 
 /*QUAKED item_powerup_belt (0 .5 .8) (-16 -16 -24) (16 16 32)
 The anti-grav belt
+model="progs/beltup.mdl"
 */
 
 /*QUAKED item_powerup_shield (0 .5 .8) (-16 -16 -24) (16 16 32)
 The shield upgrade
+model="progs/shield.mdl"
 */
 
 /*QUAKED item_random_powerup (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -191,42 +206,54 @@ Contains a random powerup.
 
 /*QUAKED item_rockets (0 .5 .8) (0 0 0) (32 32 32) big
 Small box is 5, Big box is 10.
+model="maps/b_rock1.bsp" flags="1"
+model="maps/b_rock0.bsp"
 */
 
 /*QUAKED item_shells (0 .5 .8) (0 0 0) (32 32 32) big
 Small box is 20, Big box is 40.
+model="maps/b_shell1.bsp" flags="1"
+model="maps/b_shell0.bsp"
 */
 
 /*QUAKED item_sphere (0 0 1) (-8 -8 -8) (8 8 8) ?
 The $qc_vengeance_sphere. DEATHMATCH ONLY.
+model="progs/sphere.mdl"
 */
 
 /*QUAKED item_spikes (0 .5 .8) (0 0 0) (32 32 32) big
 Small box is 25, Big box is 50.
+model="maps/b_nail1.bsp" flags="1"
+model="maps/b_nail0.bsp"
 */
 
 /*QUAKED item_time_core (1 0 0) (-8 -8 -8) (8 8 8)
+model="progs/timecore.mdl"
 */
 
 /*QUAKED item_time_machine (1 1 0) (-64 -64 -144) (64 64 0)
+model="progs/timemach.mdl"
 */
 
 /*QUAKED light_candle (0 .5 0) (-4 -4 -10) (4 4 10)
 Candle
 Default light value is 200
 Default style is 0
+model="progs/candle.mdl"
 */
 
 /*QUAKED light_lantern (0 .5 0) (-10 -10 -20) (10 10 20)
 Light-emitting lantern.
 Default light value is 200
 Default style is 0
+model="progs/lantern.mdl"
 */
 
 /*QUAKED light_torch_small_walltorch (0 .5 0) (-10 -10 -20) (10 10 20) Quiet
 Short wall torch
 Default light value is 300
 Default style is 0
+model="progs/flame.mdl"
 */
 
 /*QUAKED ltrail_end (0 1 0) (-8 -8 -8) (8 8 8)
@@ -264,12 +291,15 @@ Set the LT_TOGGLE checkbox if you want the lightning shooter to continuously fir
 */
 
 /*QUAKED monster_dragon (1 0 0) (-32 -32 -24) (32 32 64) Ambush
+model="progs/dragon.mdl"
 */
 
 /*QUAKED monster_eel (1 0 0) (-16 -16 -24) (16 16 32) Ambush
+model="progs/eel2.mdl"
 */
 
 /*QUAKED monster_fish (1 0 0) (-16 -16 -24) (16 16 32) Ambush
+model="progs/fish.mdl"
 */
 
 /*QUAKED monster_hell_knight (1 0 0) (-16 -16 -24) (16 16 40) Ambush Statue
@@ -278,6 +308,8 @@ Statue - select this to use the stone skin and have him frozen in place.
 
 delay: time from sight to attack (default 5)
 frame: frame to be frozen in. (default 73)
+model="progs/hknight.mdl" flags="2" skin="1"
+model="progs/hknight.mdl"
 */
 
 /*QUAKED monster_knight (1 0 0) (-16 -16 -24) (16 16 40) Ambush Statue
@@ -286,9 +318,12 @@ Statue - select this to use the stone skin and have him frozen in place.
 
 delay: time from sight to attack (default 5)
 frame: frame to be frozen in. (default 44)
+model="progs/knight.mdl" flags="2" skin="1"
+model="progs/knight.mdl"
 */
 
 /*QUAKED monster_lava_man (1 0 0) (-32 -32 -24) (32 32 64) Ambush Sleeping
+model="progs/lavaman.mdl"
 */
 
 /*QUAKED monster_morph (1 0 0) (-16 -16 -24) (16 16 32) Ambush Aztec Egyptian Greek
@@ -296,12 +331,16 @@ The morphing monster.
 
 Select the look of the monster (Aztec,Greek,Egyptian).
 If the monster has a targetname (triggered by something) he will rise up out of the floor when triggered.
+model="progs/morph_az.mdl" flags="2"
+model="progs/morph_eg.mdl" flags="4"
+model="progs/morph_gr.mdl" flags="8"
 */
 
 /*QUAKED monster_mummy (1 0 0) (-16 -16 -24) (16 16 32) Ambush Lying Stronger
 
 Lying - mummy will start lying down, and stand when player spotted.
 Stronger - mummy starts with 1000 hitpoints, rather than 500.
+model="progs/mummy.mdl"
 */
 
 /*QUAKED monster_ogre (1 0 0) (-32 -32 -24) (32 32 64) Ambush Boss Normal
@@ -309,18 +348,22 @@ The Ogre
 
 Boss: use the modified skin and fire multigrenades.
 Normal: use the original skin and fire normal grenades.
+model="progs/ogre.mdl" flags="2" skin="1"
+model="progs/ogre.mdl"
 */
 
 /*QUAKED monster_super_wrath (1 0 0) (-16 -16 -24) (16 16 32) Ambush BossMode
 The super wrath (Overlord).
 
 BossMode enables the superwrath's powershield and the random teleporting.
+model="progs/s_wrath.mdl"
 */
 
 /*QUAKED monster_sword (1 0 0) (-16 -16 -24) (16 16 40) Ambush
 The Invisible Swordsman
 
 delay - seconds after first sighting before it attacks (default 10)
+model="progs/sword.mdl"
 */
 
 /*QUAKED monster_tarbaby (1 0 0) (-16 -16 -24) (16 16 24) Ambush Blue Green Spots
@@ -328,9 +371,14 @@ The Spawn (and hellspawn)
 
 The spawn type is random by default.
 If you want a specific type, select "Blue", "Green", or "Spots".
+model="progs/tarbaby.mdl" flags="8" skin="2"
+model="progs/tarbaby.mdl" flags="4" skin="1"
+model="progs/tarbaby.mdl" flags="2"
+model="progs/tarbaby.mdl"
 */
 
 /*QUAKED monster_wrath (1 0 0) (-16 -16 -24) (16 16 32) Ambush
+model="progs/wrath.mdl"
 */
 
 /*QUAKED monster_zombie (1 0 0) (-16 -16 -24) (16 16 32) Crucified Lying ambush Sneaky
@@ -341,6 +389,7 @@ Ambush - Just like all the other ambush flags.
 Sneaky - Zombie stays stuck in the wall, but breaks his chains, hops off the wall, and attacks after seeing the player.
 
 If crucified, stick the bounding box 12 pixels back into a wall to look right.
+model="progs/zombie.mdl"
 */
 
 /*QUAKED pendulum (0 .5 .8) (-8 -24 -100) (8 24 100) PEND_X PEND_Y PEND_TRG
@@ -360,6 +409,7 @@ PEND_X - a pendulum hanging from the ceiling swinging parallel to the X axis.
 PEND_Y - a pendulum hanging from the ceiling swinging parallel to the Y axis.
 
 PEND_TRG - the pendulum must be triggered to start swinging. The delay value still affects the pendulum.
+model="progs/pendulum.mdl"
 */
 
 /*QUAKED rubble_generator (1 1 0) (-8 -8 -8) (8 8 8) LavaRock Active

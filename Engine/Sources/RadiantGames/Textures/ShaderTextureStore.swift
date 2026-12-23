@@ -35,14 +35,15 @@ struct ShaderTextureStore: TextureStore {
     /// - Parameters:
     ///   - files: The game's files.
     ///   - profile: The game's profile.
-    init(files: GameFiles, profile: GameProfile) {
+    ///   - rule: Which definition the game draws when a script has several of the same shader.
+    init(files: GameFiles, profile: GameProfile, rule: ShaderLibrary.Rule) {
         let paths = files.records(under: "scripts/", endingIn: [".shader"]).map(\.path)
         let scripts = ParallelStage.mapNow(paths, isParallel: true) { path in
             Result { () throws(MalformedDataError) in
                 try ShaderFile(contents: try files.contents(of: path) ?? [], file: path)
             }
         }
-        shaders = ShaderLibrary(files: scripts.compactMap { try? $0.get() })
+        shaders = ShaderLibrary(files: scripts.compactMap { try? $0.get() }, rule: rule)
         problems = scripts.compactMap { if case .failure(let error) = $0 { error } else { nil } }
         self.files = files
         formats = profile.imageFormats
@@ -54,16 +55,24 @@ struct ShaderTextureStore: TextureStore {
     }
 
     func texture(named name: String) throws(MalformedDataError) -> GameTexture? {
-        let path = Self.folder + name
-        let shader = shaders.find(path)
+        try modelTexture(at: Self.folder + name, named: name)
+    }
+
+    func modelTexture(at path: String, named name: String) throws(MalformedDataError) -> GameTexture? {
+        // Models name their shaders with the extension of an image file, which the game drops.
+        let shader = shaders.find(Self.stem(of: path))
         let pictures = (shader.map { [$0.editorImage] } ?? []) + [path] + (shader?.stages.flatMap(\.textures) ?? [])
         for picture in pictures {
             guard let (image, source) = try image(at: picture) else { continue }
             let flags = shader?.surfaceParameters.map(\.lowercasedASCII) ?? []
+            let transparency = TextureTransparency(of: shader, hasAlpha: image.hasAlpha)
             return GameTexture(
                 name: name, image: image, source: source,
                 surfaceFlags: flags.reduce(0) { $0 | surfaceFlags[$1, default: 0] },
-                contentFlags: flags.reduce(0) { $0 | contentFlags[$1, default: 0] })
+                contentFlags: flags.reduce(0) { $0 | contentFlags[$1, default: 0] },
+                transparency: transparency,
+                // A solid texture that isn't drawn is a wall's hidden side, which holds the map together.
+                isHelper: transparency != .none && flags.contains("nodraw"))
         }
         return nil
     }

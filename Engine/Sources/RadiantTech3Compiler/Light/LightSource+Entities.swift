@@ -1,6 +1,7 @@
 import Foundation
 import RadiantFoundation
 import RadiantMap
+
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Follows: CreateEntityLights and FindTargetEntity, id's q3map/light.c; the light entity's keys in Ritual's

@@ -46,7 +46,7 @@ public struct GameShaders: Sendable {
                 reason: "no shader scripts found")
         }
         let ordered = names.sorted { $0.gameBytes.lexicographicallyPrecedes($1.gameBytes) }
-        let library = try ShaderLibrary(scripts: ordered, reader: reader)
+        let library = try ShaderLibrary(scripts: ordered, rule: .first, reader: reader)
         let surfaceList = reader("scripts/surfacelist.txt").map { String(gameBytes: $0) }
         shaders = GeometryShaders(
             library: library, surfaceList: surfaceList, image: { Self.image($0, reader: reader) }, files: reader)

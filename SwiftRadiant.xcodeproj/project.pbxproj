@@ -314,6 +314,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Based on id Software's map tools. GPL-2.0-or-later; see LICENSE and NOTICE.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -334,6 +335,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Based on id Software's map tools. GPL-2.0-or-later; see LICENSE and NOTICE.";
 				LD_RUNPATH_SEARCH_PATHS = (

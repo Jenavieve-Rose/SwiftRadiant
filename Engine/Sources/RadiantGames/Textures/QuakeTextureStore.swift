@@ -104,6 +104,9 @@ struct QuakeTextureStore: TextureStore {
         }
         let transparentIndex = texture.isCutOut ? QuakeTexture.transparentIndex : nil
         let image = texture.levels[0].colored(with: palette, transparentIndex: transparentIndex)
-        return GameTexture(name: name, image: image, source: source)
+        return GameTexture(
+            name: name, image: image, source: source,
+            transparency: TextureTransparency(ofName: name, hasAlpha: transparentIndex != nil),
+            isHelper: TextureTransparency.isHelper(name))
     }
 }

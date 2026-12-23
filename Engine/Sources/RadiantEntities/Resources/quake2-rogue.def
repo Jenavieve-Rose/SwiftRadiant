@@ -3,44 +3,57 @@
 // Quake II: Ground Zero: entity descriptions from id's game code. Written by Reference/entities.py.
 
 /*QUAKED ammo_bullets (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/ammo/bullets/medium/tris.md2"
 */
 
 /*QUAKED ammo_cells (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/ammo/cells/medium/tris.md2"
 */
 
 /*QUAKED ammo_disruptor (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/ammo/am_disr/tris.md2"
 */
 
 /*QUAKED ammo_flechettes (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/ammo/am_flechette/tris.md2"
 */
 
 /*QUAKED ammo_grenades (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/ammo/grenades/medium/tris.md2"
 */
 
 /*QUAKED ammo_nails (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 The first name of ammo_flechettes, which the game puts in its place.
+model="models/ammo/am_flechette/tris.md2"
 */
 
 /*QUAKED ammo_nuke (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_nuke/tris.md2"
 */
 
 /*QUAKED ammo_prox (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/ammo/am_prox/tris.md2"
 */
 
 /*QUAKED ammo_rockets (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/ammo/rockets/medium/tris.md2"
 */
 
 /*QUAKED ammo_shells (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/ammo/shells/medium/tris.md2"
 */
 
 /*QUAKED ammo_slugs (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/ammo/slugs/medium/tris.md2"
 */
 
 /*QUAKED ammo_tesla (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/ammo/am_tesl/tris.md2"
 */
 
 /*QUAKED dm_dball_ball (1 .5 .5) (-48 -48 -48) (48 48 48)
 The ball of a deathball match.
+model="models/objects/dball/tris.md2"
 */
 
 /*QUAKED dm_dball_ball_start (1 .5 .5) (-48 -48 -48) (48 48 48)
@@ -73,6 +86,7 @@ Deathball team 2 start point
 
 /*QUAKED dm_tag_token (.3 .3 1) (-16 -16 -16) (16 16 16)
 The tag token for deathmatch tag games.
+model="models/items/tagtoken/tris.md2"
 */
 
 /*QUAKED func_door_rotating (0 .5 .8) ? START_OPEN REVERSE CRUSHER NOMONSTER ANIMATED TOGGLE X_AXIS Y_AXIS x x x x x INACTIVE
@@ -218,154 +232,199 @@ Destination marker for a teleporter.
 
 /*QUAKED item_adrenaline (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 gives +1 to maximum health
+model="models/items/adrenal/tris.md2"
 */
 
 /*QUAKED item_ancient_head (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 Special item that gives +2 to maximum health
+model="models/items/c_head/tris.md2"
 */
 
 /*QUAKED item_armor_body (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/armor/body/tris.md2"
 */
 
 /*QUAKED item_armor_combat (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/armor/combat/tris.md2"
 */
 
 /*QUAKED item_armor_jacket (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/armor/jacket/tris.md2"
 */
 
 /*QUAKED item_armor_shard (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/armor/shard/tris.md2"
 */
 
 /*QUAKED item_bandolier (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/band/tris.md2"
 */
 
 /*QUAKED item_breather (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/breather/tris.md2"
 */
 
 /*QUAKED item_compass (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/objects/fire/tris.md2"
 */
 
 /*QUAKED item_doppleganger (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/dopple/tris.md2"
 */
 
 /*QUAKED item_double (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/ddamage/tris.md2"
 */
 
 /*QUAKED item_enviro (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/enviro/tris.md2"
 */
 
 /*QUAKED item_health (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/healing/medium/tris.md2"
 */
 
 /*QUAKED item_health_large (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/healing/large/tris.md2"
 */
 
 /*QUAKED item_health_mega (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/mega_h/tris.md2"
 */
 
 /*QUAKED item_health_small (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/healing/stimpack/tris.md2"
 */
 
 /*QUAKED item_invulnerability (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/invulner/tris.md2"
 */
 
 /*QUAKED item_ir_goggles (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/goggles/tris.md2"
 */
 
 /*QUAKED item_pack (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/pack/tris.md2"
 */
 
 /*QUAKED item_power_screen (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/armor/screen/tris.md2"
 */
 
 /*QUAKED item_power_shield (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/armor/shield/tris.md2"
 */
 
 /*QUAKED item_quad (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/quaddama/tris.md2"
 */
 
 /*QUAKED item_silencer (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/silencer/tris.md2"
 */
 
 /*QUAKED item_sphere_defender (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/defender/tris.md2"
 */
 
 /*QUAKED item_sphere_hunter (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/hunter/tris.md2"
 */
 
 /*QUAKED item_sphere_vengeance (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/items/vengnce/tris.md2"
 */
 
 /*QUAKED key_airstrike_target (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 tank commander's head
+model="models/items/keys/target/tris.md2"
 */
 
 /*QUAKED key_blue_key (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 normal door key - blue
+model="models/items/keys/key/tris.md2"
 */
 
 /*QUAKED key_commander_head (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 tank commander's head
+model="models/monsters/commandr/head/tris.md2"
 */
 
 /*QUAKED key_data_cd (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 key for computer centers
+model="models/items/keys/data_cd/tris.md2"
 */
 
 /*QUAKED key_data_spinner (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 key for the city computer
+model="models/items/keys/spinner/tris.md2"
 */
 
 /*QUAKED key_nuke (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_nuke/tris.md2"
 */
 
 /*QUAKED key_nuke_container (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_nuke/tris.md2"
 */
 
 /*QUAKED key_pass (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 security pass for the security level
+model="models/items/keys/pass/tris.md2"
 */
 
 /*QUAKED key_power_cube (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 warehouse circuits
+model="models/items/keys/power/tris.md2"
 */
 
 /*QUAKED key_pyramid (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 key for the entrance of jail3
+model="models/items/keys/pyramid/tris.md2"
 */
 
 /*QUAKED key_red_key (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 normal door key - red
+model="models/items/keys/red_key/tris.md2"
 */
 
 /*QUAKED misc_nuke_core (1 0 0) (-16 -16 -16) (16 16 16)
 
 toggles visible/not visible. starts visible.
+model="models/objects/core/tris.md2"
 */
 
 /*QUAKED monster_carrier (1 .5 0) (-56 -56 -44) (56 56 44) Ambush Trigger_Spawn Sight
+model="models/monsters/carrier/tris.md2"
 */
 
 /*QUAKED monster_daedalus (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight
 This is the improved icarus monster.
+model="models/monsters/hover/tris.md2" skin="2"
 */
 
 /*QUAKED monster_medic_commander (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight
+model="models/monsters/medic/tris.md2" skin="2"
 */
 
 /*QUAKED monster_soldier (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight Blind
+model="models/monsters/soldier/tris.md2" skin="2"
 */
 
 /*QUAKED monster_soldier_light (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight Blind
+model="models/monsters/soldier/tris.md2"
 */
 
 /*QUAKED monster_soldier_ss (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight Blind
+model="models/monsters/soldier/tris.md2" skin="4"
 */
 
 /*QUAKED monster_stalker (1 .5 0) (-28 -28 -18) (28 28 18) Ambush Trigger_Spawn Sight OnRoof
 Spider Monster
 
 ONROOF - Monster starts sticking to the roof.
+model="models/monsters/stalker/tris.md2"
 */
 
 /*QUAKED monster_turret (1 .5 0) (-16 -16 -16) (16 16 16) Ambush Trigger_Spawn Sight Blaster MachineGun Rocket Heatbeam WallUnit
@@ -374,12 +433,17 @@ The automated defense turret that mounts on walls.
 Check the weapon you want it to use: blaster, machinegun, rocket, heatbeam.
 Default weapon is blaster.
 When activated, wall units move 32 units in the direction they're facing.
+model="models/monsters/turret/tris.md2" flags="16" skin="1"
+model="models/monsters/turret/tris.md2" flags="32" skin="2"
+model="models/monsters/turret/tris.md2"
 */
 
 /*QUAKED monster_widow (1 .5 0) (-40 -40 0) (40 40 144) Ambush Trigger_Spawn Sight
+model="models/monsters/blackwidow/tris.md2"
 */
 
 /*QUAKED monster_widow2 (1 .5 0) (-70 -70 0) (70 70 144) Ambush Trigger_Spawn Sight
+model="models/monsters/blackwidow2/tris.md2"
 */
 
 /*QUAKED target_anger (1 0 0) (-8 -8 -8) (8 8 8)
@@ -394,6 +458,7 @@ Target the entity you want to anger, and killtarget the entity you want it to be
 /*QUAKED target_blacklight (1 0 1) (-16 -16 -24) (16 16 24)
 
 Pulsing black light with sphere in the center
+model="models/items/spawngro2/tris.md2"
 */
 
 /*QUAKED target_earthquake (1 0 0) (-8 -8 -8) (8 8 8) SILENT
@@ -416,6 +481,7 @@ or a direction.
 /*QUAKED target_orb (1 0 1) (-16 -16 -24) (16 16 24)
 
 Translucent pulsing orb with speckles
+model="models/items/spawngro2/tris.md2"
 */
 
 /*QUAKED target_steam (1 0 0) (-8 -8 -8) (8 8 8)
@@ -507,51 +573,67 @@ before firing to acquire the target.
 */
 
 /*QUAKED weapon_bfg (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_bfg/tris.md2"
 */
 
 /*QUAKED weapon_chainfist (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_chainf/tris.md2"
 */
 
 /*QUAKED weapon_chaingun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_chain/tris.md2"
 */
 
 /*QUAKED weapon_disintegrator (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_dist/tris.md2"
 */
 
 /*QUAKED weapon_etf_rifle (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_etf_rifle/tris.md2"
 */
 
 /*QUAKED weapon_grenadelauncher (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_launch/tris.md2"
 */
 
 /*QUAKED weapon_heatbeam (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 The first name of weapon_plasmabeam, which the game puts in its place.
+model="models/weapons/g_beamer/tris.md2"
 */
 
 /*QUAKED weapon_hyperblaster (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_hyperb/tris.md2"
 */
 
 /*QUAKED weapon_machinegun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_machn/tris.md2"
 */
 
 /*QUAKED weapon_nailgun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
 The first name of weapon_etf_rifle, which the game puts in its place.
+model="models/weapons/g_etf_rifle/tris.md2"
 */
 
 /*QUAKED weapon_plasmabeam (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_beamer/tris.md2"
 */
 
 /*QUAKED weapon_proxlauncher (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_plaunch/tris.md2"
 */
 
 /*QUAKED weapon_railgun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_rail/tris.md2"
 */
 
 /*QUAKED weapon_rocketlauncher (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_rocket/tris.md2"
 */
 
 /*QUAKED weapon_shotgun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_shotg/tris.md2"
 */
 
 /*QUAKED weapon_supershotgun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
+model="models/weapons/g_shotg2/tris.md2"
 */

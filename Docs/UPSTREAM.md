@@ -16,26 +16,26 @@ says. "Module names" means only imports, module names and the like changed.
 A comment or test in a copied file may cite a number such as `T4.1`, `D11` or `chunk C.3`. Those are the numbers of
 SwiftF.A.K.K.²'s design document, not of this project's.
 
-344 files, 83 of them verbatim.
+348 files, 82 of them verbatim.
 
 | File here | Original | Commit | Kind | What changed |
 | --- | --- | --- | --- | --- |
-| `.gitignore` | `SwiftFAKK2:.gitignore` | `d106d0e` | adapted | More games' data types, and the reference tools' output |
+| `.gitignore` | `SwiftFAKK2:.gitignore` | `08264f3` | adapted | More games' data types, and the reference tools' output |
 | `.swift-format` | `SwiftFAKK2:.swift-format` | `d106d0e` | verbatim | Nothing |
 | `LICENSE` | `SwiftFAKK2:LICENSE` | `d106d0e` | verbatim | Nothing |
 | `NOTICE` | `SwiftFAKK2:NOTICE` | `d106d0e` | adapted | Rewritten for six games: id's map tools, SwiftF.A.K.K.², trademarks |
-| `project.yml` | `SwiftFAKK2:project.yml` | `d106d0e` | adapted | One app, `SwiftRadiant`; the test targets' new names |
+| `project.yml` | `SwiftFAKK2:project.yml` | `08264f3` | adapted | One app, `SwiftRadiant`; the test targets' new names |
 | `Reference/build.py` | `SwiftFAKK2:Reference/build.py` | `d106d0e` | adapted | Rewritten: compiles id's Quake, Quake II and Quake III tools from their source folders |
-| `Reference/parity.py` | `SwiftFAKK2:Reference/parity.py` | `d106d0e` | adapted | Rewritten: compares compilers, by game, instead of a port's phases |
+| `Reference/parity.py` | `SwiftFAKK2:Reference/parity.py` | `08264f3` | adapted | Rewritten: compares compilers, by game, instead of a port's phases |
 | `Scripts/check-imports.sh` | `SwiftFAKK2:Scripts/check-imports.sh` | `d106d0e` | adapted | Only the frameworks used so far; the module names; no `Editor` |
-| `Scripts/check-test-targets.sh` | `SwiftFAKK2:Scripts/check-test-targets.sh` | `d106d0e` | adapted | `radianttool` and the `SwiftRadiantEngine` package names |
+| `Scripts/check-test-targets.sh` | `SwiftFAKK2:Scripts/check-test-targets.sh` | `08264f3` | adapted | `radianttool` and the `SwiftRadiantEngine` package names |
 | `Scripts/check-upstream.sh` | `SwiftFAKK2:Scripts/check-upstream.sh` | `d106d0e` | adapted | Several repositories, named in each row; reads git's trees, so it needs few processes |
 | `Scripts/parity.sh` | `SwiftFAKK2:Scripts/parity.sh` | `d106d0e` | adapted | Chooses a game instead of a phase |
-| `Scripts/phase-tests.sh` | `SwiftFAKK2:Scripts/phase-tests.sh` | `d106d0e` | adapted | No design-document numbers |
-| `Scripts/verify.sh` | `SwiftFAKK2:Scripts/verify.sh` | `d106d0e` | adapted | The checks that need no build run at once; builds wait in the queue; one app; the game-gating check; no game tables |
+| `Scripts/phase-tests.sh` | `SwiftFAKK2:Scripts/phase-tests.sh` | `08264f3` | adapted | No design-document numbers |
+| `Scripts/verify.sh` | `SwiftFAKK2:Scripts/verify.sh` | `08264f3` | adapted | The checks that need no build run at once; builds wait in the queue; one app; the game-gating check; no game tables |
 | `SwiftRadiant.xcodeproj/project.pbxproj` | `SwiftFAKK2:SwiftFAKK2.xcodeproj/project.pbxproj` | `d106d0e` | adapted | Module names; no phase numbers |
 | `SwiftRadiant.xcodeproj/project.xcworkspace/contents.xcworkspacedata` | `SwiftFAKK2:SwiftFAKK2.xcodeproj/project.xcworkspace/contents.xcworkspacedata` | `d106d0e` | verbatim | Nothing |
-| `Engine/Package.swift` | `SwiftFAKK2:Engine/Package.swift` | `d106d0e` | adapted | SwiftRadiant's module table; `radianttool`; tests name the further modules they need |
+| `Engine/Package.swift` | `SwiftFAKK2:Engine/Package.swift` | `08264f3` | adapted | SwiftRadiant's module table; `radianttool`; tests name the further modules they need |
 | `Engine/Sources/RadiantBSP/BSPDecodedLumps.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Maps/BSPDecodedLumps.swift` | `d106d0e` | adapted | Module names; no design-document number |
 | `Engine/Sources/RadiantBSP/BSPHeader.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Maps/BSPHeader.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantBSP/BSPLightRecords.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Maps/BSPLightRecords.swift` | `d106d0e` | adapted | Module names |
@@ -159,15 +159,19 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Sources/RadiantModels/TAN/TANModel+Frames.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/TAN/TANModel+Frames.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantModels/TAN/TANModel.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/TAN/TANModel.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantModels/TAN/TANSurface.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/TAN/TANSurface.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantShaders/ShaderDefinition.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderDefinition.swift` | `d106d0e` | verbatim | Nothing |
+| `Engine/Sources/RadiantModels/Still/BrushModelLumps.swift` | `SwiftQuake:Engine/Sources/QuakeAssets/BSPMap.swift` | `b345f04` | adapted | Item boxes only: version 29, the first model's faces, the first size of each texture (also from `BSPMap+Records.swift` and `BSPMap+Textures.swift`; goes with `StillModel+BrushModel.swift`) |
+| `Engine/Sources/RadiantModels/Still/StillModel+MD2.swift` | `SwiftQuake2:Engine/Sources/Quake2Assets/Models/MD2Model.swift` | `03e25c2` | adapted | First frame and skin; the command list isn't read; corners split by their place on the skin (also from `MD2Header.swift`) |
+| `Engine/Sources/RadiantModels/Still/StillModel+MD3.swift` | `SwiftQuake3:Engine/Sources/Quake3Assets/Models/MD3Model.swift` | `ade7ea4` | adapted | First frame; tags and frame boxes aren't read; the file format's limits (also from `ModelSurface.swift` and `ModelFrame.swift`) |
+| `Engine/Sources/RadiantModels/Still/StillModel+MDL.swift` | `SwiftQuake:Engine/Sources/QuakeAssets/AliasModel.swift` | `b345f04` | adapted | First skin and frame; corners on the seam split; the turning order reversed; WinQuake's limits relaxed (also from `PackedVertex.swift`) |
+| `Engine/Sources/RadiantShaders/ShaderDefinition.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderDefinition.swift` | `d106d0e` | adapted | Reads the editor's own opacity, `qer_trans` |
 | `Engine/Sources/RadiantShaders/ShaderFile+Body.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderFile+Body.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantShaders/ShaderFile.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderFile.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantShaders/ShaderLibrary.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderLibrary.swift` | `d106d0e` | adapted | Module names; no design-document number; can be made from scripts that are parsed already |
+| `Engine/Sources/RadiantShaders/ShaderLibrary.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderLibrary.swift` | `08264f3` | adapted | Module names; no design-document number; can be made from scripts that are parsed already; the rule is named for which definition counts, as games differ |
 | `Engine/Sources/RadiantShaders/ShaderToken.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderToken.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantShaders/ShaderVocabulary.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderVocabulary.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantShaders/TextureReference.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/TextureReference.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Driver/AllVisible.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/AllVisible.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Driver/GameShaders.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/GameShaders.swift` | `d106d0e` | adapted | Reads through `GameFiles`; no temporary folder to close |
+| `Engine/Sources/RadiantTech3Compiler/Driver/GameShaders.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/GameShaders.swift` | `08264f3` | adapted | Reads through `GameFiles`; no temporary folder to close |
 | `Engine/Sources/RadiantTech3Compiler/Driver/MapCompileOptions.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompileOptions.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Driver/MapCompiler+Light.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompiler+Light.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Driver/MapCompiler.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompiler.swift` | `d106d0e` | adapted | Module names; no design-document number |
@@ -290,7 +294,7 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Tests/RadiantFileSystemTests/ZipArchiveTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKFileSystemTests/ZipArchiveTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantFoundationTests/BinaryReaderTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKFoundationTests/BinaryReaderTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantFoundationTests/FixedPointTextTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKFoundationTests/FixedPointTextTests.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Tests/RadiantFoundationTests/GameTextTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKFoundationTests/GameTextTests.swift` | `d106d0e` | adapted | No info strings |
+| `Engine/Tests/RadiantFoundationTests/GameTextTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKFoundationTests/GameTextTests.swift` | `08264f3` | adapted | No info strings, no filters |
 | `Engine/Tests/RadiantFoundationTests/ParallelStageTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKFoundationTests/ParallelStageTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantFoundationTests/QuakeMathTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKFoundationTests/QuakeMathTests.swift` | `d106d0e` | adapted | No direction table |
 | `Engine/Tests/RadiantImagesTests/ImageDecodingTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/ImageDecodingTests.swift` | `d106d0e` | adapted | Module names |
@@ -313,8 +317,8 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Tests/RadiantModelsTests/TikiModelQueryTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKTikiTests/TikiModelQueryTests.swift` | `d106d0e` | adapted | Module names; `RetailAssets` |
 | `Engine/Tests/RadiantModelsTests/TikiQueryTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKTikiTests/TikiQueryTests.swift` | `d106d0e` | adapted | Module names; `RetailAssets` |
 | `Engine/Tests/RadiantShadersTests/Fixtures/shader-report.txt` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/Fixtures/shader-report.txt` | `d106d0e` | verbatim | Nothing |
-| `Engine/Tests/RadiantShadersTests/ShaderParsingTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/ShaderParsingTests.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Tests/RadiantShadersTests/ShaderReportTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/ShaderReportTests.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Tests/RadiantShadersTests/ShaderParsingTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/ShaderParsingTests.swift` | `08264f3` | adapted | Module names |
+| `Engine/Tests/RadiantShadersTests/ShaderReportTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/ShaderReportTests.swift` | `08264f3` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Driver/MapCompilerFarplaneTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/MapCompilerFarplaneTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Driver/MapCompilerTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/MapCompilerTests.swift` | `d106d0e` | adapted | No shader library to close |
 | `Engine/Tests/RadiantTech3CompilerTests/Driver/MapTree.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/MapTree.swift` | `d106d0e` | adapted | Module names |
@@ -326,7 +330,7 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Tests/RadiantTech3CompilerTests/Geometry/GeometryCompilerTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/GeometryCompilerTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Geometry/GeometryOracleTests+Lumps.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/GeometryOracleTests+Lumps.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Geometry/GeometryOracleTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/GeometryOracleTests.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Tests/RadiantTech3CompilerTests/Geometry/GeometryTestData.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/GeometryTestData.swift` | `d106d0e` | adapted | Module names; reads through `GameFiles`, with no folder to save into |
+| `Engine/Tests/RadiantTech3CompilerTests/Geometry/GeometryTestData.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/GeometryTestData.swift` | `08264f3` | adapted | Module names; reads through `GameFiles`, with no folder to save into |
 | `Engine/Tests/RadiantTech3CompilerTests/Geometry/OracleComparison+Counts.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/OracleComparison+Counts.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Geometry/OracleComparison+Surfaces.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/OracleComparison+Surfaces.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Geometry/OracleComparison.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/OracleComparison.swift` | `d106d0e` | adapted | Module names |
@@ -358,7 +362,7 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Tests/RadiantTestSupport/RetailRelease.swift` | `SwiftFAKK2:Engine/Tests/FAKKTestSupport/RetailRelease.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Tests/RadiantTestSupport/Tags.swift` | `SwiftFAKK2:Engine/Tests/FAKKTestSupport/Tags.swift` | `d106d0e` | adapted | Module names; the environment key |
 | `Engine/Tests/RadiantTestSupport/TemporaryWorkspace.swift` | `SwiftFAKK2:Engine/Tests/FAKKTestSupport/TemporaryWorkspace.swift` | `d106d0e` | verbatim | Nothing |
-| `Engine/Tests/RadiantTestSupport/TraceFixture.swift` | `SwiftFAKK2:Engine/Tests/FAKKTestSupport/TraceFixture.swift` | `d106d0e` | verbatim | Nothing |
+| `Engine/Tests/RadiantTestSupport/TraceFixture.swift` | `SwiftFAKK2:Engine/Tests/FAKKTestSupport/TraceFixture.swift` | `08264f3` | verbatim | Nothing |
 | `Engine/Tests/RadiantTestSupport/ZipBuilder.swift` | `SwiftFAKK2:Engine/Tests/FAKKTestSupport/ZipBuilder.swift` | `d106d0e` | adapted | Module names; no phase numbers |
 | `Engine/Tests/RadiantTestSupportTests/ByteBuilderTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKTestSupportTests/ByteBuilderTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTestSupportTests/RetailDataTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKTestSupportTests/RetailDataTests.swift` | `d106d0e` | adapted | Module names; the environment key |

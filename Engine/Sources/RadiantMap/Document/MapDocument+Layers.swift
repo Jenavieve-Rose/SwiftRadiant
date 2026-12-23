@@ -72,6 +72,11 @@ extension MapDocument {
     /// The groups in file order.
     public var groups: [Group] { MapOutline(self).groups }
 
+    /// The layer or group that each entity is directly in.
+    ///
+    /// The layers themselves aren't there.
+    public var parents: [ObjectID: ObjectID] { MapOutline(self).parents }
+
     /// Returns everything in a layer or a group, with what is in the groups inside it.
     ///
     /// - Parameter id: The layer or the group.
@@ -226,6 +231,9 @@ struct MapOutline {
 }
 
 extension MapDocument.Entity {
+    /// A Boolean value that indicates whether the entity only holds others: a layer or a group.
+    public var isContainer: Bool { containerKind != nil }
+
     /// The value of `_tb_type` when the entity is a layer or a group, or `nil`.
     var containerKind: String? {
         guard className == "func_group", let type = value(forKey: MapDocument.LayerKey.type),

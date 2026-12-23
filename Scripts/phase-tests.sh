@@ -3,8 +3,9 @@
 #
 # A gate tests only its own phase (design doc, Standards). Prints, one per line, the test suites
 # declared or extended in the test files added or changed since the last `Phase N:` commit (committed, staged,
-# unstaged or new). With no `Phase N:` commit yet, every test file counts. Swift Testing names a test
-# `Module.Suite/test()`, so verify.sh turns these names into a --filter.
+# unstaged or new). A changed Swift file without tests of its own is a helper, and brings every suite of its test
+# target. With no `Phase N:` commit yet, every test file counts. Swift Testing names a test `Module.Suite/test()`, so
+# verify.sh turns these names into a --filter.
 #
 #   Scripts/phase-tests.sh [--root DIR] [--since REV]   the suites, and the base commit on standard error
 #   Scripts/phase-tests.sh --self-test                  prove the selection on a fixture repository
@@ -23,6 +24,25 @@ while (( $# )); do
     shift
 done
 
+# Whether the file $1 declares tests.
+has_tests() { grep -qE '^[[:space:]]*@(Test|Suite)' "$1" }
+
+# Reads changed files, and prints those with tests; for a helper file, every file with tests in its target.
+test_files() {
+    local file other
+    while read -r file; do
+        [[ -f $file ]] || continue
+        if has_tests "$file"; then
+            print -r -- "$file"
+        else
+            # Engine/Tests/<target>/…
+            find "${(j:/:)${(s:/:)file}[1,3]}" -name '*.swift' | while read -r other; do
+                if has_tests "$other"; then print -r -- "$other"; fi
+            done
+        fi
+    done
+}
+
 # The suite names in the changed test files of the repository at $1, from base $2 (empty: every file).
 suites() {
     local repository=$1 base=$2
@@ -34,11 +54,9 @@ suites() {
         else
             find Engine/Tests -name '*.swift' 2>/dev/null
         fi
-    } | grep '\.swift$' | sort -u | while read -r file; do
-        if [[ -f $file ]] && grep -qE '^[[:space:]]*@(Test|Suite)' "$file"; then
-            grep -hoE '^[[:space:]]*(@Suite(\([^)]*\))?[[:space:]]+)?(struct|extension|final class|enum) [A-Za-z0-9_]+' "$file" \
-                | awk '{print $NF}'
-        fi
+    } | grep '\.swift$' | sort -u | test_files | sort -u | while read -r file; do
+        grep -hoE '^[[:space:]]*(@Suite(\([^)]*\))?[[:space:]]+)?(struct|extension|final class|enum) [A-Za-z0-9_]+' "$file" \
+            | awk '{print $NF}'
     done | sort -u || true  # grep finds nothing when no test file changed: an empty list, not an error
 }
 
@@ -69,8 +87,14 @@ if (( self_test )); then
     git -C "$fixture" commit -qam "Work after the phase"
     print '// changed' >> "$fixture/Engine/Tests/Support/Helper.swift"
     suite Engine/Tests/CTests/C.swift CTests
-    expect "ATests CTests" "a committed change and a new file count; a file without tests and an unchanged one do not"
-    print "phase-tests.sh: self-test passed: only ATests and CTests were picked"
+    expect "ATests CTests" "a committed change and a new file count; an unchanged one and a target without tests do not"
+    print 'struct Stage {}' > "$fixture/Engine/Tests/BTests/Stage.swift"
+    suite Engine/Tests/BTests/More/D.swift DTests
+    git -C "$fixture" add -A && git -C "$fixture" commit -qm "Phase 1: a helper"
+    expect "" "nothing changed since the next Phase commit"
+    print '// changed' >> "$fixture/Engine/Tests/BTests/Stage.swift"
+    expect "BTests DTests" "a changed helper file brings every suite of its test target, and of no other"
+    print "phase-tests.sh: self-test passed: changed test files, and whole targets for changed helpers"
     exit 0
 fi
 

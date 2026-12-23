@@ -50,18 +50,28 @@ let engineModules: [EngineModule] = [
     EngineModule(name: "RadiantBSP", dependencies: ["RadiantFoundation"]),
     EngineModule(name: "RadiantCollision", dependencies: ["RadiantBSP", "RadiantFoundation"]),
     EngineModule(name: "RadiantMap", dependencies: ["RadiantFoundation"]),
+    EngineModule(name: "RadiantGeometry", dependencies: ["RadiantMap", "RadiantFoundation"]),
     EngineModule(name: "RadiantEntities", dependencies: ["RadiantFoundation"], hasResources: true),
     // Games
     EngineModule(
         name: "RadiantGames",
         dependencies: [
-            "RadiantEntities", "RadiantFileSystem", "RadiantImages", "RadiantMap", "RadiantShaders",
-            "RadiantFoundation",
+            "RadiantEntities", "RadiantFileSystem", "RadiantGeometry", "RadiantImages", "RadiantMap", "RadiantModels",
+            "RadiantShaders", "RadiantFoundation",
         ]),
     // Editing
     EngineModule(name: "RadiantEditor", dependencies: ["RadiantGames", "RadiantMap", "RadiantFoundation"]),
+    EngineModule(
+        name: "RadiantRenderer",
+        dependencies: ["RadiantGeometry", "RadiantImages", "RadiantMap", "RadiantFoundation"]),
     // Interface
-    EngineModule(name: "RadiantInterface", dependencies: ["RadiantGames"]),
+    EngineModule(
+        name: "RadiantInterface",
+        dependencies: [
+            "RadiantEditor", "RadiantRenderer", "RadiantGames", "RadiantGeometry", "RadiantEntities",
+            "RadiantFileSystem",
+            "RadiantImages", "RadiantMap", "RadiantFoundation",
+        ]),
     // Compilers
     EngineModule(
         name: "RadiantTech3Compiler",
@@ -77,9 +87,10 @@ let extraTestDependencies: [String: [String]] = [
     "RadiantShaders": ["RadiantBSP", "RadiantFileSystem"],
     "RadiantModels": ["RadiantFileSystem"],
     "RadiantBSP": ["RadiantFileSystem"],
+    "RadiantGeometry": ["RadiantGames"],
     "RadiantCollision": ["RadiantFileSystem"],
-    "RadiantInterface": ["RadiantFileSystem"],
-    "RadiantTech3Compiler": ["RadiantCollision"],
+    "RadiantRenderer": ["RadiantGames"],
+    "RadiantTech3Compiler": ["RadiantCollision", "RadiantGames", "RadiantGeometry"],
 ]
 
 /// The names of the modules whose test folder has a `Fixtures` folder, which the build leaves out.
@@ -109,8 +120,7 @@ let package = Package(
             name: "radianttool",
             dependencies: [
                 "RadiantTech3Compiler", "RadiantEditor", "RadiantGames", "RadiantEntities", "RadiantFileSystem",
-                "RadiantImages",
-                "RadiantMap", "RadiantFoundation",
+                "RadiantGeometry", "RadiantImages", "RadiantMap", "RadiantFoundation",
             ],
             swiftSettings: strictSwiftSettings),
         .target(

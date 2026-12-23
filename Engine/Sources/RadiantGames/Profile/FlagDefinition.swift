@@ -17,6 +17,9 @@ public struct FlagDefinition: Hashable, Identifiable, Sendable {
     /// What the flag does, in one sentence.
     public let help: String
 
+    /// How opaque a surface with the flag is, from 0 to 1.
+    let opacity: Float
+
     /// The flag's bit, which no other flag of its list has.
     public var id: UInt32 { bits }
 
@@ -26,9 +29,11 @@ public struct FlagDefinition: Hashable, Identifiable, Sendable {
     ///   - bits: The flag's one bit.
     ///   - name: The flag's short name, in lower case.
     ///   - help: What the flag does, in one sentence.
-    init(_ bits: UInt32, _ name: String, _ help: String) {
+    ///   - opacity: How opaque a surface with it is.
+    init(_ bits: UInt32, _ name: String, _ help: String, opacity: Float = 1) {
         self.bits = bits
         self.name = name
         self.help = help
+        self.opacity = opacity
     }
 }

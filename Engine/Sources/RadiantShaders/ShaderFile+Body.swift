@@ -45,6 +45,9 @@ extension ShaderParser {
         let line = readLine(keyword)
         if lowered.hasPrefix("q3map") || lowered.hasPrefix("qer") {
             if lowered == "qer_editorimage", line.arguments.count > 1 { definition.editorImage = line.arguments[1] }
+            if lowered == "qer_trans", line.arguments.count > 1 {
+                definition.editorOpacity = min(1, max(0, Self.leadingNumber(of: line.arguments[1])))
+            }
             return
         }
         if ShaderVocabulary.general.contains(lowered) {

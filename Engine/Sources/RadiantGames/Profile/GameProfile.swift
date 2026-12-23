@@ -18,6 +18,9 @@ public struct GameProfile: Equatable, Identifiable, Sendable {
     /// The game's full name, as its makers write it.
     public let name: String
 
+    /// The game's name where there is little room.
+    public let shortName: String
+
     /// Where the game's files are, and how its engine searches them.
     public let files: GameFileLayout
 

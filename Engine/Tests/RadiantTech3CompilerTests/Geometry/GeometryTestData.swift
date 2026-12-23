@@ -27,7 +27,7 @@ enum GeometryTestData {
         guard let scripts = scriptsDirectory else { return nil }
         let names = ((try? FileManager.default.contentsOfDirectory(atPath: scripts.path(percentEncoded: false))) ?? [])
             .filter { $0.hasSuffix(".shader") }.sorted()
-        let library = try ShaderLibrary(scripts: names) { name in
+        let library = try ShaderLibrary(scripts: names, rule: .first) { name in
             (try? Data(contentsOf: scripts.appending(path: name))).map { [UInt8]($0) }
         }
         let surfaceList = try? String(contentsOf: scripts.appending(path: "surfacelist.txt"), encoding: .isoLatin1)
@@ -43,7 +43,7 @@ enum GeometryTestData {
     /// - Returns: The shaders.
     /// - Throws: ``MalformedDataError`` when the script is malformed.
     static func plainShaders(script: String = "") throws -> GeometryShaders {
-        let library = try ShaderLibrary(scripts: ["test.shader"]) { _ in Array(script.utf8) }
+        let library = try ShaderLibrary(scripts: ["test.shader"], rule: .first) { _ in Array(script.utf8) }
         return GeometryShaders(library: library, surfaceList: nil) { _ in nil }
     }
 }

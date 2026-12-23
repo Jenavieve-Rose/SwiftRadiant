@@ -117,7 +117,7 @@ public enum QuakedReader {
         let read = QuakedBody(lines: Array(body), flags: flags)
         return EntityClass(
             name: name, shape: shape, color: SIMD3(color.x, color.y, color.z), help: read.help, keys: read.keys,
-            flags: read.flags, model: read.model, source: file, line: line)
+            flags: read.flags, models: read.models, source: file, line: line)
     }
 }
 

@@ -6,14 +6,27 @@ public import RadiantFoundation
 
 /// The shaders of every script, by lower-case name.
 ///
-/// The first definition of a name wins, as in Quake III's shader text search; later ones are listed in
-/// ``duplicates``.
+/// The first script that defines a name wins. Which definition counts when that script has several depends on the
+/// ``Rule``. All but the first are listed in ``duplicates``.
 ///
 /// ```swift
-/// let library = try ShaderLibrary(scripts: paths) { files.contents(of: $0) }
+/// let library = try ShaderLibrary(scripts: paths, rule: .first) { files.contents(of: $0) }
 /// let shader = library.find("textures/eden/wall")
 /// ```
 public struct ShaderLibrary: Equatable, Sendable {
+    /// Which of a script's definitions of the same shader counts.
+    ///
+    /// F.A.K.K.²'s renderer and its map compiler differ. Five of its maps show both for `textures/eden/wl_arch1`: they
+    /// were compiled with the first definition's surface flags, and the game draws the last one.
+    public enum Rule: Sendable, CaseIterable {
+        /// The first, as `FindShaderInShaderText` in Quake III's renderer and `ShaderInfoForShader` in the map
+        /// compilers search from the start.
+        case first
+
+        /// The last, as `ScanAndLoadShaderFiles` in F.A.K.K.²'s renderer puts each in front of those it read before.
+        case last
+    }
+
     /// The shaders, by their names in lower case with `/` for `\`.
     public private(set) var byName: [String: ShaderDefinition] = [:]
 
@@ -32,11 +45,12 @@ public struct ShaderLibrary: Equatable, Sendable {
     ///
     /// - Parameters:
     ///   - scripts: The scripts' game paths, in the order their shaders take precedence.
+    ///   - rule: Which definition counts when a script has several of the same shader.
     ///   - isParallel: Whether to parse the scripts at once (`com_parallel 1`) or one after another.
     ///   - reader: Returns a script's bytes, or `nil` when it can't be read.
     /// - Throws: ``MalformedDataError`` when a script can't be read or has a syntax error.
     public init(
-        scripts: [String], isParallel: Bool = true, reader: (String) -> [UInt8]?
+        scripts: [String], rule: Rule, isParallel: Bool = true, reader: (String) -> [UInt8]?
     ) throws(MalformedDataError) {
         let contents = scripts.map { script in (script, reader(script)) }
         let files = ParallelStage.mapNow(contents, isParallel: isParallel) { script, bytes in
@@ -47,23 +61,28 @@ public struct ShaderLibrary: Equatable, Sendable {
                 return try ShaderFile(contents: bytes, file: script)
             }
         }
-        for file in files { add(try file.get()) }
+        for file in files { add(try file.get(), rule: rule) }
     }
 
     /// Creates a library from scripts that are parsed already.
     ///
     /// The editor uses it to leave out a script it can't parse and still show the others.
     ///
-    /// - Parameter files: The scripts, in the order they are searched.
-    public init(files: [ShaderFile]) {
-        for file in files { add(file) }
+    /// - Parameters:
+    ///   - files: The scripts, in the order they are searched.
+    ///   - rule: Which definition counts when a script has several of the same shader.
+    public init(files: [ShaderFile], rule: Rule) {
+        for file in files { add(file, rule: rule) }
     }
 
     /// Adds a parsed script's shaders after those already added.
     ///
-    /// - Parameter file: The script.
-    private mutating func add(_ file: ShaderFile) {
+    /// - Parameters:
+    ///   - file: The script.
+    ///   - rule: Which definition counts when the script has several of the same shader.
+    private mutating func add(_ file: ShaderFile, rule: Rule) {
         unknown += file.unknown
+        var ownKeys: Set<String> = []
         for definition in file.shaders {
             let key = Self.key(for: definition.name)
             if let first = byName[key] {
@@ -71,8 +90,10 @@ public struct ShaderLibrary: Equatable, Sendable {
                     ShaderProblem(
                         file: definition.file, line: definition.line,
                         message: "\(definition.name) already defined in \(first.file)"))
+                if rule == .last, ownKeys.contains(key) { byName[key] = definition }
             } else {
                 byName[key] = definition
+                ownKeys.insert(key)
             }
         }
     }

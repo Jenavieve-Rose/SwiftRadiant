@@ -89,6 +89,9 @@ public struct ShaderDefinition: Equatable, Sendable {
     /// The image of `qer_editorimage`, or an empty string.
     public var editorImage = ""
 
+    /// How opaque `qer_trans` makes the surface in an editor, or `nil` without one.
+    public var editorOpacity: Float?
+
     /// The values of `surfaceparm`, in lower case.
     public var surfaceParameters: [String] = []
 

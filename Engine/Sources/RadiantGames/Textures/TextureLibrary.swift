@@ -24,6 +24,12 @@ public struct GameTexture: Equatable, Sendable {
     /// The content flags the texture or its shader gives a brush.
     public var contentFlags: UInt32 = 0
 
+    /// How an editor lets see through it.
+    public var transparency = TextureTransparency.none
+
+    /// Whether it only helps to build, as on triggers and clip brushes: the game never draws it.
+    public var isHelper = false
+
     /// The amount of light the texture says a face gives off, in games that keep it there.
     public var value: Int32 = 0
 
@@ -66,7 +72,7 @@ public struct TextureLibrary: Sendable {
         switch profile.textures {
         case .wad: store = try QuakeTextureStore(files: files)
         case .wal: store = try WALTextureStore(files: files)
-        case .shaders: store = ShaderTextureStore(files: files, profile: profile)
+        case .shaders(let rule): store = ShaderTextureStore(files: files, profile: profile, rule: rule)
         }
         names = store.names.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
         problems = store.problems
@@ -74,11 +80,16 @@ public struct TextureLibrary: Sendable {
 
     /// Returns a texture.
     ///
+    /// The pictures of entities' models are found too, by the names that ``ModelMesh/Surface/texture`` gives, unless the
+    /// model brings its own (``EntityLooks/picture(named:)``).
+    ///
     /// - Parameter name: The name as a face gives it, in any case and with either kind of slash.
     /// - Returns: The texture, or `nil` when the game has none of that name, or only a shader without a picture.
     /// - Throws: ``MalformedDataError`` when the file that holds it is damaged.
     public func texture(named name: String) throws(MalformedDataError) -> GameTexture? {
-        try store.texture(named: GamePath.withSlashes(name).lowercasedASCII)
+        let name = GamePath.withSlashes(name).lowercasedASCII
+        guard name.hasPrefix(EntityModelLoader.picturePrefix) else { return try store.texture(named: name) }
+        return try store.modelTexture(at: String(name.dropFirst(EntityModelLoader.picturePrefix.count)), named: name)
     }
 }
 
@@ -96,4 +107,18 @@ protocol TextureStore: Sendable {
     /// - Returns: The texture, or `nil` when there is none.
     /// - Throws: `MalformedDataError` when the file that holds it is damaged.
     func texture(named name: String) throws(MalformedDataError) -> GameTexture?
+
+    /// Returns the picture of a model.
+    ///
+    /// - Parameters:
+    ///   - path: The path of the picture or its shader, in lower case with forward slashes.
+    ///   - name: The name to give the texture.
+    /// - Returns: The texture, or `nil` when there is none.
+    /// - Throws: `MalformedDataError` when the file that holds it is damaged.
+    func modelTexture(at path: String, named name: String) throws(MalformedDataError) -> GameTexture?
+}
+
+extension TextureStore {
+    /// Returns `nil`, for a game whose models hold their pictures.
+    func modelTexture(at path: String, named name: String) throws(MalformedDataError) -> GameTexture? { nil }
 }

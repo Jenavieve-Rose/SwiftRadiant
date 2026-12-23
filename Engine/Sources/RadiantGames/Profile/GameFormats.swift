@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 public import RadiantFileSystem
+public import RadiantShaders
 
 /// Where a game's files are, and how its engine searches them.
 ///
@@ -35,7 +36,7 @@ public struct BSPFormat: Hashable, Sendable {
 /// Where the names on a map's faces lead.
 ///
 /// ```swift
-/// if profile.textures == .shaders { showShaderSearch() }
+/// if case .shaders = profile.textures { showShaderSearch() }
 /// ```
 public enum TextureSource: Equatable, Sendable {
     /// Quake's texture archives, which the compiler copies into the map.
@@ -45,7 +46,9 @@ public enum TextureSource: Equatable, Sendable {
     case wal
 
     /// Shader scripts, and image files for names without one.
-    case shaders
+    ///
+    /// The rule says which definition the game draws when a script has several of the same shader.
+    case shaders(ShaderLibrary.Rule)
 }
 
 /// A kind of image file a shader's texture can be.

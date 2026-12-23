@@ -38,8 +38,17 @@ struct WALTextureStore: TextureStore {
         let path = "\(Self.folder)\(name).wal"
         guard let bytes = try files.contents(of: path) else { return nil }
         let texture = try WALTexture(contents: bytes, file: path)
+        let isHelper = TextureTransparency.isHelper(name)
         return GameTexture(
             name: name, image: texture.levels[0].colored(with: palette), source: path,
-            surfaceFlags: texture.surfaceFlags, contentFlags: texture.contentFlags, value: texture.value)
+            surfaceFlags: texture.surfaceFlags, contentFlags: texture.contentFlags,
+            transparency: isHelper ? TextureTransparency.faint : .none, isHelper: isHelper, value: texture.value)
+    }
+
+    func modelTexture(at path: String, named name: String) throws(MalformedDataError) -> GameTexture? {
+        guard path.hasSuffix(".pcx"), let bytes = try files.contents(of: path) else { return nil }
+        let picture = try PCXImage(contents: bytes, file: path)
+        // The game draws every skin in its own palette, whatever the file says.
+        return GameTexture(name: name, image: picture.image.colored(with: palette), source: path)
     }
 }

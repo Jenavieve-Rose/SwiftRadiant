@@ -4,12 +4,14 @@
 // id's code/bspc/bspc.c, and `FS_Startup`, Quake III's qcommon/files.c
 import RadiantFileSystem
 import RadiantMap
+import RadiantShaders
 
 extension GameProfile {
     /// Quake III Arena's profile.
     static let quake3 = GameProfile(
         id: .quake3,
         name: "Quake III Arena",
+        shortName: "Quake III",
         files: GameFileLayout(
             baseFolder: "baseq3", archives: .zipsByName,
             signatureFiles: ["scripts/base.shader", "models/players/sarge/head.md3"]),
@@ -17,7 +19,7 @@ extension GameProfile {
             formats: [.standard, .brushPrimitives], comments: .script, hasWholeShifts: true, hasWholeRotation: true,
             hasFaceFlags: true),
         bsp: BSPFormat(signature: "IBSP", version: 46),
-        textures: .shaders,
+        textures: .shaders(.first),
         imageFormats: [.tga, .jpg],
         features: [.patches, .detailBrushes, .areaPortals],
         models: [.md3],

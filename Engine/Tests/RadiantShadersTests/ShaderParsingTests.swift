@@ -113,17 +113,33 @@ struct ShaderParsingTests {
         #expect(open.shaders.count == 1)
     }
 
-    @Test("A script's name lookup ignores case and slashes, and the first definition wins")
-    func library() throws {
+    @Test(
+        "A script's name lookup ignores case and slashes, and the first script wins",
+        arguments: ShaderLibrary.Rule.allCases)
+    func library(rule: ShaderLibrary.Rule) throws {
         let scripts = ["one.shader": "Textures/A\n{\n}\nb\n{\n}\n", "two.shader": "textures/a\n{\n}\n"]
-        let library = try ShaderLibrary(scripts: ["one.shader", "two.shader"]) { scripts[$0]?.gameBytes }
+        let library = try ShaderLibrary(scripts: ["one.shader", "two.shader"], rule: rule) { scripts[$0]?.gameBytes }
         #expect(library.byName.count == 2)
         #expect(library.find("TEXTURES\\a")?.file == "one.shader")
         #expect(
             library.duplicates == [
                 ShaderProblem(file: "two.shader", line: 1, message: "textures/a already defined in one.shader")
             ])
-        #expect(throws: MalformedDataError.self) { try ShaderLibrary(scripts: ["missing.shader"]) { _ in nil } }
+        #expect(throws: MalformedDataError.self) {
+            try ShaderLibrary(scripts: ["missing.shader"], rule: rule) { _ in nil }
+        }
+    }
+
+    @Test(
+        "Of definitions in one script, the rule says which counts",
+        arguments: [(.last, 4), (.first, 1)] as [(rule: ShaderLibrary.Rule, line: Int)])
+    func definitionsInOneScript(rule: ShaderLibrary.Rule, line: Int) throws {
+        // The second script's definitions count for neither, however many it has.
+        let scripts = ["one.shader": "a\n{\n}\nA\n{\n}\n", "two.shader": "\n\na\n{\n}\na\n{\n}\n"]
+        let library = try ShaderLibrary(scripts: ["one.shader", "two.shader"], rule: rule) { scripts[$0]?.gameBytes }
+        #expect(library.find("a")?.file == "one.shader")
+        #expect(library.find("a")?.line == line)
+        #expect(library.duplicates.map(\.line) == [4, 3, 6])
     }
 
     @Test("A texture resolves by its name, then .ftx, then .tga")
@@ -141,7 +157,7 @@ struct ShaderParsingTests {
 
     @Test("A shader name resolves through a script or an image")
     func nameResolution() throws {
-        let library = try ShaderLibrary(scripts: ["s"]) { _ in "defined\n{\n}\n".gameBytes }
+        let library = try ShaderLibrary(scripts: ["s"], rule: .first) { _ in "defined\n{\n}\n".gameBytes }
         let exists = { (path: String) in path == "textures/x.ftx" }
         #expect(library.resolves("DEFINED", exists: exists))
         #expect(library.resolves("textures/x", exists: exists))

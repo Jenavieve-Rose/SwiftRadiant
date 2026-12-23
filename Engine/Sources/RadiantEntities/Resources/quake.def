@@ -170,31 +170,40 @@ This is the destination marker for a teleporter.  It should have a "targetname" 
 */
 
 /*QUAKED item_armor1 (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/armor.mdl"
 */
 
 /*QUAKED item_armor2 (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/armor.mdl" skin="1"
 */
 
 /*QUAKED item_armorInv (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/armor.mdl" skin="2"
 */
 
 /*QUAKED item_artifact_envirosuit (0 .5 .8) (-16 -16 -24) (16 16 32)
 Player takes no damage from water or slime for 30 seconds
+model="progs/suit.mdl"
 */
 
 /*QUAKED item_artifact_invisibility (0 .5 .8) (-16 -16 -24) (16 16 32)
 Player is invisible for 30 seconds
+model="progs/invisibl.mdl"
 */
 
 /*QUAKED item_artifact_invulnerability (0 .5 .8) (-16 -16 -24) (16 16 32)
 Player is invulnerable for 30 seconds
+model="progs/invulner.mdl"
 */
 
 /*QUAKED item_artifact_super_damage (0 .5 .8) (-16 -16 -24) (16 16 32)
 The next attack from the player will do 4x damage
+model="progs/quaddama.mdl"
 */
 
 /*QUAKED item_cells (0 .5 .8) (0 0 0) (32 32 32) big
+model="maps/b_batt1.bsp" flags="1"
+model="maps/b_batt0.bsp"
 */
 
 /*QUAKED item_health (.3 .3 1) (0 0 0) (32 32 32) rotten megahealth
@@ -203,6 +212,9 @@ Rotten box heals 5-10 points,
 megahealth will add 100 health, then
 rot you down to your maximum health limit,
 one point per second.
+model="maps/b_bh10.bsp" flags="1"
+model="maps/b_bh100.bsp" flags="2"
+model="maps/b_bh25.bsp"
 */
 
 /*QUAKED item_key1 (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -214,6 +226,7 @@ following:
 0: medieval
 1: metal
 2: base
+model="progs/w_s_key.mdl"
 */
 
 /*QUAKED item_key2 (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -225,23 +238,40 @@ following:
 0: medieval
 1: metal
 2: base
+model="progs/w_g_key.mdl"
 */
 
 /*QUAKED item_rockets (0 .5 .8) (0 0 0) (32 32 32) big
+model="maps/b_rock1.bsp" flags="1"
+model="maps/b_rock0.bsp"
 */
 
 /*QUAKED item_shells (0 .5 .8) (0 0 0) (32 32 32) big
+model="maps/b_shell1.bsp" flags="1"
+model="maps/b_shell0.bsp"
 */
 
 /*QUAKED item_sigil (0 .5 .8) (-16 -16 -24) (16 16 32) E1 E2 E3 E4
 End of level sigil, pick up to end episode and return to jrstart.
+model="progs/end4.mdl" flags="8"
+model="progs/end3.mdl" flags="4"
+model="progs/end2.mdl" flags="2"
+model="progs/end1.mdl" flags="1"
 */
 
 /*QUAKED item_spikes (0 .5 .8) (0 0 0) (32 32 32) big
+model="maps/b_nail1.bsp" flags="1"
+model="maps/b_nail0.bsp"
 */
 
 /*QUAKED item_weapon (0 .5 .8) (0 0 0) (32 32 32) shotgun rocket spikes big
 DO NOT USE THIS!!!! IT WILL BE REMOVED!
+model="maps/b_rock1.bsp" flags="10"
+model="maps/b_nail1.bsp" flags="12"
+model="maps/b_shell1.bsp" flags="9"
+model="maps/b_rock0.bsp" flags="2"
+model="maps/b_nail0.bsp" flags="4"
+model="maps/b_shell0.bsp" flags="1"
 */
 
 /*QUAKED light (0 1 0) (-8 -8 -8) (8 8 8) START_OFF
@@ -253,14 +283,17 @@ If targeted, it will toggle between on or off.
 
 /*QUAKED light_flame_large_yellow (0 1 0) (-10 -10 -12) (12 12 18)
 Large yellow flame ball
+model="progs/flame2.mdl"
 */
 
 /*QUAKED light_flame_small_white (0 1 0) (-10 -10 -40) (10 10 40) START_OFF
 Small white flame ball
+model="progs/flame2.mdl"
 */
 
 /*QUAKED light_flame_small_yellow (0 1 0) (-8 -8 -8) (8 8 8) START_OFF
 Small yellow flame ball
+model="progs/flame2.mdl"
 */
 
 /*QUAKED light_fluoro (0 1 0) (-8 -8 -8) (8 8 8) START_OFF
@@ -282,20 +315,24 @@ Makes sparking, broken fluorescent sound
 Sphere globe light.
 Default light value is 300
 Default style is 0
+model="progs/s_light.spr"
 */
 
 /*QUAKED light_torch_small_walltorch (0 .5 0) (-10 -10 -20) (10 10 20)
 Short wall torch
 Default light value is 200
 Default style is 0
+model="progs/flame.mdl"
 */
 
 /*QUAKED misc_explobox (0 .5 .8) (0 0 0) (32 32 64)
 TESTING THING
+model="maps/b_explob.bsp"
 */
 
 /*QUAKED misc_explobox2 (0 .5 .8) (0 0 0) (32 32 64)
 Smaller exploding box, REGISTERED ONLY
+model="maps/b_exbox2.bsp"
 */
 
 /*QUAKED misc_fireball (0 .5 .8) (-8 -8 -8) (8 8 8)
@@ -309,53 +346,69 @@ For optimzation testing, starts a lot of sounds.
 
 /*QUAKED misc_teleporttrain (0 .5 .8) (-8 -8 -8) (8 8 8)
 This is used for the final bos
+model="progs/teleport.mdl"
 */
 
 /*QUAKED monster_army (1 0 0) (-16 -16 -24) (16 16 40) Ambush
+model="progs/soldier.mdl"
 */
 
 /*QUAKED monster_boss (1 0 0) (-128 -128 -24) (128 128 256)
+model="progs/boss.mdl"
 */
 
 /*QUAKED monster_demon1 (1 0 0) (-32 -32 -24) (32 32 64) Ambush
+model="progs/demon.mdl"
 */
 
 /*QUAKED monster_dog (1 0 0) (-32 -32 -24) (32 32 40) Ambush
+model="progs/dog.mdl"
 */
 
 /*QUAKED monster_enforcer (1 0 0) (-16 -16 -24) (16 16 40) Ambush
+model="progs/enforcer.mdl"
 */
 
 /*QUAKED monster_fish (1 0 0) (-16 -16 -24) (16 16 24) Ambush
+model="progs/fish.mdl"
 */
 
 /*QUAKED monster_hell_knight (1 0 0) (-16 -16 -24) (16 16 40) Ambush
+model="progs/hknight.mdl"
 */
 
 /*QUAKED monster_knight (1 0 0) (-16 -16 -24) (16 16 40) Ambush
+model="progs/knight.mdl"
 */
 
 /*QUAKED monster_ogre (1 0 0) (-32 -32 -24) (32 32 64) Ambush
+model="progs/ogre.mdl"
 */
 
 /*QUAKED monster_oldone (1 0 0) (-16 -16 -24) (16 16 32)
+model="progs/oldone.mdl"
 */
 
 /*QUAKED monster_shalrath (1 0 0) (-32 -32 -24) (32 32 48) Ambush
+model="progs/shalrath.mdl"
 */
 
 /*QUAKED monster_shambler (1 0 0) (-32 -32 -24) (32 32 64) Ambush
+model="progs/shambler.mdl"
 */
 
 /*QUAKED monster_tarbaby (1 0 0) (-16 -16 -24) (16 16 24) Ambush
+model="progs/tarbaby.mdl"
 */
 
 /*QUAKED monster_wizard (1 0 0) (-16 -16 -24) (16 16 40) Ambush
+model="progs/wizard.mdl"
 */
 
 /*QUAKED monster_zombie (1 0 0) (-16 -16 -24) (16 16 32) Crucified ambush
 
 If crucified, stick the bounding box 12 pixels back into a wall to look right.
+model="progs/zombie.mdl"
 */
 
 /*QUAKED path_corner (0.5 0.3 0) (-8 -8 -8) (8 8 8)
@@ -462,24 +515,31 @@ If the trigger_teleport has a targetname, it will only teleport entities when it
 /*QUAKED viewthing (0 .5 .8) (-8 -8 -8) (8 8 8)
 
 Just for the debugging level.  Don't use
+model="progs/player.mdl"
 */
 
 /*QUAKED weapon_grenadelauncher (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_rock.mdl"
 */
 
 /*QUAKED weapon_lightning (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_light.mdl"
 */
 
 /*QUAKED weapon_nailgun (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_nail.mdl"
 */
 
 /*QUAKED weapon_rocketlauncher (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_rock2.mdl"
 */
 
 /*QUAKED weapon_supernailgun (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_nail2.mdl"
 */
 
 /*QUAKED weapon_supershotgun (0 .5 .8) (-16 -16 0) (16 16 32)
+model="progs/g_shot.mdl"
 */
 
 /*QUAKED worldspawn (0 0 0) ?

@@ -50,8 +50,17 @@ public final class GameLibrary {
     /// The settings key that holds the records.
     private static let key = "Games"
 
+    /// The key under which the games of maps outside a game's folder are kept.
+    private static let mapKey = "MapGames"
+
     /// Every game SwiftRadiant knows, in the order to show them.
     public let profiles = GameProfile.all
+
+    /// The maps that were opened last.
+    let recents: RecentMaps
+
+    /// The game that the next window starts a new map for, or `nil` to show the start panel.
+    @ObservationIgnored var nextNewMap: GameID?
 
     /// What is known about each game that isn't new.
     private var entries: [GameID: Entry] = [:]
@@ -65,6 +74,9 @@ public final class GameLibrary {
     /// Where the records are kept.
     private let defaults: UserDefaults
 
+    /// The first check of the remembered folders.
+    @ObservationIgnored private var firstCheck: Task<Void, Never>?
+
     /// Creates a library from what was remembered.
     ///
     /// No folder is looked at yet.
@@ -72,8 +84,53 @@ public final class GameLibrary {
     /// - Parameter defaults: Where to remember folders.
     public init(defaults: UserDefaults) {
         self.defaults = defaults
+        recents = RecentMaps(
+            defaults: defaults, folder: URL.cachesDirectory.appending(path: "SwiftRadiant/MapPictures"))
         let data = defaults.data(forKey: Self.key)
         records = data.flatMap { try? JSONDecoder().decode([String: Record].self, from: $0) } ?? [:]
+    }
+
+    /// Waits until the folders remembered from before have been checked once.
+    func whenReady() async {
+        let check = firstCheck ?? Task { await checkAll() }
+        firstCheck = check
+        await check.value
+    }
+
+    /// The games whose folders can be used.
+    var readyGames: [GameProfile] { profiles.filter { self[$0.id].installation != nil } }
+
+    /// Returns the game a map was made for: the one whose folder it is in, or the one chosen for it before.
+    ///
+    /// - Parameter map: The map's file.
+    /// - Returns: The game, or `nil` when neither says.
+    func game(of map: URL) -> GameID? {
+        let path = Self.path(of: map)
+        let owner = readyGames.first { profile in
+            guard let folder = self[profile.id].installation?.folder else { return false }
+            return path.hasPrefix(Self.path(of: folder))
+        }
+        return owner?.id
+            ?? defaults.dictionary(forKey: Self.mapKey)?[path].flatMap { $0 as? String }.flatMap(GameID.init)
+    }
+
+    /// Remembers which game a map was made for.
+    ///
+    /// - Parameters:
+    ///   - game: The game.
+    ///   - map: The map's file.
+    func remember(_ game: GameID, for map: URL) {
+        var games = defaults.dictionary(forKey: Self.mapKey) ?? [:]
+        games[Self.path(of: map)] = game.rawValue
+        defaults.set(games, forKey: Self.mapKey)
+    }
+
+    /// Returns a file's path with links resolved, and with a slash at the end of a folder's.
+    ///
+    /// - Parameter url: The file or folder.
+    /// - Returns: The path.
+    private static func path(of url: URL) -> String {
+        url.resolvingSymlinksInPath().path(percentEncoded: false)
     }
 
     /// Accesses what is known about a game.
