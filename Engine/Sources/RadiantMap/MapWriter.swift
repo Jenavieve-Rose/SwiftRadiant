@@ -2,21 +2,21 @@
 //
 // Follows: the `.map` layout Ritual's editor saves, as the map sources of Ritual's tools have it (no source)
 
-/// Writes a ``MapDocument`` as `.map` text in the layout Ritual's editor saves.
+/// Writes a ``MapSource`` as `.map` text in the layout Ritual's editor saves.
 ///
 /// Reading the text back gives an equal document; numbers are written in their shortest form that reads back
 /// the same, so the text can differ from the editor's in spacing and digits only.
 ///
 /// ```swift
 /// let text = MapWriter.text(of: document)
-/// let again = try MapDocument(bytes: Array(text.utf8), file: "again.map")  // again == document
+/// let again = try MapSource(bytes: Array(text.utf8), file: "again.map")  // again == document
 /// ```
 public enum MapWriter {
     /// Returns a document's text.
     ///
     /// - Parameter document: The document.
     /// - Returns: The text, with Ritual's `// brush n` comments, numbered per entity.
-    public static func text(of document: MapDocument) -> String {
+    public static func text(of document: MapSource) -> String {
         var lines: [String] = []
         for (index, entity) in document.entities.enumerated() {
             lines.append("// entity \(index)")

@@ -42,9 +42,9 @@ struct MapReaderTests {
         """
 
     /// The sample's document.
-    let document: MapDocument
+    let document: MapSource
 
-    init() throws { document = try MapDocument(bytes: Array(Self.sample.utf8), file: "sample.map") }
+    init() throws { document = try MapSource(bytes: Array(Self.sample.utf8), file: "sample.map") }
 
     @Test("Entities keep their pairs in file order, stripped at the end; the last of a repeated key wins")
     func entities() {
@@ -87,7 +87,7 @@ struct MapReaderTests {
     @Test("Written text reads back as the same document, and writing again gives the same text")
     func roundTrip() throws {
         let text = MapWriter.text(of: document)
-        let again = try MapDocument(bytes: Array(text.utf8), file: "again.map")
+        let again = try MapSource(bytes: Array(text.utf8), file: "again.map")
         #expect(again == document)
         #expect(MapWriter.text(of: again) == text)
     }
@@ -106,14 +106,14 @@ struct MapReaderTests {
             "{ { ( 0 0 0 ) ( 1 0 0 ) tex 0 0 0 1 1\n} }",
         ])
     func errors(text: String) {
-        #expect(throws: MalformedDataError.self) { try MapDocument(bytes: Array(text.utf8), file: "bad.map") }
+        #expect(throws: MalformedDataError.self) { try MapSource(bytes: Array(text.utf8), file: "bad.map") }
     }
 
     @Test("A key of 30 bytes is kept; numbers read as atof and atoi read them")
     func limitsAndNumbers() throws {
         let key = String(repeating: "k", count: 30)
         let text = "{ \"\(key)\" \"v\"\n{\n( 1e1 2x 0 ) ( 1 0 0 ) ( 0 1 0 ) tex 0 0 0 1 1 7.9 x -3\n} }"
-        let entity = try #require(try MapDocument(bytes: Array(text.utf8), file: "n.map").entities.first)
+        let entity = try #require(try MapSource(bytes: Array(text.utf8), file: "n.map").entities.first)
         #expect(entity.pairs.first?.key == key)
         let side = try #require(entity.brushes.first?.sides.first)
         #expect(side.points[0] == [10, 2, 0])

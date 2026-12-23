@@ -3,6 +3,7 @@
 // Follows: the switches of main, VisMain and LightMain in id's q3map/bsp.c, vis.c and light.c, those of main in
 // id's code/bspc/bspc.c, and `FS_Startup`, Quake III's qcommon/files.c
 import RadiantFileSystem
+import RadiantMap
 
 extension GameProfile {
     /// Quake III Arena's profile.
@@ -12,6 +13,9 @@ extension GameProfile {
         files: GameFileLayout(
             baseFolder: "baseq3", archives: .zipsByName,
             signatureFiles: ["scripts/base.shader", "models/players/sarge/head.md3"]),
+        map: MapDialect(
+            formats: [.standard, .brushPrimitives], comments: .script, hasWholeShifts: true, hasWholeRotation: true,
+            hasFaceFlags: true),
         bsp: BSPFormat(signature: "IBSP", version: 46),
         textures: .shaders,
         imageFormats: [.tga, .jpg],

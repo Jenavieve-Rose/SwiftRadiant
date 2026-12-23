@@ -138,8 +138,8 @@ if [[ $scope == all || ${#filter} -gt 0 ]]; then
     fi
 
     step "Engine package tests under Thread Sanitizer, optimised"
-    # Every phase gate runs its tests once with data-race detection.
-    swift test $optimised --scratch-path "$build_root/swiftpm-thread-sanitizer" --sanitize=thread $filter 2>&1 |
+    # Every phase gate runs its tests once with data-race detection. The variable skips the tests of speed.
+    SWIFTRADIANT_SANITIZER=1 swift test $optimised --scratch-path "$build_root/swiftpm-thread-sanitizer" --sanitize=thread $filter 2>&1 |
         tee -a "$package_log"
 fi
 

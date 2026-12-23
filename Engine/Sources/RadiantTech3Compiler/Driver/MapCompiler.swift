@@ -15,7 +15,7 @@ import RadiantMap
 /// and the file is the same for any number of cores.
 ///
 /// ```swift
-/// let document = try MapDocument(bytes: bytes, file: "swamp1.map")
+/// let document = try MapSource(bytes: bytes, file: "swamp1.map")
 /// let result = try await MapCompiler.compile(document: document, shaders: shaders)
 /// try Data(result.bsp.bytes()).write(to: url)
 /// ```
@@ -31,7 +31,7 @@ public enum MapCompiler {
     /// - Throws: ``MalformedDataError`` when the map cannot be compiled, or when it leaks; the error names the
     ///   leak's trail.
     public static func compile(
-        document: MapDocument, shaders: GeometryShaders, options: MapCompileOptions = MapCompileOptions(),
+        document: MapSource, shaders: GeometryShaders, options: MapCompileOptions = MapCompileOptions(),
         file: String = "map"
     ) async throws(MalformedDataError) -> MapCompileResult {
         var timings: [StageTiming] = []
@@ -117,7 +117,7 @@ public enum MapCompiler {
     ///   - document: The map.
     ///   - options: The switches.
     /// - Returns: The distance, or `nil`.
-    static func farplane(of document: MapDocument, options: MapCompileOptions) -> Float? {
+    static func farplane(of document: MapSource, options: MapCompileOptions) -> Float? {
         if options.noFarplane { return nil }
         let world = document.entities.first
         let distance: Float

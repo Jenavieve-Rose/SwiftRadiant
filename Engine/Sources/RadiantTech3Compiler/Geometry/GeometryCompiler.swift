@@ -21,7 +21,7 @@ public struct GeometryResult: Equatable, Sendable {
 /// The BSP stage of the map compiler (`q3map -bsp`).
 public struct GeometryCompiler: Sendable {
     /// The parsed map.
-    public let document: MapDocument
+    public let document: MapSource
 
     /// The game's shaders.
     public let shaders: GeometryShaders
@@ -40,7 +40,7 @@ public struct GeometryCompiler: Sendable {
     ///   - options: The switches.
     ///   - file: The map's file name, for errors.
     public init(
-        document: MapDocument, shaders: GeometryShaders, options: GeometryOptions = GeometryOptions(),
+        document: MapSource, shaders: GeometryShaders, options: GeometryOptions = GeometryOptions(),
         file: String = "map"
     ) {
         self.document = document

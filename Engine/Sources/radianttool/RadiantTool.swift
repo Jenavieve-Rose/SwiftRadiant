@@ -11,6 +11,7 @@ import Foundation
 /// radianttool
 /// radianttool compile --game fakk2 swamp1.map -o swamp1.bsp
 /// radianttool list --game quake2 -data ~/Games/Quake2 maps/
+/// radianttool map check --game quake2 ~/Games/Quake2/baseq2/maps
 /// ```
 @main
 enum RadiantTool {
@@ -26,6 +27,8 @@ enum RadiantTool {
         switch arguments.first {
         case "compile":
             exit(await CompileCommand.run(rest))
+        case "map":
+            exit(await MapCommand.run(rest))
         case nil:
             print(banner)
         case let name? where GameCommand(rawValue: name) != nil:

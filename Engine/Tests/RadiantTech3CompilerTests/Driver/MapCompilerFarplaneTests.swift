@@ -18,7 +18,7 @@ struct MapCompilerFarplaneTests {
     func farplane(_ keys: [(String, String)], forced: Float? = nil, off: Bool = false) throws -> Float? {
         let pairs = keys.map { "\"\($0.0)\" \"\($0.1)\"\n" }.joined()
         let text = "{\n\"classname\" \"worldspawn\"\n\(pairs)}\n"
-        let document = try MapDocument(bytes: Array(text.utf8), file: "far.map")
+        let document = try MapSource(bytes: Array(text.utf8), file: "far.map")
         var options = MapCompileOptions()
         options.farplane = forced
         options.noFarplane = off

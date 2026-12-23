@@ -34,7 +34,7 @@ struct MapCompilerTests {
     static func compile(_ text: String, options: MapCompileOptions = MapCompileOptions()) async throws
         -> MapCompileResult
     {
-        let document = try MapDocument(bytes: Array(text.utf8), file: "test.map")
+        let document = try MapSource(bytes: Array(text.utf8), file: "test.map")
         return try await MapCompiler.compile(
             document: document, shaders: try GeometryTestData.plainShaders(), options: options, file: "test.map")
     }

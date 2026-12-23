@@ -39,7 +39,7 @@ struct MapLoader {
     ///
     /// - Parameter document: The parsed map.
     /// - Throws: ``MalformedDataError`` when the map has no world entity.
-    mutating func load(_ document: MapDocument) throws(MalformedDataError) {
+    mutating func load(_ document: MapSource) throws(MalformedDataError) {
         guard !document.entities.isEmpty else {
             throw MalformedDataError(file: file, section: "entities", offset: 0, reason: "the map has no entities")
         }

@@ -75,7 +75,7 @@ public struct LightInput: Sendable {
         brushSides = map.brushSides
         brushes = map.brushes
         models = map.models
-        entities = try MapDocument(bytes: Array(map.entities.utf8), file: map.name).entities
+        entities = try MapSource(bytes: Array(map.entities.utf8), file: map.name).entities
         visibility = map.visibility
         lightDefs = map.lightDefs
         lightmapCount = map.lightmapCount

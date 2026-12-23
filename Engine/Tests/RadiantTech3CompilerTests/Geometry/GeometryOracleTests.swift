@@ -147,7 +147,7 @@ struct GeometryOracleTests {
     /// - Throws: `MalformedDataError` when the source does not parse or compile.
     static func compile(_ source: String, shaders: GeometryShaders) throws -> GeometryResult? {
         guard let bytes = MapSources.bytes(at: source) else { return nil }
-        var document = try MapDocument(bytes: bytes, file: source)
+        var document = try MapSource(bytes: bytes, file: source)
         if let dropped = droppedPrimitives[source], !document.entities.isEmpty {
             document.entities[0].primitives = document.entities[0].primitives.enumerated()
                 .filter { !dropped.contains($0.offset) }.map(\.element)

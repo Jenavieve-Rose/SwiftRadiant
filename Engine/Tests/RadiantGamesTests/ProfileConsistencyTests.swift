@@ -2,6 +2,7 @@
 import Foundation
 import RadiantFileSystem
 import RadiantFoundation
+import RadiantMap
 import Testing
 
 @testable import RadiantGames
@@ -9,6 +10,17 @@ import Testing
 /// Nothing in a profile contradicts the rest of it.
 @Suite("Profile consistency")
 struct ProfileConsistencyTests {
+    @Test("Map rules follow each game's compiler")
+    func mapRules() {
+        #expect(GameProfile.all.map(\.map.formats.first) == Array(repeating: .standard, count: 4))
+        // Only id's first compiler lets a texture's name start with #.
+        #expect(GameProfile.all.filter { $0.map.comments == .slashes }.map(\.id) == [.quake])
+        // Ritual's compiler keeps the fraction of a rotation.
+        #expect(GameProfile.all.filter { !$0.map.hasWholeRotation }.map(\.id) == [.fakk2])
+        #expect(GameProfile.all.filter { !$0.map.hasWholeShifts }.isEmpty)
+        #expect(GameProfile.all.filter { !$0.map.hasFaceFlags }.map(\.id) == [.quake])
+    }
+
     @Test("Surface and content flags have one bit and one name each", arguments: GameProfile.all)
     func flags(_ profile: GameProfile) {
         for flags in [profile.surfaceFlags, profile.contentFlags] {

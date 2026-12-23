@@ -3,6 +3,7 @@
 // Follows: the switches of main in id's qutils/qbsp/qbsp.c, qutils/vis/vis.c and qutils/light/light.c, and
 // `COM_InitFilesystem`, WinQuake's common.c
 import RadiantFileSystem
+import RadiantMap
 
 extension GameProfile {
     /// Quake's profile.
@@ -11,6 +12,9 @@ extension GameProfile {
         name: "Quake",
         files: GameFileLayout(
             baseFolder: "id1", archives: .packsInSequence, signatureFiles: ["gfx/palette.lmp", "progs/player.mdl"]),
+        // id's qbsp reads only the first; the maps sold in 2021 also use the second.
+        map: MapDialect(
+            formats: [.standard, .valve], comments: .slashes, hasWholeShifts: true, hasWholeRotation: true),
         bsp: BSPFormat(signature: "", version: 29),
         textures: .wad,
         imageFormats: [],

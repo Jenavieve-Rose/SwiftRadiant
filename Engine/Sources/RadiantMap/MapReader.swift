@@ -18,15 +18,15 @@ struct MapReader {
     ///
     /// - Returns: The document.
     /// - Throws: ``MalformedDataError`` for text id's compiler would stop at.
-    mutating func readDocument() throws(MalformedDataError) -> MapDocument {
+    mutating func readDocument() throws(MalformedDataError) -> MapSource {
         var entities: [MapEntity] = []
         while let entity = try readEntity() {
-            guard entities.count < MapDocument.maximumEntityCount else {
+            guard entities.count < MapSource.maximumEntityCount else {
                 throw tokenizer.error("num_entities == MAX_MAP_ENTITIES")
             }
             entities.append(entity)
         }
-        return MapDocument(entities: entities)
+        return MapSource(entities: entities)
     }
 
     /// Reads one entity in braces (`ParseMapEntity`).

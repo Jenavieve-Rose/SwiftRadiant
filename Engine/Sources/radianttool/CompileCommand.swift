@@ -169,7 +169,7 @@ enum CompileCommand {
         }
         let name = request.map.lastPathComponent
         print("map \(name), game \(folder.path(percentEncoded: false))")
-        let document = try MapDocument(bytes: [UInt8](bytes), file: name)
+        let document = try MapSource(bytes: [UInt8](bytes), file: name)
         let game = try GameShaders(folder: folder)
         print("\(game.shaderCount) shaders in \(game.scriptCount) scripts")
         let result = try await MapCompiler.compile(

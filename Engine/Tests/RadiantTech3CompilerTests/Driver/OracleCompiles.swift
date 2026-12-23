@@ -67,7 +67,7 @@ actor OracleCompiles {
         guard let bytes = MapSources.bytes(at: path), let shaders = try GeometryTestData.shaders() else {
             throw MalformedDataError(file: name, offset: 0, reason: "no map sources")
         }
-        let document = try MapDocument(bytes: bytes, file: path)
+        let document = try MapSource(bytes: bytes, file: path)
         let result = try await MapCompiler.compile(document: document, shaders: shaders, options: options, file: path)
         let timings = result.timings.map { "\($0.stage) \($0.duration)" }.joined(separator: ", ")
         print("\(name): compiled in \(timings) (vis window \(options.visWindow), \(options.concurrency) cores)")

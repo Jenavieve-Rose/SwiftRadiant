@@ -71,15 +71,15 @@ The first table is id's code, the second Ritual's game code. None changes what S
 | "determoveinfoned" for "determined" in the lifts' text | `g_func.c`: `func_plat`, Quake II, and `func_plat2`, its second mission pack | Shown in the editor only | Owner, 22 December 2026: corrected by `Reference/entities.py` (`BundledEntitiesTests.corrections`) |
 
 Ritual's game code was read for facts while F.A.K.K.²'s entities were described. The descriptions say what the game
-does, not what a flag's name promises. The owner decided on 22 December 2026 to
-hold these until SwiftF.A.K.K.²'s module split is done; they then go to that project, with ways to fix each.
+does, not what a flag's name promises. They went to SwiftF.A.K.K.² on 23 December 2026, with ways to fix each, once its
+module split was done. Fixes are decided and recorded there. It already had two of them, as the table says.
 
 | Bug | Where | Retail maps reach it |
 | --- | --- | --- |
 | `NOT_MONSTERS` and `NOT_PROJECTILES` do the opposite of their names: setting them lets monsters and missiles through | `Teleporter::Teleporter`, `misc.cpp` line 1315 | Yes: 5 of the 29 teleporters in the maps set one of the flags or both |
 | `MONSTERS` on `trigger_givepowerup` bars monsters instead of admitting them | `TriggerGivePowerup`, `trigger.cpp` | No: none of the 3 in the maps has the flag |
-| A beam aimed by angles ends at a point measured from the world's centre, not from the beam | `FuncBeam::Activate`, `beam.cpp` line 785 | Yes: 4 beams |
+| A beam aimed by angles ends at a point measured from the world's centre, not from the beam | `FuncBeam::Activate`, `beam.cpp` line 785 | Yes: 4 beams by our count, about 18 by SwiftF.A.K.K.²'s. Known there as B9.9, behind `g_fixBeams` |
 | `delay` on `func_useanim` is documented but does nothing: its event has no handler | `UseAnim`, `misc.cpp` line 1475 | No map sets it |
 | `amount` on `func_supplywater` is documented but always 1 | `SupplyWater`, `misc.cpp` line 3674 | No: maps only ask for 1 |
-| A list of debris models longer than 1,023 letters is written past its buffer | `ExplodeObject::SetDebrisModel`, `explosion.cpp` line 574 | No |
-| `trigger_reverb` can't be placed: its class is registered as a second `trigger_music` | `TriggerReverb`, `trigger.cpp` | No map uses it |
+| A list of debris models longer than 1,023 letters is written past its buffer | `ExplodeObject::SetDebrisModel`, `explosion.cpp` line 574 | No. The Swift port doesn't have it |
+| `trigger_reverb` can't be placed: its class is registered as a second `trigger_music` | `TriggerReverb`, `trigger.cpp` | No map names `trigger_reverb`, but `maf208`'s `trigger_music` makes a reverb trigger instead. Fixed there as B8.32 |

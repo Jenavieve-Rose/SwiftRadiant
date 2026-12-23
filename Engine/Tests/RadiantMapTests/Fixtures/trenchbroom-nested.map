@@ -1,0 +1,121 @@
+// Game: Quake
+// Format: Standard
+// Generator: TrenchBroom 2026.3-RC1 (Build v2026.3-RC1 Release macOS)
+// entity 0
+{
+"classname" "worldspawn"
+"_tb_layer_omit_from_export" "1"
+}
+// entity 1
+{
+"classname" "func_group"
+"_tb_type" "_tb_group"
+"_tb_name" "Pillar"
+"_tb_id" "4"
+"_tb_linked_group_id" "63abd115-879d-46b8-a3b1-401d86dfdb4f"
+// brush 0
+{
+( 384 0 0 ) ( 384 1 0 ) ( 384 0 1 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 0 0 1 ) ( 1 0 0 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 1 0 0 ) ( 0 1 0 ) city2_7 0 0 0 1 1
+( 0 0 64 ) ( 0 1 64 ) ( 1 0 64 ) city2_7 0 0 0 1 1
+( 0 64 0 ) ( 1 64 0 ) ( 0 64 1 ) city2_7 0 0 0 1 1
+( 448 0 0 ) ( 448 0 1 ) ( 448 1 0 ) city2_7 0 0 0 1 1
+}
+}
+// entity 2
+{
+"classname" "func_group"
+"_tb_type" "_tb_layer"
+"_tb_name" "Hidden walls"
+"_tb_id" "1"
+"_tb_layer_sort_index" "0"
+"_tb_layer_hidden" "1"
+"_tb_layer_omit_from_export" "1"
+// brush 0
+{
+( 128 0 0 ) ( 128 1 0 ) ( 128 0 1 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 0 0 1 ) ( 1 0 0 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 1 0 0 ) ( 0 1 0 ) city2_7 0 0 0 1 1
+( 0 0 64 ) ( 0 1 64 ) ( 1 0 64 ) city2_7 0 0 0 1 1
+( 0 64 0 ) ( 1 64 0 ) ( 0 64 1 ) city2_7 0 0 0 1 1
+( 192 0 0 ) ( 192 0 1 ) ( 192 1 0 ) city2_7 0 0 0 1 1
+}
+}
+// entity 3
+{
+"classname" "info_player_start"
+"origin" "32 -128 32"
+"_tb_layer" "1"
+}
+// entity 4
+{
+"classname" "func_group"
+"_tb_type" "_tb_group"
+"_tb_name" "Pillar"
+"_tb_id" "3"
+"_tb_linked_group_id" "63abd115-879d-46b8-a3b1-401d86dfdb4f"
+"_tb_layer" "1"
+// brush 0
+{
+( 384 0 0 ) ( 384 1 0 ) ( 384 0 1 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 0 0 1 ) ( 1 0 0 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 1 0 0 ) ( 0 1 0 ) city2_7 0 0 0 1 1
+( 0 0 64 ) ( 0 1 64 ) ( 1 0 64 ) city2_7 0 0 0 1 1
+( 0 64 0 ) ( 1 64 0 ) ( 0 64 1 ) city2_7 0 0 0 1 1
+( 448 0 0 ) ( 448 0 1 ) ( 448 1 0 ) city2_7 0 0 0 1 1
+}
+}
+// entity 5
+{
+"classname" "func_group"
+"_tb_type" "_tb_layer"
+"_tb_name" "Locked floor"
+"_tb_id" "2"
+"_tb_layer_sort_index" "1"
+"_tb_layer_locked" "1"
+// brush 0
+{
+( 256 0 0 ) ( 256 1 0 ) ( 256 0 1 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 0 0 1 ) ( 1 0 0 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 1 0 0 ) ( 0 1 0 ) city2_7 0 0 0 1 1
+( 0 0 64 ) ( 0 1 64 ) ( 1 0 64 ) city2_7 0 0 0 1 1
+( 0 64 0 ) ( 1 64 0 ) ( 0 64 1 ) city2_7 0 0 0 1 1
+( 320 0 0 ) ( 320 0 1 ) ( 320 1 0 ) city2_7 0 0 0 1 1
+}
+}
+// entity 6
+{
+"classname" "func_group"
+"_tb_type" "_tb_layer"
+"_tb_name" "From SwiftRadiant"
+"_tb_id" "5"
+"_tb_layer_sort_index" "2"
+}
+// entity 7
+{
+"classname" "func_group"
+"_tb_type" "_tb_group"
+"_tb_name" "Outer group"
+"_tb_id" "7"
+"_tb_linked_group_id" "9cd1b557-7ce2-4345-916b-9a1a68a14fee"
+"_tb_layer" "5"
+}
+// entity 8
+{
+"classname" "func_group"
+"_tb_type" "_tb_group"
+"_tb_name" "Our group"
+"_tb_id" "6"
+"_tb_linked_group_id" "748f789c-90bf-498a-a9f7-fb3cec2dcd9c"
+"_tb_group" "7"
+// brush 0
+{
+( 0 0 0 ) ( 0 1 0 ) ( 0 0 1 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 0 0 1 ) ( 1 0 0 ) city2_7 0 0 0 1 1
+( 0 0 0 ) ( 1 0 0 ) ( 0 1 0 ) city2_7 0 0 0 1 1
+( 0 0 64 ) ( 0 1 64 ) ( 1 0 64 ) city2_7 0 0 0 1 1
+( 0 64 0 ) ( 1 64 0 ) ( 0 64 1 ) city2_7 0 0 0 1 1
+( 64 0 0 ) ( 64 0 1 ) ( 64 1 0 ) city2_7 0 0 0 1 1
+}
+}

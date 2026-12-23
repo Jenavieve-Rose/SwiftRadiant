@@ -21,7 +21,7 @@ struct GeometryArchiveTests {
         guard let bytes = MapSources.bytes(at: path), let shaders = try GeometryTestData.shaders() else { return }
         let clock = ContinuousClock()
         let start = clock.now
-        let document = try MapDocument(bytes: bytes, file: path)
+        let document = try MapSource(bytes: bytes, file: path)
         let result = try GeometryCompiler(document: document, shaders: shaders).compile()
         let took = clock.now - start
         #expect(result.bsp.models.count >= 1)

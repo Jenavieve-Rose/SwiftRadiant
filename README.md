@@ -16,7 +16,8 @@ entities, models and compile stages.
 
 ## Where it stands
 
-There is no editor yet. The app opens a window where you set up the first four games, each with its mission packs and
+Nothing is drawn yet. SwiftRadiant can read, change and save the map sources of the first four games, but only its
+command-line tool shows that so far. The app opens a window where you set up the first four games, each with its mission packs and
 mods, and SwiftRadiant reads their textures, shaders and entity definitions. The F.A.K.K.² map compiler works from
 the command line. It writes the same bytes as SwiftF.A.K.K.²'s, which reproduces the
 geometry and light of two of the game's own maps bit for bit.
@@ -44,6 +45,15 @@ swift run --package-path Engine -c release radianttool entities --game quake2 -d
 
 `list` names every file of a game, `texture` describes a texture or writes it as a PNG, and `entities` describes what
 a map can hold. The games are `fakk2`, `quake3`, `quake2` and `quake`; `-addon` opens a mission pack or mod with one.
+
+## Check a map
+
+```bash
+swift run --package-path Engine -c release radianttool map check --game quake2 "/path/to/maps"
+```
+
+`check` opens every map in a folder and makes sure that SwiftRadiant would save it byte for byte; it writes nothing.
+`info` says what is in one map: its format, brushes, patches, layers and entities.
 
 ## Work on it
 

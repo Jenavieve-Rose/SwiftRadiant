@@ -16,7 +16,7 @@ says. "Module names" means only imports, module names and the like changed.
 A comment or test in a copied file may cite a number such as `T4.1`, `D11` or `chunk C.3`. Those are the numbers of
 SwiftF.A.K.K.²'s design document, not of this project's.
 
-344 files, 84 of them verbatim.
+344 files, 83 of them verbatim.
 
 | File here | Original | Commit | Kind | What changed |
 | --- | --- | --- | --- | --- |
@@ -121,14 +121,14 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Sources/RadiantImages/TargaHeader.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Images/TargaHeader.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantImages/TargaImage.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Images/TargaImage.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantMap/MapBrush.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapBrush.swift` | `d106d0e` | verbatim | Nothing |
-| `Engine/Sources/RadiantMap/MapDocument.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapDocument.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantMap/MapSource.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapDocument.swift` | `d106d0e` | adapted | Renamed from `MapDocument`; module names |
 | `Engine/Sources/RadiantMap/MapNumber.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapNumber.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantMap/MapPatch.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapPatch.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantMap/MapReader+Primitives.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapReader+Primitives.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantMap/MapReader.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapReader.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantMap/MapSurfaceSetting.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapSurfaceSetting.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantMap/MapTokenizer.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapTokenizer.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantMap/MapWriter.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapWriter.swift` | `d106d0e` | verbatim | Nothing |
+| `Engine/Sources/RadiantMap/MapWriter.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/MapSource/MapWriter.swift` | `d106d0e` | adapted | `MapDocument` renamed `MapSource` |
 | `Engine/Sources/RadiantModels/Model/TikiModel+Animations.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/Model/TikiModel+Animations.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantModels/Model/TikiModel+Batch.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/Model/TikiModel+Batch.swift` | `d106d0e` | adapted | Module names; no design-document number |
 | `Engine/Sources/RadiantModels/Model/TikiModel+Commands.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/Model/TikiModel+Commands.swift` | `d106d0e` | adapted | Module names |

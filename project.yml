@@ -84,6 +84,7 @@ schemes:
         - package: SwiftRadiantEngine/RadiantMapTests
         - package: SwiftRadiantEngine/RadiantEntitiesTests
         - package: SwiftRadiantEngine/RadiantGamesTests
+        - package: SwiftRadiantEngine/RadiantEditorTests
         - package: SwiftRadiantEngine/RadiantInterfaceTests
         - package: SwiftRadiantEngine/RadiantTech3CompilerTests
     archive:

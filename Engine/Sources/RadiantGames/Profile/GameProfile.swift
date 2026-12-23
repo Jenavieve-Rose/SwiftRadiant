@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+public import RadiantMap
 
 /// Everything the editor and the compilers need to know about one game.
 ///
@@ -19,6 +20,9 @@ public struct GameProfile: Equatable, Identifiable, Sendable {
 
     /// Where the game's files are, and how its engine searches them.
     public let files: GameFileLayout
+
+    /// What the game's tools accept in a map source.
+    public let map: MapDialect
 
     /// The compiled map's format.
     public let bsp: BSPFormat

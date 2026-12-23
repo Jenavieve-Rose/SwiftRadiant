@@ -29,7 +29,7 @@ struct RitualBugSwitchTests {
             surfaceparm nodraw
             }
             """
-        let document = try MapDocument(bytes: Array(text.utf8), file: "test.map")
+        let document = try MapSource(bytes: Array(text.utf8), file: "test.map")
         var options = GeometryOptions()
         options.fixesRitualBugs = fixes
         let shaders = try GeometryTestData.plainShaders(script: script)

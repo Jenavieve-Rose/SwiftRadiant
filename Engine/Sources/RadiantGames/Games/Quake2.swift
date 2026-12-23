@@ -3,6 +3,7 @@
 // Follows: the switches of main in id's bsp/qbsp3/qbsp3.c, bsp/qvis3/qvis3.c and bsp/qrad3/qrad3.c, and
 // `FS_InitFilesystem`, Quake II's qcommon/files.c
 import RadiantFileSystem
+import RadiantMap
 
 extension GameProfile {
     /// Quake II's profile.
@@ -12,6 +13,8 @@ extension GameProfile {
         files: GameFileLayout(
             baseFolder: "baseq2", archives: .tenPacks,
             signatureFiles: ["pics/colormap.pcx", "models/monsters/soldier/tris.md2"]),
+        map: MapDialect(
+            formats: [.standard], comments: .script, hasWholeShifts: true, hasWholeRotation: true, hasFaceFlags: true),
         bsp: BSPFormat(signature: "IBSP", version: 38),
         textures: .wal,
         imageFormats: [],

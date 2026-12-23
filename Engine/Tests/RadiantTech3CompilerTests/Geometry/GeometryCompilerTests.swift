@@ -22,7 +22,7 @@ struct GeometryCompilerTests {
     /// - Returns: The result.
     /// - Throws: The compiler's error.
     static func compile(_ text: String, script: String = "") throws -> GeometryResult {
-        let document = try MapDocument(bytes: Array(text.utf8), file: "test.map")
+        let document = try MapSource(bytes: Array(text.utf8), file: "test.map")
         return try GeometryCompiler(document: document, shaders: try GeometryTestData.plainShaders(script: script))
             .compile()
     }

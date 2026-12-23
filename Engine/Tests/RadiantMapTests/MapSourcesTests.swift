@@ -22,10 +22,10 @@ struct MapSourcesTests {
         arguments: MapSources.mapPaths + ["swamp1/swamp1.bak"])
     func roundTrip(path: String) throws {
         let bytes = try #require(MapSources.bytes(at: path))
-        let document = try MapDocument(bytes: bytes, file: path)
+        let document = try MapSource(bytes: bytes, file: path)
         #expect(document.entities.first?.value(forKey: "classname") == "worldspawn")
         let text = MapWriter.text(of: document)
-        let again = try MapDocument(bytes: Array(text.utf8), file: path)
+        let again = try MapSource(bytes: Array(text.utf8), file: path)
         #expect(again == document)
         #expect(MapWriter.text(of: again) == text)
         let source = bytes
@@ -40,7 +40,7 @@ struct MapSourcesTests {
         "The oracle sources hold the entities, brushes and patches their comments number",
         arguments: [("homes2evil/homes2evil.map", 1316, 2941, 149), ("swamp1/swamp1.bak", 932, 1694, 75)])
     func oracleCounts(path: String, entities: Int, brushes: Int, patches: Int) throws {
-        let document = try MapDocument(bytes: try #require(MapSources.bytes(at: path)), file: path)
+        let document = try MapSource(bytes: try #require(MapSources.bytes(at: path)), file: path)
         #expect(document.entities.count == entities)
         #expect(document.brushCount == brushes)
         #expect(document.patchCount == patches)

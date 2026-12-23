@@ -11,10 +11,10 @@ public import RadiantFoundation
 /// are the compile's business (C.2). Comments are not kept.
 ///
 /// ```swift
-/// let document = try MapDocument(bytes: Array(text.utf8), file: "maps/box.map")
+/// let document = try MapSource(bytes: Array(text.utf8), file: "maps/box.map")
 /// print(document.entities.first?.value(forKey: "classname") ?? "")  // worldspawn
 /// ```
-public struct MapDocument: Hashable, Sendable {
+public struct MapSource: Hashable, Sendable {
     /// The largest number of entities a map may hold (`MAX_MAP_ENTITIES`, `common/qfiles.h`).
     public static let maximumEntityCount = 0x800
 
