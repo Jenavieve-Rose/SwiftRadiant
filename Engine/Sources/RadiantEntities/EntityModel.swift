@@ -64,6 +64,15 @@ public struct EntityModel: Equatable, Sendable {
 }
 
 extension EntityClass {
+    /// The `model` key that an entity of the class needs, because a TIKI file describes it, or `nil`.
+    ///
+    /// F.A.K.K.² knows such a class only by its file, and leaves an entity without the key out.
+    public var ownModel: String? {
+        guard source.lowercased().hasSuffix(".tik") else { return nil }
+        // The game's maps leave the folder out.
+        return source.lowercased().hasPrefix("models/") ? String(source.dropFirst("models/".count)) : source
+    }
+
     /// The path of the model to show for an entity with no spawn flags, or `nil`.
     public var model: String? { model(spawnFlags: 0)?.path }
 

@@ -164,13 +164,15 @@ struct ViewUniforms: BitwiseCopyable {
     var size: SIMD4<Float>
 
     /// A flat view's middle, then pixels for each unit and the grid's step.
+    ///
+    /// In a 3D view, the viewer's place on the floor, and the step of the floor's grid.
     var flat: SIMD4<Float>
 
     /// How 3D faces are drawn: 0 for textured and 1 for flat.
     var style: UInt32
 
-    /// The strength of the hidden part of a selected line.
-    var hiddenStrength: Float = 0
+    /// The strength of the hidden part of a selected line: enough to find it behind a wall, but clearly behind.
+    var hiddenStrength: Float = 0.35
 
     /// Fills the structure up to a multiple of 16 bytes.
     private var unused: SIMD2<Float> = .zero

@@ -2,6 +2,7 @@
 import AppKit
 import Observation
 import RadiantEditor
+import RadiantEntities
 import RadiantFileSystem
 import RadiantGames
 import RadiantGeometry
@@ -29,14 +30,11 @@ final class MapWindowModel {
 
     /// What the window shows.
     enum Phase {
-        /// The start panel.
-        case start
+        /// Nothing yet.
+        case empty
 
         /// A map is being read.
         case opening
-
-        /// Nobody knows which game a map is for.
-        case asking(URL)
 
         /// A map.
         case open(OpenMap)
@@ -58,7 +56,7 @@ final class MapWindowModel {
     let labels = ViewLabels()
 
     /// What the window shows.
-    private(set) var phase = Phase.start
+    private(set) var phase = Phase.empty
 
     /// The file that the window should belong to from now on, which the window's view follows.
     var wantedURL: URL?
@@ -69,8 +67,13 @@ final class MapWindowModel {
     /// Why the map wasn't saved, while the alert about it is open.
     var saveProblem: SaveProblem?
 
-    /// Whether every map stays where it is when the window closes without saving, because the user said so.
-    @ObservationIgnored var discardsChanges = false
+    /// Why something wasn't pasted, while the alert about it is open.
+    var pasteProblem: String?
+
+    /// The version of the map whose changes the user doesn't want to keep, or `nil`.
+    ///
+    /// Whatever is changed after that answer needs another one.
+    @ObservationIgnored private var discardedVersion: Int?
 
     /// The map's view, once it is in the window.
     @ObservationIgnored weak var viewport: ViewportNSView?
@@ -80,12 +83,18 @@ final class MapWindowModel {
     /// - Parameter library: The games that are set up.
     init(library: GameLibrary) { self.library = library }
 
+    /// Whether the window may close without saving the map as it is now, because the user said so.
+    var discardsChanges: Bool {
+        get { discardedVersion != nil && discardedVersion == map?.session.version }
+        set { discardedVersion = newValue ? map?.session.version : nil }
+    }
+
     /// The open map, or `nil`.
     var map: OpenMap? { if case .open(let map) = phase { map } else { nil } }
 
     /// Opens a map in the window.
     ///
-    /// - Parameter url: The map's file, or `nil` for the start panel, or for a new map when one was asked for.
+    /// - Parameter url: The map's file, or `nil` for a new map.
     func open(_ url: URL?) async {
         guard let url else {
             guard let game = library.nextNewMap else { return }
@@ -98,7 +107,7 @@ final class MapWindowModel {
         phase = .opening
         await library.whenReady()
         guard let game = library.game(of: url), library[game].installation != nil else {
-            phase = .asking(url)
+            phase = .failed("The game it is for isn’t set up.")
             return
         }
         await open(url, for: game)
@@ -138,16 +147,30 @@ final class MapWindowModel {
         let entry = library[session.profile.id]
         guard let installation = entry.installation else { return }
         let files = try await Self.files(of: installation, addOn: entry.addOn)
-        let scene = try MapScene(session: session)
-        place(in: session.document)
-        if let world = session.document.world?.id { panels.openRows = [MapTree.RowID(world)] }
-        phase = .open(OpenMap(session: session, scene: scene, files: files, addOn: entry.addOn))
+        show(try MapScene(session: session), files: files, addOn: entry.addOn)
+    }
+
+    /// Puts a map in the window.
+    ///
+    /// - Parameters:
+    ///   - scene: The map as it is drawn.
+    ///   - files: The game's files.
+    ///   - addOn: The game's mission pack or mod, or `nil`.
+    func show(_ scene: MapScene, files: GameFiles, addOn: AddOn? = nil) {
+        let document = scene.session.document
+        place(in: document)
+        if let world = document.world?.id { panels.openRows = [MapTree.RowID(world)] }
+        phase = .open(OpenMap(session: scene.session, scene: scene, files: files, addOn: addOn))
     }
 
     /// Puts the viewers where a player starts, or at the first place the map names.
     ///
+    /// In a map that names none, such as a new one, the viewer stands above the floor and looks down at its middle. From
+    /// the floor itself nobody could draw on it.
+    ///
     /// - Parameter document: The map.
-    private func place(in document: MapDocument) {
+    func place(in document: MapDocument) {
+        state.camera = PerspectiveCamera(position: [-320, -320, 256], yaw: 45, pitch: -30)
         let start = document.entities.first { $0.className == "info_player_start" && $0.origin != nil }
         guard let entity = start ?? document.entities.first(where: { $0.origin != nil }), let origin = entity.origin
         else { return }
@@ -161,24 +184,23 @@ final class MapWindowModel {
 
     /// Selects what was clicked.
     ///
-    /// A brush of an entity such as a door stands for the whole entity.
-    ///
     /// - Parameters:
     ///   - target: What was clicked, or `nil` for nothing.
     ///   - adds: A Boolean value that indicates whether the rest stays selected, and whether something that was
     ///     selected no longer is.
     func select(_ target: ClickTarget?, adds: Bool) {
-        guard let map else { return }
-        guard let target, let shape = map.scene.shapes[target.id] else {
-            if !adds { map.session.selection = [] }
-            return
-        }
-        let id = shape.owner == map.session.document.world?.id ? target.id : shape.owner
-        map.session.selection = adds ? map.session.selection.symmetricDifference([id]) : [id]
+        guard let scene = map?.scene else { return }
+        scene.tools.select(target?.id, in: scene.shapes, adds: adds)
     }
 
     /// The box around what is selected, or an empty one.
-    var selectionBox: MapBox { map.map { $0.scene.box(of: $0.session.selection) } ?? .empty }
+    var selectionBox: MapBox {
+        guard let map else { return .empty }
+        let faces = map.session.faces
+        return faces.isEmpty
+            ? map.scene.box(of: map.session.selection)
+            : MapBox(containing: faces.compactMap(map.scene.corners).joined())
+    }
 
     /// Makes every view look at what is selected, or at the whole map when nothing is.
     func zoomToSelection() {
@@ -187,6 +209,53 @@ final class MapWindowModel {
         state.look(at: box.isEmpty ? map.scene.shapes.box : box, in: viewport.bounds.size)
         viewport.wake()
     }
+
+    /// Pastes the objects on the clipboard.
+    ///
+    /// - Parameter inPlace: Whether they go where they were copied, and not to the middle of the view.
+    func paste(inPlace: Bool) {
+        panels.finishEditing()
+        viewport?.paste(inPlace: inPlace)
+    }
+
+    /// Puts copies of what is selected a step of the grid beside it.
+    func duplicate() {
+        panels.finishEditing()
+        map?.scene.tools.duplicate(by: state.step(.right) + state.step(.down))
+        viewport?.wake()
+    }
+
+    /// Whether an entity or a model can be added now.
+    ///
+    /// One made of brushes needs some that are selected.
+    ///
+    /// - Parameter item: The entity or the model.
+    /// - Returns: Whether it can.
+    func canAdd(_ item: BrowserItem) -> Bool {
+        guard let map, let kind = map.scene.kind(of: item) else { return false }
+        return kind.shape == .brush ? map.scene.tools.canMakeEntity : true
+    }
+
+    /// Adds an entity or a model in the middle of the view in use, or makes the entity of the selected brushes.
+    ///
+    /// - Parameter item: The entity or the model.
+    func add(_ item: BrowserItem) {
+        guard let map, canAdd(item), let kind = map.scene.kind(of: item) else { return }
+        panels.finishEditing()
+        if kind.shape == .brush {
+            map.scene.tools.makeEntity(kind)
+        } else {
+            let box = map.scene.selectionBox
+            let place = state.pastePlace(depth: box.isEmpty ? .zero : box.center)
+            Task { await map.scene.add(item, at: place, grid: state.gridStep) }
+        }
+        focusMap()
+    }
+
+    /// Moves what is selected a step of the grid.
+    ///
+    /// - Parameter direction: The direction, as the view in use shows it.
+    func nudge(_ direction: NudgeDirection) { viewport?.nudge(direction) }
 
     /// Gives the keys to the views, so that they fly.
     func focusMap() {

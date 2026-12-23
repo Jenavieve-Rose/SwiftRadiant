@@ -23,11 +23,17 @@ struct Pipelines {
     /// Draws faces that can be seen through.
     let seeThrough: any MTLRenderPipelineState
 
+    /// Tints the faces that are selected by themselves.
+    let marks: any MTLRenderPipelineState
+
     /// Draws lines.
     let lines: any MTLRenderPipelineState
 
     /// Draws a flat view's background and grid.
     let grid: any MTLRenderPipelineState
+
+    /// Draws the grid on a 3D view's floor.
+    let floorGrid: any MTLRenderPipelineState
 
     /// Draws what is nearest and remembers it.
     let nearest: any MTLDepthStencilState
@@ -83,8 +89,10 @@ struct Pipelines {
         solid = try pipeline("Solid faces", "faceVertex", "solidFragment")
         cutOut = try pipeline("Faces with holes", "faceVertex", "cutOutFragment")
         seeThrough = try pipeline("See-through faces", "faceVertex", "seeThroughFragment", isBlended: true)
+        marks = try pipeline("Marked faces", "faceVertex", "markFragment", isBlended: true)
         lines = try pipeline("Lines", "lineVertex", "lineFragment", isBlended: true)
         grid = try pipeline("Grid", "gridVertex", "gridFragment")
+        floorGrid = try pipeline("Floor grid", "floorVertex", "floorFragment", isBlended: true)
         nearest = try depth(.greater, writes: true)
         unhidden = try depth(.greaterEqual, writes: false)
         hidden = try depth(.less, writes: false)

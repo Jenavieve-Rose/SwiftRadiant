@@ -114,6 +114,9 @@ public enum EditingFeature: CaseIterable, Hashable, Sendable {
     /// Surface and content flags set on each face, instead of by a shader.
     case faceFlags
 
+    /// Surface flags turned on or off on a face, against what its shader says.
+    case faceParameters
+
     /// The amount of light a face gives off, set on the face.
     case faceLightValue
 

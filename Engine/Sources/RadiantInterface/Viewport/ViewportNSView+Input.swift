@@ -1,247 +1,267 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import AppKit
+import RadiantEditor
 import RadiantGeometry
 import RadiantMap
 import RadiantRenderer
 import simd
 
-/// What a drag with the right or the middle button does.
-enum ViewportDrag {
-    /// Turns the 3D view's viewer. The pointer is hidden and stays where it is.
-    case look
-
-    /// Moves a view's viewer sideways, by the view's position.
-    case pan(Int)
-}
-
-/// Something that was clicked.
-struct ClickTarget: Equatable {
-    /// The place in the window.
-    let point: CGPoint
-
-    /// The object.
-    let id: MapDocument.ObjectID
-
-    /// How far down in what lies under the pointer the object is.
-    let depth: Int
-}
-
 extension ViewportNSView {
-    /// How far the viewer turns for each point the pointer moves, in degrees.
-    private static let turnSpeed = 0.18
-
     /// How near a line has to be to a click in a flat view, in points.
-    private static let reach = 5.0
+    static let reach = 5.0
 
-    /// The keys that fly, by their place on the keyboard: W A S D, and E and Q for up and down.
-    private static let flyKeys: [UInt16: FlyMotion.Direction] = [
-        13: .forward, 1: .back, 0: .left, 2: .right, 14: .up, 12: .down,
-    ]
-
-    /// The Tab key.
-    private static let tabKey: UInt16 = 48
+    /// How far the pointer moves with the button down before it is a drag, in points.
+    static let dragDistance = 3.0
 
     /// Returns where an event is in the window, from the top left.
     ///
     /// - Parameter event: The event.
     /// - Returns: The place.
-    private func point(of event: NSEvent) -> CGPoint { convert(event.locationInWindow, from: nil) }
+    func point(of event: NSEvent) -> CGPoint { convert(event.locationInWindow, from: nil) }
 
     /// Returns the view under an event, with the event's place in it.
     ///
     /// - Parameter event: The event.
     /// - Returns: The view's position, its size in points, and the place from −1 to 1 to the right and up.
-    private func view(of event: NSEvent) -> (index: Int, size: SIMD2<Double>, place: SIMD2<Double>)? {
+    func view(of event: NSEvent) -> (index: Int, size: SIMD2<Double>, place: SIMD2<Double>)? {
         let point = point(of: event)
         guard let (index, frame) = state.view(at: point, in: bounds.size), !frame.isEmpty else { return nil }
-        let place = SIMD2<Double>(
-            (point.x - frame.minX) / frame.width * 2 - 1, 1 - (point.y - frame.minY) / frame.height * 2)
-        return (index, SIMD2(frame.width, frame.height), place)
+        return (index, SIMD2(frame.width, frame.height), Self.place(of: point, in: frame))
+    }
+
+    /// Returns a place in the window as a place in a view.
+    ///
+    /// - Parameters:
+    ///   - point: The place in the window, from the top left.
+    ///   - frame: The view's frame.
+    /// - Returns: The place, from −1 to 1 to the right and up, and beyond outside the view.
+    static func place(of point: CGPoint, in frame: CGRect) -> SIMD2<Double> {
+        SIMD2((point.x - frame.minX) / frame.width * 2 - 1, 1 - (point.y - frame.minY) / frame.height * 2)
     }
 
     /// Lets go of every key and ends a drag.
     func stopInput() {
         motion.stop()
         endDrag()
+        press = nil
+        cancelTool()
     }
 
     // MARK: Clicks
 
     override func mouseDown(with event: NSEvent) {
         unsafe window?.makeFirstResponder(self)
+        if scene.tools.isDragging {
+            // The click that ends a drawn brush at its height.
+            follow(event)
+            finishTool()
+            return
+        }
         guard let (index, size, place) = view(of: event) else { return }
         if state.active != index { state.active = index }
-        let picks: [Pick]
-        if let axis = state.kinds[index].axis {
-            let camera = state[axis]
-            picks = scene.picks(
-                at: camera.point(at: place, size: size), in: axis, reach: Self.reach / camera.scale)
-        } else {
-            let ray = state.camera.ray(through: place, aspect: size.x / size.y)
-            picks = ray.map { scene.picks(along: $0, helpers: state.showsHelpers) } ?? []
+        guard let pointer = pointerPlace(at: place, in: index, size: size) else { return }
+        let point = point(of: event)
+        if scene.tools.isConnecting {
+            pickTarget(under: pointer, in: index)
+            return
         }
-        select(picks, at: point(of: event), adds: event.modifierFlags.contains(.shift))
+        if scene.tools.tool == .draw {
+            toolView = index
+            let wall = wall(under: pointer)
+            scene.tools.beginDraw(at: pointer, on: wall, depth: depth(in: index), grid: state.gridStep)
+            return
+        }
+        if scene.tools.tool == .clip, !scene.session.selection.isEmpty {
+            pressClip(at: pointer, point: point, in: index)
+            return
+        }
+        if scene.tools.tool == .faces {
+            pressFace(at: pointer, point: point, in: index, modifiers: event.modifierFlags)
+            return
+        }
+        if pressHandle(at: pointer, point: point, in: index) { return }
+        let picks = picks(under: pointer, in: index)
+        let adds = event.modifierFlags.contains(.shift)
+        let selected = picks.first { isSelected($0.id) }
+        // Pressing something selected may begin a drag, so what is selected changes only when the button comes up.
+        let waits = selected != nil && !adds
+        if !waits { select(picks, at: point, adds: adds) }
+        guard !adds, let grabbed = selected ?? picks.first else { return }
+        press = LeftPress(
+            view: index, point: point, place: pointer, grabbed: self.point(of: grabbed, under: pointer),
+            waitingPicks: waits ? picks : nil)
     }
 
-    /// Selects the nearest of what lies under the pointer, or on a second click in the same place what is behind it.
+    /// Connects what is selected to the nearest entity under the pointer.
+    ///
+    /// Without one the wait goes on.
     ///
     /// - Parameters:
-    ///   - picks: What lies there, the nearest first.
-    ///   - point: The place.
-    ///   - adds: A Boolean value that indicates whether the rest stays selected.
-    private func select(_ picks: [Pick], at point: CGPoint, adds: Bool) {
-        var ids: [MapDocument.ObjectID] = []
-        for pick in picks where !ids.contains(pick.id) { ids.append(pick.id) }
-        var depth = 0
-        if !adds, let last = lastClick, abs(last.point.x - point.x) < 3, abs(last.point.y - point.y) < 3, ids.count > 1
-        {
-            depth = (last.depth + 1) % ids.count
-        }
-        let target = ids.isEmpty ? nil : ClickTarget(point: point, id: ids[depth], depth: depth)
-        lastClick = adds ? nil : target
-        onSelect(target, adds)
-    }
-
-    // MARK: Looking around
-
-    override func rightMouseDown(with event: NSEvent) { beginDrag(with: event, isMiddle: false) }
-
-    override func otherMouseDown(with event: NSEvent) { beginDrag(with: event, isMiddle: true) }
-
-    override func rightMouseDragged(with event: NSEvent) { continueDrag(with: event) }
-
-    override func otherMouseDragged(with event: NSEvent) { continueDrag(with: event) }
-
-    override func rightMouseUp(with event: NSEvent) { endDrag() }
-
-    override func otherMouseUp(with event: NSEvent) { endDrag() }
-
-    /// Begins to turn or move a view.
-    ///
-    /// - Parameters:
-    ///   - event: The press of the button.
-    ///   - isMiddle: A Boolean value that indicates whether it is the middle button.
-    private func beginDrag(with event: NSEvent, isMiddle: Bool) {
-        unsafe window?.makeFirstResponder(self)
-        guard drag == nil, let (index, _, _) = view(of: event) else { return }
-        if state.active != index { state.active = index }
-        if state.kinds[index] == .perspective, !isMiddle {
-            drag = .look
-            NSCursor.hide()
-            CGAssociateMouseAndMouseCursorPosition(0)
-        } else {
-            drag = .pan(index)
-            NSCursor.closedHand.push()
-        }
-    }
-
-    /// Goes on with a drag.
-    ///
-    /// - Parameter event: The move.
-    private func continueDrag(with event: NSEvent) {
-        let move = SIMD2<Double>(event.deltaX, event.deltaY)
-        switch drag {
-        case .look: turn(by: move * Self.turnSpeed)
-        case .pan(let index): pan(index, by: move)
-        case nil: return
-        }
-        wake()
-    }
-
-    /// Ends a drag and gives the pointer back.
-    private func endDrag() {
-        switch drag {
-        case .look:
-            CGAssociateMouseAndMouseCursorPosition(1)
-            NSCursor.unhide()
-        case .pan: NSCursor.pop()
-        case nil: break
-        }
-        drag = nil
-    }
-
-    /// Turns the 3D view's viewer.
-    ///
-    /// - Parameter angles: How far to the right and down, in degrees.
-    private func turn(by angles: SIMD2<Double>) {
-        state.camera.yaw = (state.camera.yaw - angles.x).truncatingRemainder(dividingBy: 360)
-        state.camera.pitch -= angles.y
-    }
-
-    /// Moves a view so that the map follows the pointer.
-    ///
-    /// - Parameters:
+    ///   - pointer: The pointer's place in the map.
     ///   - index: The view's position.
-    ///   - move: How far, in points to the right and down.
-    private func pan(_ index: Int, by move: SIMD2<Double>) {
-        if let axis = state.kinds[index].axis {
-            state[axis].center += SIMD2(-move.x, move.y) / state[axis].scale
+    private func pickTarget(under pointer: PointerPlace, in index: Int) {
+        for pick in picks(under: pointer, in: index) where scene.tools.isConnecting {
+            scene.tools.connect(to: scene.shapes[pick.id]?.owner)
+        }
+        if scene.tools.isConnecting { NSSound.beep() }
+        wake()
+    }
+
+    /// Selects the face under the pointer, or copies the selected face's texture to it.
+    ///
+    /// - Parameters:
+    ///   - pointer: The pointer's place in the map.
+    ///   - point: Its place in the window.
+    ///   - index: The view's position.
+    ///   - modifiers: The keys that are held.
+    private func pressFace(at pointer: PointerPlace, point: CGPoint, in index: Int, modifiers: NSEvent.ModifierFlags) {
+        let session = scene.session
+        let adds = modifiers.contains(.shift)
+        lastClick = nil
+        guard let pick = picks(under: pointer, in: index).first(where: { scene.shapes[$0.id]?.hasTexture == true })
+        else {
+            if !adds { session.selection = [] }
+            return
+        }
+        guard let face = face(of: pick, under: pointer) else {
+            // A patch has one texture, so it is selected as a whole.
+            session.selection = adds ? session.selection.symmetricDifference([pick.id]) : [pick.id]
+            return
+        }
+        if modifiers.contains(.option) {
+            scene.tools.copyTexture(to: face)
+        } else if adds {
+            session.faces.formSymmetricDifference([face])
         } else {
-            state.camera.position += state.camera.right * -move.x + state.camera.up * move.y
+            if !session.faces.contains(face) { session.faces = [face] }
+            press = LeftPress(
+                view: index, point: point, place: pointer, grabbed: self.point(of: pick, under: pointer),
+                waitingPicks: nil, face: face)
         }
     }
 
-    // MARK: Trackpad and wheel
+    /// Returns the face of a brush that is under the pointer.
+    ///
+    /// - Parameters:
+    ///   - pick: The brush.
+    ///   - pointer: The pointer's place.
+    /// - Returns: The face, or `nil` when there is none.
+    private func face(of pick: Pick, under pointer: PointerPlace) -> MapFaceID? {
+        var index = pick.face
+        if case .flat(let axis, let place) = pointer {
+            index = scene.shapes.face(of: pick.id, at: place, in: axis, reach: Self.reach / state[axis].scale)
+        }
+        return index.map { MapFaceID(brush: pick.id, index: $0) }
+    }
 
-    override func scrollWheel(with event: NSEvent) {
-        guard let (index, size, place) = view(of: event) else { return }
-        let move = SIMD2<Double>(event.scrollingDeltaX, event.scrollingDeltaY)
-        let isTrackpad = event.hasPreciseScrollingDeltas
-        if let axis = state.kinds[index].axis {
-            if isTrackpad, !event.modifierFlags.contains(.command) {
-                pan(index, by: move)
-            } else {
-                state[axis].zoom(by: exp(move.y * (isTrackpad ? 0.01 : 0.12)), around: place, size: size)
+    /// Begins to drag a handle or a ring, if there is one under the pointer.
+    ///
+    /// - Parameters:
+    ///   - pointer: The pointer's place in the map.
+    ///   - point: Its place in the window.
+    ///   - index: The view's position.
+    /// - Returns: `false` when there is none.
+    private func pressHandle(at pointer: PointerPlace, point: CGPoint, in index: Int) -> Bool {
+        let (tools, box, grid) = (scene.tools, scene.selectionBox, state.gridStep)
+        if let ring = labels.ring(at: point), ring.view == index {
+            ringBox = box
+            tools.beginTurn(ring.axis, of: box, at: pointer)
+        } else if let handle = labels.handle(at: point), handle.view == index {
+            switch tools.tool {
+            case .scale: tools.beginScale(toward: handle.toward, of: box, at: pointer, grid: grid)
+            case .shear: tools.beginShear(handle.axis, isHigh: handle.isHigh, of: box, at: pointer, grid: grid)
+            default: tools.beginResize(handle.axis, isHigh: handle.isHigh, of: box, at: pointer, grid: grid)
             }
-        } else if !isTrackpad {
-            state.camera.position += state.camera.forward * (move.y * 24)
-        } else if event.modifierFlags.contains(.option) {
-            pan(index, by: move)
         } else {
-            turn(by: -move * Self.turnSpeed)
+            return false
         }
+        toolView = index
+        return true
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        if clipDrag != nil {
+            dragClip(with: event)
+            return
+        }
+        if let press {
+            let point = point(of: event)
+            guard hypot(point.x - press.point.x, point.y - press.point.y) >= Self.dragDistance else { return }
+            self.press = nil
+            lastClick = nil
+            toolView = press.view
+            if let face = press.face {
+                scene.tools.beginFaceMove(face, at: press.place, grid: state.gridStep)
+            } else {
+                scene.tools.beginMove(
+                    at: press.place, grabbed: press.grabbed, grid: state.gridStep,
+                    copies: event.modifierFlags.contains(.option))
+            }
+        }
+        follow(event)
+    }
+
+    override func mouseMoved(with event: NSEvent) { follow(event) }
+
+    override func mouseUp(with event: NSEvent) {
+        if let press {
+            self.press = nil
+            if let picks = press.waitingPicks { select(picks, at: press.point, adds: false) }
+            if let face = press.face { scene.session.faces = [face] }
+            return
+        }
+        if clipDrag != nil {
+            followPointer()
+            clipDrag = nil
+            toolView = nil
+            wake()
+            return
+        }
+        guard scene.tools.isDragging else { return }
+        finishTool()
+    }
+
+    /// Returns where an event is in the map, as a view sees it.
+    ///
+    /// - Parameters:
+    ///   - event: The event, which can be outside the view.
+    ///   - index: The view's position.
+    /// - Returns: The place, or `nil` when the view isn't shown.
+    func pointerPlace(of event: NSEvent, in index: Int) -> PointerPlace? {
+        guard let frame = state.frames(in: bounds.size).first(where: { $0.index == index })?.frame else { return nil }
+        return pointerPlace(
+            at: Self.place(of: point(of: event), in: frame), in: index, size: SIMD2(frame.width, frame.height))
+    }
+
+    /// Notes where the pointer is in a tool's drag, for the next frame.
+    ///
+    /// - Parameter event: The event.
+    private func follow(_ event: NSEvent) {
+        guard scene.tools.isDragging, let toolView, let place = pointerPlace(of: event, in: toolView) else { return }
+        var modifiers: DragModifiers = []
+        if event.modifierFlags.contains(.shift) { modifiers.insert(.straight) }
+        if event.modifierFlags.contains(.command) { modifiers.formUnion([.vertical, .free]) }
+        waitingStep = { [tools = scene.tools, modifiers] in tools.drag(to: place, modifiers: modifiers) }
         wake()
     }
 
-    override func magnify(with event: NSEvent) {
-        guard let (index, size, place) = view(of: event) else { return }
-        if let axis = state.kinds[index].axis {
-            state[axis].zoom(by: 1 + event.magnification, around: place, size: size)
-        } else {
-            state.camera.position += state.camera.forward * (event.magnification * 600)
-        }
+    /// Hands the pointer's latest place to the tool, once the views show what came of the one before.
+    func followPointerWhenReady() {
+        if scene.isReadyForStep { followPointer() } else if waitingStep != nil { wake() }
+    }
+
+    /// Hands the pointer's latest place to the tool.
+    func followPointer() {
+        guard let step = waitingStep else { return }
+        waitingStep = nil
+        step()
+    }
+
+    /// Lets go of a tool's drag.
+    private func finishTool() {
+        followPointer()
+        scene.tools.release()
+        if !scene.tools.isDragging { toolView = nil }
         wake()
-    }
-
-    // MARK: Keys
-
-    override func selectAll(_ sender: Any?) { onSelectAll() }
-
-    override func keyDown(with event: NSEvent) {
-        let isPlain = event.modifierFlags.isDisjoint(with: [.command, .control, .option])
-        if isPlain, event.keyCode == Self.tabKey, !event.modifierFlags.contains(.shift) {
-            if !event.isARepeat { onTab() }
-            return
-        }
-        guard isPlain, let direction = Self.flyKeys[event.keyCode] else {
-            super.keyDown(with: event)
-            return
-        }
-        motion.directions.insert(direction)
-        motion.isFast = event.modifierFlags.contains(.shift)
-        wake()
-    }
-
-    override func keyUp(with event: NSEvent) {
-        guard let direction = Self.flyKeys[event.keyCode] else {
-            super.keyUp(with: event)
-            return
-        }
-        motion.directions.remove(direction)
-    }
-
-    override func flagsChanged(with event: NSEvent) {
-        motion.isFast = event.modifierFlags.contains(.shift)
-        super.flagsChanged(with: event)
     }
 }

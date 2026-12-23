@@ -2,6 +2,7 @@
 import CoreGraphics
 import Foundation
 import RadiantEditor
+import RadiantFileSystem
 import RadiantGames
 import RadiantGeometry
 import RadiantImages
@@ -57,26 +58,45 @@ struct WindowModelTests {
         let box = MapBox(minimum: [0, 0, 0], maximum: [64, 32, 16])
         let size = CGSize(width: 802, height: 602)
         state.kinds[0] = .top
-        labels.update(box: box, state: state, size: size)
+        labels.update(box: box, state: state, size: size, kind: .none)
         #expect(labels.labels.map(\.length) == [64, 32])
         // One point is one unit, and the origin is in the middle.
         #expect(labels.labels[0].place == CGPoint(x: 401 + 32, y: 301 + 16))
         #expect(labels.labels[1].place == CGPoint(x: 401 + 64 + 22, y: 301 - 16))
         state[.top].center = [5000, 0]
-        labels.update(box: box, state: state, size: size)
+        labels.update(box: box, state: state, size: size, kind: .none)
         #expect(labels.labels.isEmpty)
         state.kinds[0] = .perspective
         // Seen from straight ahead, no edge that shows the depth has room beside it.
         state.look(at: box, in: size)
-        labels.update(box: box, state: state, size: size)
+        labels.update(box: box, state: state, size: size, kind: .none)
         #expect(Set(labels.labels.map(\.length)) == [32, 16])
         state.camera.yaw = 40
         state.camera.pitch = -25
         state.look(at: box, in: size)
-        labels.update(box: box, state: state, size: size)
+        labels.update(box: box, state: state, size: size, kind: .none)
         #expect(Set(labels.labels.map(\.length)) == [64, 32, 16])
-        labels.update(box: .empty, state: state, size: size)
+        labels.update(box: .empty, state: state, size: size, kind: .none)
         #expect(labels.labels.isEmpty)
+    }
+
+    @Test("On something small on the screen the size labels don't lie on each other")
+    func smallLabels() {
+        let (labels, state) = (ViewLabels(), ViewState())
+        state.kinds[0] = .top
+        for half in [1.0, 4, 8, 400] {
+            let box = MapBox(minimum: [-half, -half, -half], maximum: [half, half, half])
+            state[.top] = FlatCamera(center: .zero, scale: 0.5)
+            labels.update(box: box, state: state, size: CGSize(width: 800, height: 600), kind: .none)
+            let places = labels.labels.map(\.place)
+            #expect(!places.isEmpty)
+            for (index, first) in places.enumerated() {
+                for second in places.dropFirst(index + 1) {
+                    #expect(abs(first.x - second.x) >= 48 || abs(first.y - second.y) >= 22)
+                }
+            }
+            if half == 400 { #expect(places.count == 2) }
+        }
     }
 
     @Test("Layers of the selection are hidden and shown again in one step each")
@@ -134,5 +154,60 @@ struct WindowModelTests {
         panels.currentRow = rows[2].id
         panels.move(by: 1, in: session, adds: false)
         #expect(panels.currentRow == layer.id)
+    }
+
+    @Test("Quitting asks again about a map that was edited while another one was asked about")
+    func quitting() async throws {
+        let models = [try Self.newMap(), try Self.newMap()]
+        for model in models { try Self.change(try #require(model.map?.session)) }
+        var asked: [Int] = []
+        let canQuit = await EditorAppDelegate.canQuit(
+            of: { models },
+            ask: { model in
+                asked.append(model === models[0] ? 0 : 1)
+                model.discardsChanges = true
+                // While the second question is open, the first map gets another change.
+                if asked.count == 2, let session = models[0].map?.session { try? Self.change(session) }
+                return true
+            })
+        #expect(canQuit && asked == [0, 1, 0])
+
+        let stillQuits = await EditorAppDelegate.canQuit(of: { models }, ask: { _ in false })
+        #expect(stillQuits, "Nothing changed since the answers")
+        let last = try #require(models[1].map?.session)
+        try Self.change(last)
+        let leaves = await EditorAppDelegate.canQuit(of: { models }, ask: { _ in false })
+        #expect(!leaves)
+        #expect(models.allSatisfy { $0.needsSaving }, "The app goes on, so the earlier answers no longer hold")
+    }
+
+    @Test("Quitting takes over what is still being typed before it looks for changes")
+    func quittingWhileTyping() async throws {
+        let model = try Self.newMap()
+        let session = try #require(model.map?.session)
+        model.panels.unfinishedEdit = { try? Self.change(session) }
+        let leaves = await EditorAppDelegate.canQuit(of: { [model] }, ask: { _ in false })
+        #expect(!leaves && session.needsSaving)
+    }
+
+    /// Opens a new map in a window's model.
+    ///
+    /// - Returns: The model.
+    /// - Throws: An error when this Mac can't draw.
+    private static func newMap() throws -> MapWindowModel {
+        let model = MapWindowModel(library: GameLibrary(defaults: UserDefaults()))
+        let files = try GameFiles(folders: GameFolders(roots: [], games: []))
+        model.show(try MapScene(session: EditorSession(profile: .profile(for: .quake3))), files: files)
+        return model
+    }
+
+    /// Makes a change to a map.
+    ///
+    /// - Parameter session: The map.
+    /// - Throws: An error when the map can't hold it.
+    private static func change(_ session: EditorSession) throws {
+        try session.edit("Add") { document throws(MapEditError) in
+            _ = try document.addEntity(.init(pairs: [.init(key: "classname", value: "light")]))
+        }
     }
 }

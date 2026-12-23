@@ -66,7 +66,9 @@ struct MapShapesTests {
         }
         #expect(await shapes.update(to: document, look: Self.look(of:)) == .init(changed: [light]))
         try document.remove([brushes[3]])
-        #expect(await shapes.update(to: document, look: Self.look(of:)) == .init(removed: [brushes[3]]))
+        #expect(
+            await shapes.update(to: document, look: Self.look(of:))
+                == .init(removed: [brushes[3]], hasOtherObjects: true))
         #expect(isSame(shapes, await self.shapes(of: document)))
 
         let undone = await shapes.update(to: original, look: Self.look(of:))

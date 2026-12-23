@@ -70,7 +70,9 @@ extension ViewportRenderer {
             encoder.setArgumentTable(arguments, stages: [.vertex, .fragment])
             switch view.content {
             case .solid(_, let style):
-                drawSolid(style, seeThrough: sorted.ranges[index], slot: slots[slot], in: encoder)
+                drawSolid(
+                    style, seeThrough: sorted.ranges[index], hasFloor: view.floorGridStep != nil, slot: slots[slot],
+                    in: encoder)
             case .flat: drawFlat(slot: slots[slot], in: encoder)
             }
         }
@@ -153,10 +155,12 @@ extension ViewportRenderer {
     /// - Parameters:
     ///   - style: How faces are drawn.
     ///   - seeThrough: The view's part of the sorted triangles.
+    ///   - hasFloor: Whether the floor has a grid.
     ///   - slot: The frame's slot.
     ///   - encoder: The frame's pass.
     private func drawSolid(
-        _ style: FaceStyle, seeThrough: Range<Int>, slot: FrameSlot, in encoder: any MTL4RenderCommandEncoder
+        _ style: FaceStyle, seeThrough: Range<Int>, hasFloor: Bool, slot: FrameSlot,
+        in encoder: any MTL4RenderCommandEncoder
     ) {
         encoder.setFrontFacing(.counterClockwise)
         encoder.setCullMode(.back)
@@ -166,8 +170,14 @@ extension ViewportRenderer {
             draw(slot.cutOut, 0..<counts.cutOut, with: pipelines.cutOut, in: encoder)
             encoder.setDepthStencilState(pipelines.unhidden)
             draw(slot.seeThrough, seeThrough, with: pipelines.seeThrough, in: encoder)
+            drawMarks(slot: slot, in: encoder)
         }
         encoder.setCullMode(.none)
+        if hasFloor {
+            encoder.setDepthStencilState(pipelines.unhidden)
+            encoder.setRenderPipelineState(pipelines.floorGrid)
+            encoder.drawPrimitives(primitiveType: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        }
         if style == .wireframe {
             encoder.setDepthStencilState(pipelines.always)
             drawLines(.plain, slot: slot, in: encoder)
@@ -210,6 +220,21 @@ extension ViewportRenderer {
             indexBuffer: buffer.buffer.gpuAddress + UInt64(range.lowerBound * 4), indexBufferLength: range.count * 4)
     }
 
+    /// Tints the faces that are selected by themselves.
+    ///
+    /// - Parameters:
+    ///   - slot: The frame's slot.
+    ///   - encoder: The frame's pass.
+    private func drawMarks(slot: FrameSlot, in encoder: any MTL4RenderCommandEncoder) {
+        guard markCounts.corners > 0 else { return }
+        arguments.setAddress(slot.marks.buffer.gpuAddress, index: 0)
+        // Larger depths are nearer: this puts the tint just before the face it lies on.
+        encoder.setDepthBias(4, slopeScale: 1, clamp: 0)
+        encoder.setRenderPipelineState(pipelines.marks)
+        encoder.drawPrimitives(primitiveType: .triangle, vertexStart: 0, vertexCount: markCounts.corners)
+        encoder.setDepthBias(0, slopeScale: 0, clamp: 0)
+    }
+
     /// Draws some of the scene's lines.
     ///
     /// - Parameters:
@@ -217,12 +242,27 @@ extension ViewportRenderer {
     ///   - slot: The frame's slot.
     ///   - encoder: The frame's pass.
     private func drawLines(_ choice: LineChoice, slot: FrameSlot, in encoder: any MTL4RenderCommandEncoder) {
-        guard counts.lines > 0, choice == .plain || hasSelection else { return }
-        arguments.setAddress(slot.lines.buffer.gpuAddress, index: 0)
+        if choice == .plain || hasSelection { drawLines(slot.lines, count: counts.lines, choice, slot, encoder) }
+        if choice != .plain { drawLines(slot.markLines, count: markCounts.lines, choice, slot, encoder) }
+    }
+
+    /// Draws some of a buffer's lines.
+    ///
+    /// - Parameters:
+    ///   - buffer: The lines.
+    ///   - count: The number of lines in it.
+    ///   - choice: Which ones.
+    ///   - slot: The frame's slot.
+    ///   - encoder: The frame's pass.
+    private func drawLines(
+        _ buffer: SlotBuffer<SceneLine>, count: Int, _ choice: LineChoice, _ slot: FrameSlot,
+        _ encoder: any MTL4RenderCommandEncoder
+    ) {
+        guard count > 0 else { return }
+        arguments.setAddress(buffer.buffer.gpuAddress, index: 0)
         arguments.setAddress(slot.address(of: choice), index: 4)
         encoder.setRenderPipelineState(pipelines.lines)
-        encoder.drawPrimitives(
-            primitiveType: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: counts.lines)
+        encoder.drawPrimitives(primitiveType: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: count)
     }
 
     /// Sorts what can be seen through from back to front, for each 3D view.

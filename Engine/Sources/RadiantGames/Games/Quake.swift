@@ -16,14 +16,16 @@ extension GameProfile {
         // id's qbsp reads only the first; the maps sold in 2021 also use the second.
         map: MapDialect(
             formats: [.standard, .valve], comments: .slashes, hasWholeShifts: true, hasWholeRotation: true,
-            snapsPlanes: false),
+            snapsPlanes: false, hasWholePoints: true),
         bsp: BSPFormat(signature: "", version: 29),
         textures: .wad,
+        textureScale: 1,
         imageFormats: [],
         features: [],
         models: [.mdl, .bsp],
         surfaceFlags: [],
         contentFlags: [],
+        entityFlags: skillFlags,
         entities: [.bundled("quake")],
         stages: [
             CompileStage(.geometry, quakeGeometry), CompileStage(.visibility, quakeVisibility),
@@ -39,6 +41,14 @@ extension GameProfile {
         ],
         launch: LaunchSettings(folderWords: ["-basedir"], addOnWords: ["-game"], fixedWords: [], mapWord: "+map")
     )
+
+    /// The bits that keep an entity out of a game, which Quake, Quake II and F.A.K.K.² share.
+    static let skillFlags = [
+        FlagDefinition(1 << 8, "not on easy", "Leaves it out when the skill is easy."),
+        FlagDefinition(1 << 9, "not on normal", "Leaves it out when the skill is normal."),
+        FlagDefinition(1 << 10, "not on hard", "Leaves it out when the skill is hard."),
+        FlagDefinition(1 << 11, "not in deathmatch", "Leaves it out of deathmatch games."),
+    ]
 
     /// The options of `qbsp`.
     private static let quakeGeometry: [CompileOption] = [

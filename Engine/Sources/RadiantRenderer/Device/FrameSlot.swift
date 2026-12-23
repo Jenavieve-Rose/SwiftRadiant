@@ -131,6 +131,12 @@ struct FrameSlot {
     /// The lines.
     var lines: SlotBuffer<SceneLine>
 
+    /// The triangles of the faces that are selected by themselves.
+    var marks: SlotBuffer<SceneVertex>
+
+    /// Those faces' edges.
+    var markLines: SlotBuffer<SceneLine>
+
     /// How each object is shown.
     var states: SlotBuffer<ObjectState>
 
@@ -166,6 +172,8 @@ struct FrameSlot {
         cutOut = try SlotBuffer(device: device, label: "Triangles with holes \(index)")
         seeThrough = try SlotBuffer(device: device, label: "See-through triangles \(index)")
         lines = try SlotBuffer(device: device, label: "Lines \(index)")
+        marks = try SlotBuffer(device: device, label: "Marked faces \(index)")
+        markLines = try SlotBuffer(device: device, label: "Marked edges \(index)")
         states = try SlotBuffer(device: device, label: "Objects \(index)")
         materials = try SlotBuffer(device: device, label: "Materials \(index)")
     }
@@ -173,8 +181,8 @@ struct FrameSlot {
     /// The buffers to keep in the GPU's reach.
     var allocations: [any MTLAllocation] {
         [
-            uniforms, vertices.buffer, solid.buffer, cutOut.buffer, seeThrough.buffer, lines.buffer, states.buffer,
-            materials.buffer,
+            uniforms, vertices.buffer, solid.buffer, cutOut.buffer, seeThrough.buffer, lines.buffer, marks.buffer,
+            markLines.buffer, states.buffer, materials.buffer,
         ]
     }
 
@@ -190,6 +198,8 @@ struct FrameSlot {
         hasGrown = try cutOut.write(device: device, residency: residency) || hasGrown
         hasGrown = try seeThrough.write(device: device, residency: residency) || hasGrown
         hasGrown = try lines.write(device: device, residency: residency) || hasGrown
+        hasGrown = try marks.write(device: device, residency: residency) || hasGrown
+        hasGrown = try markLines.write(device: device, residency: residency) || hasGrown
         hasGrown = try states.write(device: device, residency: residency) || hasGrown
         hasGrown = try materials.write(device: device, residency: residency) || hasGrown
         if hasGrown { residency.commit() }

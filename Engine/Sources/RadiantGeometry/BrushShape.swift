@@ -63,10 +63,19 @@ public struct BrushShape: Equatable, Sendable {
     ///   - brush: The brush.
     ///   - dialect: How the map's game reads the numbers of a face.
     public init(_ brush: MapDocument.Brush, dialect: MapDialect) {
+        self.init(BrushWall.walls(of: brush), dialect: dialect)
+    }
+
+    /// Works out the shape that some walls enclose.
+    ///
+    /// - Parameters:
+    ///   - walls: The walls.
+    ///   - dialect: How the map's game reads the numbers.
+    init(_ walls: [BrushWall], dialect: MapDialect) {
         var planes: [(index: Int, plane: FacePlane)] = []
         var opposed: Problem?
-        for (index, face) in brush.faces.enumerated() {
-            guard let plane = FacePlane(face.points, snaps: dialect.snapsPlanes),
+        for (index, wall) in walls.enumerated() {
+            guard let plane = FacePlane(wall.points, snaps: dialect.snapsPlanes),
                 !planes.contains(where: { $0.plane.isSame(as: plane) })
             else {
                 continue
@@ -83,7 +92,7 @@ public struct BrushShape: Equatable, Sendable {
                 let corners = Self.polygon(on: plane, cutBy: planes.lazy.filter { $0.index != index }.map(\.plane))
                 guard corners.count >= 3 else { continue }
                 for corner in corners { box.insert(corner) }
-                let placement = TexturePlacement(brush.faces[index].projection, on: plane, dialect: dialect)
+                let placement = TexturePlacement(walls[index].projection, on: plane, dialect: dialect)
                 faces.append(Face(index: index, plane: plane, corners: corners, placement: placement))
             }
         }
@@ -92,7 +101,7 @@ public struct BrushShape: Equatable, Sendable {
         self.faces = problem == nil ? faces : []
         self.box = problem == nil ? box : .empty
         let used = Set(faces.map(\.index))
-        unusedFaces = brush.faces.indices.filter { !used.contains($0) }
+        unusedFaces = walls.indices.filter { !used.contains($0) }
     }
 
     /// Returns what is wrong with a brush whose corners fill a box (`BoundBrush`).

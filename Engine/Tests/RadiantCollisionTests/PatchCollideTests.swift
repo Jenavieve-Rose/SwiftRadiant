@@ -66,6 +66,17 @@ struct PatchCollideTests {
         }
     }
 
+    @Test("A curve that needs more than 129 columns stops there, and the rest of it stays as it is")
+    func fullGrid() throws {
+        let points = (0..<3).flatMap { row in
+            (0..<129).map { Vector3(Float($0) * 32, Float(row) * 32, $0.isMultiple(of: 2) ? 0 : 512) }
+        }
+        var grid = try CollisionGrid(width: 129, height: 3, points: points)
+        grid.subdivideColumns(subdivisions: 1)
+        #expect(grid.width == CollisionGrid.maximumSize)
+        #expect((0..<129).allSatisfy { grid[$0, 1] == points[129 + $0] })
+    }
+
     @Test("A quadratic curve splits at its middle into two halves")
     func subdivideCurve() {
         let (first, middle, last) = CollisionGrid.subdivide(Vector3(0, 0, 0), Vector3(1, 2, 3), Vector3(2, 0, 0))

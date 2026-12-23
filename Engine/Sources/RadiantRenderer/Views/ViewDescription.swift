@@ -43,6 +43,9 @@ public struct ViewDescription: Equatable, Sendable {
     /// Whether a flat view shows the grid.
     public var showsGrid = true
 
+    /// The step of the grid that a 3D view shows on the floor at height 0, or `nil` for none.
+    public var floorGridStep: Double?
+
     /// Creates a view.
     ///
     /// - Parameters:
@@ -67,8 +70,9 @@ public struct ViewDescription: Equatable, Sendable {
         let extent = SIMD4(Float(pixels.x), Float(pixels.y), Float(lineWidth), Float(pixelsPerPoint))
         switch content {
         case .solid(let camera, let style):
+            let floor = SIMD4(Float(camera.position.x), Float(camera.position.y), 0, Float(floorGridStep ?? 1))
             return ViewUniforms(
-                clip: camera.clip(aspect: size.x / size.y), theme: theme, size: extent, flat: .zero,
+                clip: camera.clip(aspect: size.x / size.y), theme: theme, size: extent, flat: floor,
                 style: style == .flat ? 1 : 0)
         case .flat(let camera, let axis, let step):
             var theme = theme

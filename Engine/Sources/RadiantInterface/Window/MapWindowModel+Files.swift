@@ -36,6 +36,7 @@ extension MapWindowModel {
     @discardableResult
     func save() async -> Bool {
         guard let map else { return false }
+        panels.finishEditing()
         guard let file = map.session.fileURL else { return await saveAs() }
         return await save(to: file)
     }
@@ -51,6 +52,7 @@ extension MapWindowModel {
     @discardableResult
     func saveAs() async -> Bool {
         guard let map else { return false }
+        panels.finishEditing()
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.mapFile]
         panel.canCreateDirectories = true
@@ -87,7 +89,7 @@ extension MapWindowModel {
         return true
     }
 
-    /// Keeps a picture of the map for the start panel, from where the viewer is.
+    /// Keeps a picture of the map for the welcome window, from where the viewer is.
     func keepPicture() async {
         guard let map, let file = map.session.fileURL, let picture = map.scene.picture(from: state.camera) else {
             return

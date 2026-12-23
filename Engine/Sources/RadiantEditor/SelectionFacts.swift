@@ -46,10 +46,12 @@ public struct SelectionFacts: Equatable, Sendable {
 
     /// Works out what is known about a session's selection.
     ///
+    /// The steps of a drag change nothing that is told here, so they don't count.
+    ///
     /// - Parameter session: The session.
     @MainActor
     public init(_ session: EditorSession) {
-        self.init(session.document, selection: session.selection, profile: session.profile)
+        self.init(session.settledDocument, selection: session.settledSelection, profile: session.profile)
     }
 
     /// Works out what is known about some objects.
@@ -77,8 +79,8 @@ public struct SelectionFacts: Equatable, Sendable {
         if entities.isEmpty, owners.count == 1, let first = owners.first {
             owner = first.id == document.world?.id ? "World" : first.isContainer ? "Group" : first.className
         }
-        let layers = Set((entities + owners).compactMap { document.layer(of: $0.id) })
-        if layers.count == 1 { layer = document.layers.first { layers.contains($0.id) }?.name }
+        let layers = document.layers(holding: Set((entities + owners).map(\.id)))
+        if layers.count == 1 { layer = layers.first?.name }
         let primitives = loose + entities.flatMap(\.primitives)
         textures = Self.textures(of: primitives)
         brushKind = Self.kind(of: primitives, profile: profile)

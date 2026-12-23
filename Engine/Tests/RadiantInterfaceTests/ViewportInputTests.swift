@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import AppKit
 import RadiantEditor
+import RadiantEntities
 import RadiantFileSystem
 import RadiantGames
 import RadiantGeometry
@@ -15,116 +16,6 @@ import Testing
 @Suite("Viewport input", .tags(.gpu))
 @MainActor
 struct ViewportInputTests {
-    /// An open map in a window that isn't on the screen.
-    @MainActor
-    private final class Window {
-        /// The window's model.
-        let model = MapWindowModel(library: GameLibrary(defaults: UserDefaults()))
-
-        /// The map as it is drawn.
-        let scene: MapScene
-
-        /// The map's view.
-        let view: ViewportNSView
-
-        /// What was clicked last.
-        var target: ClickTarget?
-
-        /// The window.
-        private let window: NSWindow
-
-        /// The task that follows the map.
-        private var following: Task<Void, Never>?
-
-        /// Opens a map with two brushes ahead of the viewer, one behind the other.
-        init() async throws {
-            let session = EditorSession(profile: GameProfile.profile(for: .quake3))
-            let world = try #require(session.document.world?.id)
-            try session.edit("Add") { document throws(MapEditError) in
-                try document.add([Self.box(at: 64), Self.box(at: 128)], to: world)
-            }
-            scene = try MapScene(session: session)
-            window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled], backing: .buffered,
-                defer: false)
-            window.isReleasedWhenClosed = false
-            weak var owner: Window?
-            view = ViewportNSView(scene: scene, state: model.state, labels: model.labels) { target, _ in
-                owner?.target = target
-            }
-            view.frame = NSRect(x: 0, y: 0, width: 800, height: 600)
-            window.contentView = view
-            owner = self
-            let workspace = try TemporaryWorkspace()
-            try workspace.write(Data(), to: "base/maps/a.map")
-            let files = try GameFiles(
-                folders: GameFolders(roots: [workspace.root], games: ["base"], archives: .tenPacks))
-            following = Task { [scene] in await scene.follow(files: files, addOn: nil) }
-            while !scene.hasShapes { try await Task.sleep(for: .milliseconds(2)) }
-        }
-
-        isolated deinit {
-            following?.cancel()
-            window.close()
-        }
-
-        /// Makes a box of 16 units on the x axis.
-        ///
-        /// - Parameter x: Its middle.
-        /// - Returns: The brush.
-        private static func box(at x: Double) -> MapDocument.Primitive {
-            let (low, high) = (MapPoint(x - 8, -8, -8), MapPoint(x + 8, 8, 8))
-            let points: [[MapPoint]] = [
-                [[low.x, high.y, high.z], [high.x, high.y, high.z], [high.x, low.y, high.z]],
-                [[high.x, low.y, low.z], [high.x, high.y, low.z], [low.x, high.y, low.z]],
-                [[high.x, low.y, high.z], [high.x, high.y, high.z], [high.x, high.y, low.z]],
-                [[low.x, high.y, low.z], [low.x, high.y, high.z], [low.x, low.y, high.z]],
-                [[high.x, high.y, low.z], [high.x, high.y, high.z], [low.x, high.y, high.z]],
-                [[low.x, low.y, high.z], [high.x, low.y, high.z], [high.x, low.y, low.z]],
-            ]
-            return .brush(
-                MapDocument.Brush(
-                    faces: points.map {
-                        MapDocument.Face(
-                            points: MapPlanePoints($0[0], $0[1], $0[2]), texture: "wall",
-                            projection: .standard(MapTextureProjection(shift: .zero, rotation: 0, scale: .one)))
-                    }))
-        }
-
-        /// The brushes in the order they were added.
-        var brushes: [MapDocument.ObjectID] { scene.session.document.world.map { $0.primitives.map(\.id) } ?? [] }
-
-        /// Clicks.
-        ///
-        /// - Parameters:
-        ///   - x: How far from the left.
-        ///   - y: How far from the top.
-        /// - Returns: What was found.
-        /// - Throws: An error when this Mac can't do it.
-        func click(_ x: Double, _ y: Double) throws -> MapDocument.ObjectID? {
-            let event = try #require(
-                NSEvent.mouseEvent(
-                    with: .leftMouseDown, location: NSPoint(x: x, y: 600 - y), modifierFlags: [], timestamp: 0,
-                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
-            view.mouseDown(with: event)
-            return target?.id
-        }
-
-        /// Presses or lets go of a key.
-        ///
-        /// - Parameters:
-        ///   - type: `.keyDown` or `.keyUp`.
-        ///   - code: The key's place on the keyboard.
-        /// - Throws: An error when this Mac can't do it.
-        func key(_ type: NSEvent.EventType, _ code: UInt16) throws {
-            let event = try #require(
-                NSEvent.keyEvent(
-                    with: type, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
-                    context: nil, characters: "w", charactersIgnoringModifiers: "w", isARepeat: false, keyCode: code))
-            if type == .keyDown { view.keyDown(with: event) } else { view.keyUp(with: event) }
-        }
-    }
-
     @Test("A click finds the nearest brush, a second one what is behind it, and one beside them nothing")
     func clicking() async throws {
         let window = try await Window()
@@ -133,6 +24,84 @@ struct ViewportInputTests {
         #expect(try window.click(400, 300) == brushes[1])
         #expect(try window.click(400, 300) == brushes[0])
         #expect(try window.click(20, 20) == nil)
+    }
+
+    @Test("A drag moves the brush under the pointer in one step, and with Option a copy")
+    func moving() async throws {
+        let window = try await Window()
+        window.showTop()
+        // The first brush is 64 units to the right of the middle.
+        try window.mouse(.leftMouseDown, 464, 300)
+        try window.mouse(.leftMouseDragged, 465, 300)
+        #expect(!window.scene.tools.isDragging)
+        try window.mouse(.leftMouseDragged, 464, 250)
+        try window.mouse(.leftMouseUp, 464, 250)
+        try await window.settle()
+        #expect(window.boxes[0] == MapBox(minimum: [56, 40, -8], maximum: [72, 56, 8]))
+        #expect(window.scene.session.undoName == "Move")
+        try window.mouse(.leftMouseDown, 464, 252)
+        try window.mouse(.leftMouseDragged, 464, 380, .option)
+        try window.mouse(.leftMouseUp, 464, 380)
+        #expect(window.brushes.count == 3 && window.scene.session.undoName == "Duplicate")
+    }
+
+    @Test("Pressing what is selected and letting go without a drag still goes on to what is behind it")
+    func clickingSelected() async throws {
+        let window = try await Window()
+        _ = try window.click(400, 300)
+        try window.mouse(.leftMouseDown, 400, 300)
+        #expect(window.scene.session.selection == [window.brushes[0]])
+        try window.mouse(.leftMouseUp, 400, 300)
+        #expect(window.scene.session.selection == [window.brushes[1]])
+    }
+
+    @Test("A handle on a side resizes the brush")
+    func resizing() async throws {
+        let window = try await Window()
+        window.showTop()
+        window.model.state.gridStep = 8
+        window.model.state[.top].scale = 4
+        window.model.state[.top].center = [64, 0]
+        _ = try window.click(400, 300)
+        try await window.settle()
+        // The box is 64 points wide on the screen.
+        let handle = try #require(window.model.labels.handle(at: CGPoint(x: 432, y: 300)))
+        #expect(handle.axis == .x && handle.isHigh)
+        try window.mouse(.leftMouseDown, 432, 300)
+        try window.mouse(.leftMouseDragged, 500, 310)
+        try window.mouse(.leftMouseUp, 500, 310)
+        try await window.settle()
+        #expect(window.boxes[0] == MapBox(minimum: [56, -8, -8], maximum: [88, 8, 8]))
+        #expect(window.scene.session.undoName == "Resize")
+    }
+
+    @Test("F selects faces, Shift adds one, Option copies a texture, and a drag moves the wall")
+    func faces() async throws {
+        let window = try await Window()
+        let (session, brushes) = (window.scene.session, window.brushes)
+        try window.key(.keyDown, 3)
+        #expect(window.scene.tools.tool == .faces)
+        // The viewer looks along x at the west side of the first brush.
+        try window.click(400, 300)
+        let west = MapFaceID(brush: brushes[0], index: 3)
+        #expect(session.faces == [west] && session.selection.isEmpty)
+        window.scene.tools.applyTexture("new")
+        window.showTop()
+        try await window.settle()
+        // The east side of the second brush is a line at x 136.
+        try window.mouse(.leftMouseDown, 536, 300, .option)
+        try window.mouse(.leftMouseUp, 536, 300)
+        #expect(session.undoName == "Copy Texture" && session.faces == [west])
+        try window.mouse(.leftMouseDown, 536, 300, .shift)
+        #expect(session.faces.count == 2)
+        try window.mouse(.leftMouseDown, 536, 300)
+        try window.mouse(.leftMouseDragged, 565, 310)
+        try window.mouse(.leftMouseUp, 565, 310)
+        try await window.settle()
+        #expect(session.undoName == "Move Face")
+        #expect(window.boxes[1] == MapBox(minimum: [120, -8, -8], maximum: [160, 8, 8]))
+        try window.click(20, 20)
+        #expect(session.faces.isEmpty)
     }
 
     @Test("With four views a click goes to the one under the pointer")
@@ -155,5 +124,35 @@ struct ViewportInputTests {
         #expect(window.view.motion.directions == [.right])
         _ = window.view.resignFirstResponder()
         #expect(!window.view.motion.isMoving)
+    }
+
+    @Test("A drag goes on from the pointer's newest place once the views show its last step")
+    func pacing() async throws {
+        let window = try await Window()
+        let (scene, view) = (window.scene, window.view)
+        // While textures load, a drag doesn't wait.
+        while scene.progress != nil || !scene.isReadyForStep { try await Task.sleep(for: .milliseconds(2)) }
+        scene.session.selection = [window.brushes[0]]
+        scene.tools.beginMove(at: .flat(.top, .zero), grabbed: .zero, grid: 16)
+        var steps: [Double] = []
+        /// Moves the pointer, and lets a frame come.
+        func frame(_ x: Double) {
+            view.waitingStep = {
+                steps.append(x)
+                scene.tools.drag(to: .flat(.top, [x, 0]))
+            }
+            view.followPointerWhenReady()
+        }
+        for x in [16.0, 32, 48] { frame(x) }
+        #expect(steps == [16])
+        #expect(view.waitingStep != nil)
+        while !scene.isReadyForStep { try await Task.sleep(for: .milliseconds(2)) }
+        view.followPointerWhenReady()
+        #expect(steps == [16, 48])
+        // Letting go doesn't wait, so the drag ends where the pointer is.
+        frame(64)
+        view.followPointer()
+        #expect(steps == [16, 48, 64])
+        scene.tools.cancel()
     }
 }

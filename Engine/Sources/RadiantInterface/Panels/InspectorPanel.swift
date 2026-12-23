@@ -16,9 +16,15 @@ struct InspectorPanel: View {
         /// The selected objects.
         case object = "Object"
 
+        /// The selected faces.
+        case face = "Face"
+
         /// The whole map.
         case map = "Map"
     }
+
+    /// The window's model.
+    let model: MapWindowModel
 
     /// The map.
     let map: MapWindowModel.OpenMap
@@ -42,53 +48,26 @@ struct InspectorPanel: View {
             FittingScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     switch subject {
-                    case .object: ObjectDetails(facts: SelectionFacts(map.session), scene: map.scene)
-                    case .map: MapDetails(session: map.session, scene: map.scene)
+                    case .object:
+                        ObjectDetails(facts: SelectionFacts(map.session), scene: map.scene, focusMap: model.focusMap)
+                    case .face: FaceDetails(scene: map.scene, panels: panels)
+                    case .map: MapDetails(session: map.session, scene: map.scene, focusMap: model.focusMap)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(8)
             }
         }
+        // Someone who clicks a face wants to know about the face.
+        .onChange(of: map.session.settledFaces.isEmpty, initial: true) { _, isEmpty in
+            if !isEmpty {
+                subject = .face
+            } else if subject == .face, !map.session.settledSelection.isEmpty {
+                subject = .object
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Inspector")
-    }
-}
-
-/// What the Inspector says about the selected objects.
-private struct ObjectDetails: View {
-    /// What is selected.
-    let facts: SelectionFacts
-
-    /// The map as it is drawn.
-    let scene: MapScene
-
-    var body: some View {
-        if facts.isEmpty {
-            Text("Nothing is selected.")
-        } else {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(facts.title).font(.headline)
-                if let help = entityHelp { Text(help).fixedSize(horizontal: false, vertical: true) }
-            }
-            let box = scene.selectionBox
-            if !box.isEmpty {
-                NumbersRow(title: "Position", names: ["X", "Y", "Z"], values: box.minimum)
-                NumbersRow(title: "Size", names: ["W", "D", "H"], values: box.size)
-            }
-            if let kind = facts.brushKind { ValueRow(title: "Kind", value: kind) }
-            if let layer = facts.layer { ValueRow(title: "Layer", value: layer) }
-            if let owner = facts.owner { ValueRow(title: "Belongs to", value: owner) }
-            if let entity = facts.entity { KeysList(entity: entity) }
-            if !facts.textures.isEmpty { TextureList(textures: facts.textures, scene: scene) }
-        }
-    }
-
-    /// The first paragraph of what the game's files say about the one selected entity.
-    private var entityHelp: String? {
-        guard let entity = facts.entity, let help = scene.looks?.catalog[entity.className]?.help else { return nil }
-        let first = help.split(separator: "\n", omittingEmptySubsequences: true).first.map(String.init)
-        return first?.isEmpty == false ? first : nil
     }
 }
 
@@ -99,6 +78,9 @@ private struct MapDetails: View {
 
     /// The map as it is drawn.
     let scene: MapScene
+
+    /// Gives the keys to the map.
+    let focusMap: () -> Void
 
     var body: some View {
         let counts = MapCounts(session.document)
@@ -112,12 +94,13 @@ private struct MapDetails: View {
         if scene.hasShapes, !scene.shapes.box.isEmpty {
             NumbersRow(title: "Size", names: ["W", "D", "H"], values: scene.shapes.box.size)
         }
-        if let world = session.document.world { KeysList(entity: world) }
+        let world = EntityFacts(worldOf: session, catalog: scene.looks?.catalog)
+        if !world.isEmpty { EntityDetails(facts: world, tools: scene.tools, focusMap: focusMap) }
     }
 }
 
 /// A title with its value at the right.
-private struct ValueRow: View {
+struct ValueRow: View {
     /// The title.
     let title: LocalizedStringKey
 
@@ -144,7 +127,7 @@ private struct PanelContentStyle: LabeledContentStyle {
 }
 
 /// Three numbers side by side, such as a position.
-private struct NumbersRow: View {
+struct NumbersRow: View {
     /// The title above the numbers.
     let title: LocalizedStringKey
 
@@ -154,6 +137,15 @@ private struct NumbersRow: View {
     /// The numbers.
     let values: MapPoint
 
+    /// Writes a number with up to two decimals, and never as minus zero.
+    ///
+    /// - Parameter value: The number.
+    /// - Returns: The text.
+    static func text(_ value: Double) -> String {
+        // Adding 0 makes minus zero plain.
+        ((value * 100).rounded() / 100 + 0).formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
@@ -162,7 +154,7 @@ private struct NumbersRow: View {
                     HStack(spacing: 4) {
                         Text(names[index]).font(.caption)
                         Spacer(minLength: 0)
-                        Text(values[index].formatted(.number.precision(.fractionLength(0...2)).grouping(.never)))
+                        Text(Self.text(values[index]))
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -175,76 +167,5 @@ private struct NumbersRow: View {
                 }
             }
         }
-    }
-}
-
-/// An entity's keys and values.
-private struct KeysList: View {
-    /// The entity.
-    let entity: MapDocument.Entity
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Keys").fontWeight(.semibold).accessibilityAddTraits(.isHeader)
-            ForEach(Array(entity.pairs.enumerated()), id: \.offset) { _, pair in
-                LabeledContent {
-                    Text(pair.value).fontWeight(.medium).textSelection(.enabled)
-                } label: {
-                    Text(pair.key)
-                }
-                .labeledContentStyle(PanelContentStyle())
-            }
-        }
-    }
-}
-
-/// The textures of the selection, each with its picture and the number of faces that have it.
-private struct TextureList: View {
-    /// The most textures that are shown.
-    private static let limit = 24
-
-    /// The textures.
-    let textures: [SelectionFacts.TextureUse]
-
-    /// The map as it is drawn, which has the pictures.
-    let scene: MapScene
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Textures").fontWeight(.semibold).accessibilityAddTraits(.isHeader)
-            ForEach(textures.prefix(Self.limit)) { TextureRow(use: $0, scene: scene) }
-            if textures.count > Self.limit { Text("And \(textures.count - Self.limit) more") }
-        }
-    }
-}
-
-/// One texture of the selection.
-private struct TextureRow: View {
-    /// The texture and how many faces have it.
-    let use: SelectionFacts.TextureUse
-
-    /// The map as it is drawn, which has the picture.
-    let scene: MapScene
-
-    /// The picture, once it is there.
-    @State private var picture: CGImage?
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ZStack {
-                Rectangle().fill(.primary.opacity(0.12))
-                if let picture {
-                    Image(decorative: picture, scale: 1).resizable().interpolation(.medium).scaledToFill()
-                }
-            }
-            .frame(width: 40, height: 40)
-            .clipShape(.rect(cornerRadius: 6))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(use.name).lineLimit(1).truncationMode(.head).help(use.name)
-                Text("\(use.count) faces").font(.callout)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .task(id: use.name) { picture = await scene.picture(ofTexture: use.name) }
     }
 }

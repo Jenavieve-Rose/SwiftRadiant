@@ -137,7 +137,7 @@ final class RecentMaps {
 
     /// Writes a picture.
     ///
-    /// One that can't be written is only missed in the start panel.
+    /// One that can't be written is only missed in the welcome window.
     ///
     /// - Parameters:
     ///   - picture: The picture.

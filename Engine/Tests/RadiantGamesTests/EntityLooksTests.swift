@@ -48,6 +48,39 @@ struct EntityLooksTests {
         #expect(looks.color(of: Self.entity(["classname": "worldspawn"])) == nil)
     }
 
+    @Test("A model file without a path line shows the mesh beside it", .tags(.retailData))
+    func modelsWithoutPath() async throws {
+        let installation = try #require(RetailGameTests.installations.first { $0.profile.id == .fakk2 })
+        let files = try installation.files()
+        let catalog = try EntityCatalog(profile: .fakk2, addOn: nil, files: files)
+        var looks = EntityLooks(profile: .fakk2, catalog: catalog, files: files)
+        let entities = ["trangler/tr_vine", "vymith/vymith", "claw/claw"].map {
+            Self.entity(["classname": "script_model", "model": "monster/\($0).tik"])
+        }
+        await looks.loadModels(of: entities)
+        for entity in entities { #expect(looks.look(of: entity).model?.mesh.surfaces.isEmpty == false) }
+    }
+
+    @Test(
+        "A new entity of a class from a model file has the model that the game's own maps give it", .tags(.retailData))
+    func ownModels() throws {
+        let installation = try #require(RetailGameTests.installations.first { $0.profile.id == .fakk2 })
+        let catalog = try EntityCatalog(profile: .fakk2, addOn: nil, files: try installation.files())
+        var counts = (same: 0, other: 0)
+        for map in try MapCorpus.fakk2.maps() {
+            guard let document = try? MapDocument(bytes: map.bytes, file: map.name, dialect: GameProfile.fakk2.map)
+            else { continue }
+            for entity in document.entities {
+                guard let own = catalog[entity.className]?.ownModel, let model = entity.value(forKey: "model") else {
+                    continue
+                }
+                if model.lowercased() == own.lowercased() { counts.same += 1 } else { counts.other += 1 }
+            }
+        }
+        print("Models in the maps: \(counts)")
+        #expect(counts.same > counts.other * 10)
+    }
+
     @Test(
         "Every class whose game names a model shows it, with its pictures", .tags(.retailData),
         arguments: RetailGameTests.installations)
@@ -66,7 +99,7 @@ struct EntityLooksTests {
         var looks = EntityLooks(profile: profile, catalog: catalog, files: files)
         var document = MapDocument(dialect: profile.map)
         for kind in catalog.classes { _ = try document.addEntity(Self.entity(["classname": kind.name])) }
-        await looks.loadModels(of: document)
+        await looks.loadModels(of: document.entities)
         let library = try TextureLibrary(profile: profile, files: files)
         var (shown, unpainted) = (0, Set<String>())
         for kind in catalog.classes {

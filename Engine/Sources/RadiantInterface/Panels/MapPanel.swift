@@ -26,27 +26,7 @@ struct MapPanel: View {
         GlassPanel(title: "Map", width: Self.width) {
             panels.showsMap = false
         } content: {
-            search
-            let rows = panels.rows(of: session)
-            if rows.isEmpty { Text("Nothing in the map matches.").padding(8) }
-            ScrollViewReader { reader in
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(rows) { row in
-                            MapRow(
-                                row: row, model: model, session: session, panels: panels,
-                                hasKeys: focus == .rows && row.id == panels.currentRow)
-                        }
-                    }
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(maxHeight: CGFloat(rows.count) * MapRow.height)
-                .focusable()
-                .focused($focus, equals: .rows)
-                .focusEffectDisabled()
-                .onKeyPress(phases: [.down, .repeat], action: press)
-                .onChange(of: panels.currentRow) { _, row in if let row { reader.scrollTo(row) } }
-            }
+            content
         }
         // A task runs once the panel is in the window; before that the field can't get the keys.
         .task(id: panels.wantsFilter) {
@@ -56,6 +36,31 @@ struct MapPanel: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Map")
+    }
+
+    /// The filter, and under it the rows that pass it.
+    @ViewBuilder private var content: some View {
+        search
+        let rows = panels.rows(of: session)
+        if rows.isEmpty { Text("Nothing in the map matches.").padding(8) }
+        ScrollViewReader { reader in
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(rows) { row in
+                        MapRow(
+                            row: row, model: model, session: session, panels: panels,
+                            hasKeys: focus == .rows && row.id == panels.currentRow)
+                    }
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: CGFloat(rows.count) * MapRow.height)
+            .focusable()
+            .focused($focus, equals: .rows)
+            .focusEffectDisabled()
+            .onKeyPress(phases: [.down, .repeat], action: press)
+            .onChange(of: panels.currentRow) { _, row in if let row { reader.scrollTo(row) } }
+        }
     }
 
     /// The field that looks for objects.

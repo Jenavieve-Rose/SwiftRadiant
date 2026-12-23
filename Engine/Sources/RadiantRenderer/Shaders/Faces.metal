@@ -87,3 +87,8 @@ fragment float4 seeThroughFragment(
     }
     return float4(color.rgb * alpha, alpha);
 }
+
+/// Tints a face that is selected by itself, over what was drawn of it.
+fragment float4 markFragment(FaceVarying in [[stage_in]], constant ViewUniforms &view [[buffer(2)]]) {
+    return float4(view.accent.rgb, 1) * 0.36;
+}

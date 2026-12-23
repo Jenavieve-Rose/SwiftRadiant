@@ -4,6 +4,15 @@ import RadiantMap
 
 /// The triangles and lines of one object, before they get their place in the scene's buffers.
 struct ObjectMesh: Sendable {
+    /// What a face is painted with.
+    struct Paint: Sendable {
+        /// The material's number.
+        let material: UInt32
+
+        /// How much it hides, from 0 to 1.
+        let opacity: Float
+    }
+
     /// Triangles with one material and one opacity.
     struct Part: Sendable {
         /// The material's position in the material buffer.
@@ -33,21 +42,19 @@ struct ObjectMesh: Sendable {
     /// - Parameters:
     ///   - shape: The object's shape.
     ///   - slot: The object's position in the state buffer.
+    ///   - paints: What each face of a brush is painted with, or the one paint of a patch.
     ///   - material: Returns a texture's material.
-    ///   - opacity: Returns how opaque a face is, from its own flags.
     init(
-        _ shape: MapShapes.Shape, slot: UInt32, material: (String) -> UInt32, opacity: (MapDocument.Face) -> Float
+        _ shape: MapShapes.Shape, slot: UInt32, paints: [Paint], material: (String) -> UInt32
     ) {
         switch shape.outline {
         case .brush(let brush):
-            let source = shape.faces
             for face in brush.faces {
-                add(
-                    face, slot: slot, material: material(source[face.index].texture),
-                    opacity: opacity(source[face.index]))
+                let paint = paints[face.index]
+                add(face, slot: slot, material: paint.material, opacity: paint.opacity)
             }
         case .patch(let patch):
-            add(patch, slot: slot, material: material(shape.patch?.texture ?? ""))
+            add(patch, slot: slot, material: paints.first?.material ?? MaterialNames.colorMaterial)
         case .entity(let look):
             add(look, slot: slot, material: material)
         }

@@ -61,9 +61,11 @@ struct EditorShapeTests {
     ///   - brush: The editor's brush.
     ///   - source: The compiler's.
     ///   - shaders: No shaders, so that no brush is left out for what it is made of.
+    ///   - overhang: How far one solid may stick out of the other for a corner to be let slide along its edge, as a
+    ///     very sharp one does when a wall changes in its last digit. With `nil` no corner may.
     /// - Returns: What differs.
-    private static func differences(
-        _ brush: MapDocument.Brush, _ source: MapBrush, shaders: GeometryShaders
+    static func differences(
+        _ brush: MapDocument.Brush, _ source: MapBrush, shaders: GeometryShaders, overhang: Double? = nil
     ) -> [String] {
         var loader = MapLoader(file: "", shaders: shaders, options: GeometryOptions())
         loader.entities = [GeometryEntity()]
@@ -91,7 +93,11 @@ struct EditorShapeTests {
                 continue
             }
             matched += 1
-            differences += Self.differences(face, winding, side.textureVectors)
+            let allowsSlide = overhang.map { overhang in
+                Self.overhang(of: shown, over: compiled, planes: loader.planes) <= overhang
+            }
+            differences += Self.differences(
+                face, winding, side.textureVectors, comparesCorners: !(allowsSlide ?? false))
         }
         if matched < shown.faces.count { differences.append("\(shown.faces.count) faces, \(matched) compiled") }
         return differences
@@ -103,16 +109,19 @@ struct EditorShapeTests {
     ///   - face: The editor's face.
     ///   - winding: The compiler's.
     ///   - vectors: The compiler's texture.
+    ///   - comparesCorners: `false` to compare only the texture.
     /// - Returns: What differs.
     private static func differences(
-        _ face: BrushShape.Face, _ winding: Winding, _ vectors: (SIMD4<Float>, SIMD4<Float>)
+        _ face: BrushShape.Face, _ winding: Winding, _ vectors: (SIMD4<Float>, SIMD4<Float>), comparesCorners: Bool
     ) -> [String] {
         let compiled = winding.points.map { MapPoint($0) }
         let farthest = [(face.corners, compiled), (compiled, face.corners)].flatMap { points, others in
             points.map { distance(from: $0, toEdgesOf: others) }
         }.max()
         var differences: [String] = []
-        if let farthest, farthest > tolerance { differences.append("face \(face.index): corners \(farthest) apart") }
+        if comparesCorners, let farthest, farthest > tolerance {
+            differences.append("face \(face.index): corners \(farthest) apart")
+        }
         for corner in face.corners {
             let shown = face.placement.coordinate(at: corner, pictureSize: .one)
             let place = SIMD4(corner, 1)
@@ -122,6 +131,27 @@ struct EditorShapeTests {
             if slide > tolerance { differences.append("face \(face.index): texture \(slide) apart") }
         }
         return differences
+    }
+
+    /// Returns how far the editor's solid and the compiler's stick out of each other.
+    ///
+    /// - Parameters:
+    ///   - shown: The editor's.
+    ///   - compiled: The compiler's.
+    ///   - planes: The compiler's planes.
+    /// - Returns: The largest distance of a corner of one from a wall of the other that it is in front of.
+    private static func overhang(of shown: BrushShape, over compiled: Brush, planes: PlaneSet) -> Double {
+        let sides = compiled.sides.filter { !$0.isBevel && $0.winding != nil }
+        let outside = shown.faces.flatMap(\.corners).flatMap { corner in
+            sides.map { side in
+                let plane = planes[side.plane]
+                return (corner * SIMD3<Double>(plane.normal)).sum() - Double(plane.distance)
+            }
+        }
+        let inside = sides.flatMap { $0.winding?.points ?? [] }.flatMap { point in
+            shown.faces.map { $0.plane.height(of: MapPoint(point)) }
+        }
+        return (outside + inside).max() ?? 0
     }
 
     /// Returns how wide a long, thin polygon is.

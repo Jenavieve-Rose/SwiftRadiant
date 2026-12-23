@@ -59,8 +59,14 @@ public final class GameLibrary {
     /// The maps that were opened last.
     let recents: RecentMaps
 
-    /// The game that the next window starts a new map for, or `nil` to show the start panel.
+    /// The game that the next map window starts a new map for.
     @ObservationIgnored var nextNewMap: GameID?
+
+    /// Whether the welcome window's panel to choose a map is open.
+    var isChoosingMap = false
+
+    /// The map whose game the welcome window asks for, or `nil`.
+    var unknownMap: URL?
 
     /// What is known about each game that isn't new.
     private var entries: [GameID: Entry] = [:]
@@ -112,6 +118,17 @@ public final class GameLibrary {
         }
         return owner?.id
             ?? defaults.dictionary(forKey: Self.mapKey)?[path].flatMap { $0 as? String }.flatMap(GameID.init)
+    }
+
+    /// Checks whether a map's game is known and set up, and has the welcome window ask when it isn't.
+    ///
+    /// - Parameter map: The map's file.
+    /// - Returns: `true` if the map can be opened now.
+    func canOpen(_ map: URL) async -> Bool {
+        await whenReady()
+        if let game = game(of: map), self[game].installation != nil { return true }
+        unknownMap = map
+        return false
     }
 
     /// Remembers which game a map was made for.

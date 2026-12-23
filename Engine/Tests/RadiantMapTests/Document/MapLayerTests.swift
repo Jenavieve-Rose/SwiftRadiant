@@ -72,6 +72,10 @@ struct MapLayerTests {
         #expect(map.members(of: group.id).contains(map.entities[3].id))
         #expect(map.layer(of: map.entities[3].id) == map.layers[1].id)
         #expect(map.layer(of: map.entities[0].brushes[0].id) == map.layers[0].id)
+        let (loose, light) = (map.entities[0].brushes[0].id, map.entities[3].id)
+        #expect(map.layers(holding: [loose]).map(\.name) == ["Default Layer"])
+        #expect(map.layers(holding: [light, loose]).map(\.name) == ["Default Layer", "Roof"])
+        #expect(map.layers(holding: []).isEmpty)
     }
 
     @Test("A new layer takes brushes and entities, and can give them back")

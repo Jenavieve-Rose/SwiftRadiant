@@ -85,6 +85,14 @@ public struct EntityCatalog: Equatable, Sendable {
             uniqueKeysWithValues: classes.enumerated().map { ($1.name.lowercasedASCII, $0) })
     }
 
+    /// The class for a model that is only there to be seen, or `nil` when the game's maps can't name one.
+    public var modelClass: EntityClass? {
+        classes.first { kind in
+            guard case .point = kind.shape, kind.name.lowercasedASCII.hasSuffix("_model") else { return false }
+            return kind.keys.contains { $0.name == "model" }
+        }
+    }
+
     /// Accesses the class of a name.
     ///
     /// - Parameter name: The name, in any case.

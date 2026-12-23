@@ -51,13 +51,13 @@ public struct EntityLooks: Sendable {
 
     /// Reads the models that a map's entities show and that weren't read before.
     ///
-    /// - Parameter document: The map.
+    /// - Parameter entities: The map's entities, or those that changed.
     /// - Returns: `true` if there is any new model.
     @concurrent
     @discardableResult
-    public mutating func loadModels(of document: MapDocument) async -> Bool {
+    public mutating func loadModels(of entities: some Sequence<MapDocument.Entity> & Sendable) async -> Bool {
         var wanted: Set<EntityModelKey> = []
-        for entity in document.entities where entity.primitives.isEmpty {
+        for entity in entities where entity.primitives.isEmpty {
             if let key = model(of: entity)?.key, meshes[key] == nil { wanted.insert(key) }
         }
         let keys = wanted.sorted { ($0.path, $0.skin) < ($1.path, $1.skin) }
@@ -104,6 +104,22 @@ public struct EntityLooks: Sendable {
         }
         look.isLight = look.model == nil && Self.isLight(entity)
         return look
+    }
+
+    /// Returns the names of the models that a map can place, as maps write them, or none when the game has no entity
+    /// for that.
+    @concurrent
+    public func modelNames() async -> [String] { catalog.modelClass == nil ? [] : loader.names }
+
+    /// Returns how an entity would look, with its model read for it alone.
+    ///
+    /// - Parameter entity: The entity.
+    /// - Returns: The look.
+    @concurrent
+    public func preview(of entity: MapDocument.Entity) async -> (look: EntityLook, pictures: [String: RGBAImage]) {
+        var copy = self
+        await copy.loadModels(of: [entity])
+        return (copy.look(of: entity), copy.pictures)
     }
 
     /// Returns how an entity is shown before the game's descriptions are there: as a box at its origin.
@@ -153,7 +169,7 @@ public struct EntityLooks: Sendable {
             return (EntityModelKey(path: path, skin: 0), true)
         }
         guard let kind = catalog[entity.className] else { return nil }
-        let flags = entity.value(forKey: "spawnflags").flatMap { Int64($0) } ?? 0
+        let flags = entity.value(forKey: "spawnflags").map { Int64($0) ?? Int64($0.integerPrefix) } ?? 0
         if let model = kind.model(spawnFlags: UInt32(truncatingIfNeeded: flags)), let path = loader.path(of: model.path)
         {
             return (EntityModelKey(path: path, skin: model.skin), false)

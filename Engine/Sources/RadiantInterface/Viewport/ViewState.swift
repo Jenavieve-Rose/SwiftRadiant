@@ -109,6 +109,23 @@ final class ViewState {
         }
     }
 
+    /// Whether there are four views, and not one.
+    var hasFourViews: Bool {
+        get { arrangement == .four }
+        set { arrangement = newValue ? .four : .one }
+    }
+
+    /// Returns the axis that a flip turns around, as the view that was used last shows it.
+    ///
+    /// - Parameter isVertical: Whether up and down change places, and not left and right.
+    /// - Returns: The axis. In the 3D view it is the one that runs across it most.
+    func flipAxis(isVertical: Bool) -> MapAxis {
+        if let view = kinds[active].axis { return MapAxis(rawValue: isVertical ? view.up : view.across) ?? .x }
+        if isVertical { return .z }
+        let radians = camera.yaw * .pi / 180
+        return abs(sin(radians)) > abs(cos(radians)) ? .x : .y
+    }
+
     /// Changes the grid's step.
     ///
     /// - Parameter change: How many steps larger, or smaller if negative.

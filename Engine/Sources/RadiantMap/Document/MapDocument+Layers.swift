@@ -98,6 +98,20 @@ extension MapDocument {
         return entity.flatMap { MapOutline(self).layer(of: $0.id) }
     }
 
+    /// Returns the layers that some objects are in.
+    ///
+    /// - Parameter ids: Entities, brushes and patches.
+    /// - Returns: The layers in the order of ``layers``, each once.
+    public func layers(holding ids: Set<ObjectID>) -> [Layer] {
+        guard !ids.isEmpty else { return [] }
+        let outline = MapOutline(self)
+        let holders = entities.lazy.filter { entity in
+            ids.contains(entity.id) || entity.primitives.contains { ids.contains($0.id) }
+        }
+        let found = Set(holders.map { outline.layer(of: $0.id) })
+        return outline.layers.filter { found.contains($0.id) }
+    }
+
     /// The objects in hidden and locked layers, which can't be selected.
     public var untouchableObjects: Set<ObjectID> {
         let closed = layers.filter { $0.isHidden || $0.isLocked }.map(\.id)

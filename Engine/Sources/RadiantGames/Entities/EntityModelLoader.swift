@@ -55,6 +55,22 @@ struct EntityModelLoader: Sendable {
         return format == .tiki && !path.hasPrefix("models/") ? "models/" + path : path
     }
 
+    /// The names of the models that maps of the game can place, as its maps write them.
+    var names: [String] {
+        // A compiled map is only a model where the game's own code says so.
+        let endings = [".mdl", ".md2", ".md3", ".tik"].filter { ending in
+            Self.format(of: ending).map(formats.contains) == true
+        }
+        guard !endings.isEmpty else { return [] }
+        let paths = files.records(under: "models/", endingIn: endings).map(\.path)
+        let known = Set(paths)
+        return paths.compactMap { path in
+            // Quake III keeps simpler versions of a model beside it, for a viewer far away.
+            if let match = path.wholeMatch(of: /(.+)_[12]\.md3/), known.contains("\(match.1).md3") { return nil }
+            return path.hasSuffix(".tik") ? String(path.dropFirst("models/".count)) : path
+        }
+    }
+
     /// Returns how much an entity enlarges its model.
     ///
     /// - Parameter entity: The entity.
@@ -83,7 +99,10 @@ struct EntityModelLoader: Sendable {
             switch surface.skin {
             case .none: break
             case .file(let name):
-                texture = Self.picturePrefix + GamePath.withSlashes(name).lowercasedASCII
+                var name = GamePath.withSlashes(name).lowercasedASCII
+                // The same goes for the picture of a model file without a `path` line.
+                if name.contains("."), !name.contains("/") { name = Self.folder(of: key.path) + name }
+                texture = Self.picturePrefix + name
             case .indexed(let width, let height, let pixels):
                 guard let palette else { break }
                 let name = "\(Self.picturePrefix)\(key.path)#\(key.skin).\(index)"
@@ -114,13 +133,27 @@ struct EntityModelLoader: Sendable {
         case .md3: return try StillModel(md3: bytes, file: key.path)
         case .tiki:
             var messages: [String] = []
-            let reader = { (path: String) in (try? files.contents(of: path)) ?? nil }
+            let folder = Self.folder(of: key.path)
+            let reader = { (path: String) -> [UInt8]? in
+                if let bytes = try? files.contents(of: path) { return bytes }
+                // A file without a `path` line means the files beside it. The parser, which the compiler shares, leaves
+                // their names bare.
+                return path.contains("/") ? nil : (try? files.contents(of: folder + path)) ?? nil
+            }
             guard let model = TikiModel(named: key.path, reader: reader, log: { messages.append($0) }) else {
                 throw MalformedDataError(file: key.path, offset: 0, reason: messages.joined(separator: "; "))
             }
             return try StillModel(tiki: model)
         case nil: return nil
         }
+    }
+
+    /// Returns the folder of a file.
+    ///
+    /// - Parameter path: The file's path.
+    /// - Returns: The folder with a slash at its end.
+    private static func folder(of path: String) -> String {
+        path.lastIndex(of: "/").map { String(path[...$0]) } ?? ""
     }
 
     /// Returns the format of a model file.

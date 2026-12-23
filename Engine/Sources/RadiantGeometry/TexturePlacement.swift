@@ -96,7 +96,7 @@ public struct TexturePlacement: Equatable, Sendable {
     }
 
     /// The directions of a picture's columns and rows by the axis it is laid along (`baseaxis`).
-    private static let axes: [(horizontal: SIMD3<Double>, vertical: SIMD3<Double>)] = [
+    static let axes: [(horizontal: SIMD3<Double>, vertical: SIMD3<Double>)] = [
         (SIMD3(0, 1, 0), SIMD3(0, 0, -1)), (SIMD3(1, 0, 0), SIMD3(0, 0, -1)), (SIMD3(1, 0, 0), SIMD3(0, -1, 0)),
     ]
 

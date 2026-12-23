@@ -72,6 +72,37 @@ extension MapShapes {
         }.map(\.pick)
     }
 
+    /// Finds the face of a brush whose line is under the pointer in a flat view.
+    ///
+    /// A wall seen from its edge comes first, as its line is all that shows of it. Without one it is the face that the
+    /// view looks at.
+    ///
+    /// - Parameters:
+    ///   - brush: The brush.
+    ///   - place: The pointer's place in the view.
+    ///   - axis: The view.
+    ///   - reach: How far from a line the pointer may be, in the map's units.
+    /// - Returns: The face's position in the brush, or `nil` when none is there.
+    public func face(
+        of brush: MapDocument.ObjectID, at place: SIMD2<Double>, in axis: FlatAxis, reach: Double
+    ) -> Int? {
+        guard case .brush(let shape)? = shapes[brush]?.outline else { return nil }
+        var found: (index: Int, rank: Int, distance: Double)?
+        for face in shape.faces {
+            let polygon = face.corners.map(axis.flatten)
+            let distance = Self.distance(from: place, toEdgesOf: polygon)
+            // The front view looks along y, the others against their axis.
+            let toward = face.plane.normal[axis.rawValue] * (axis == .front ? -1 : 1)
+            let isEdge = abs(toward) < 1e-3
+            guard isEdge ? distance <= reach : toward > 0 && (distance <= reach || Self.contains(place, in: polygon))
+            else { continue }
+            let new = (index: face.index, rank: isEdge ? 0 : 1, distance: isEdge ? distance : 0)
+            if let old = found, (old.rank, old.distance) <= (new.rank, new.distance) { continue }
+            found = new
+        }
+        return found?.index
+    }
+
     /// Returns how far a place is from a polygon's edges.
     ///
     /// - Parameters:

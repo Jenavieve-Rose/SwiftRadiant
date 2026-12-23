@@ -1,7 +1,7 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 import Foundation
 import RadiantTestSupport
 import Testing
-// SPDX-License-Identifier: GPL-2.0-or-later
 
 /// Tests of the byte layouts that `ByteBuilder` writes.
 ///

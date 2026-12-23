@@ -14,8 +14,13 @@ struct ViewportView: NSViewRepresentable {
         let view = ViewportNSView(scene: scene, state: model.state, labels: model.labels) { [weak model] target, adds in
             model?.select(target, adds: adds)
         }
-        view.onTab = { [weak model] in withAnimation { model?.panels.toggleAll() } }
+        view.onTab = { [weak model] in model?.panels.toggleAll() }
         view.onSelectAll = { [weak model] in model?.map?.session.selectAll() }
+        view.onFocus = { [weak model] in model?.panels.finishEditing() }
+        view.draggedItem = { [weak model] in model?.panels.dragged }
+        view.onDrop = { [weak model] in model?.panels.choose($0) }
+        view.registerForDraggedTypes([.string])
+        view.onPasteProblem = { [weak model] in model?.pasteProblem = $0 }
         model.viewport = view
         return view
     }
@@ -24,7 +29,7 @@ struct ViewportView: NSViewRepresentable {
         // Reading what the views show makes SwiftUI call this again when it changes.
         let state = model.state
         _ = (state.arrangement, state.kinds, state.active, state.faceStyle, state.gridStep, state.showsHelpers)
-        _ = state.showsGrid
+        _ = (state.showsGrid, scene.tools.tool)
         view.wake()
     }
 }

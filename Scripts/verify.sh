@@ -11,6 +11,7 @@
 #   Scripts/verify.sh --all         every test, and the app's Release build
 #   Scripts/verify.sh --long        also run tests tagged .long
 #   Scripts/verify.sh --sanitizer-only   leave out the optimised run, when the same tests already passed in it
+#   Scripts/verify.sh --skip NAME   leave out a suite that doesn't need to run again; the summary names it
 #
 # Retail-data tests run when SWIFTRADIANT_FAKK2_DATA or "Heavy Metal - FAKK 2/fakk" above the project holds the
 # game; otherwise they are skipped, which the summary reports.
@@ -27,11 +28,13 @@ scope=phase
 since=()
 long=0
 optimised_run=1
+left_out=()
 while (( $# )); do
     case $1 in
         --all) scope=all ;;
         --long) long=1 ;;
         --sanitizer-only) optimised_run=0 ;;
+        --skip) left_out+=("$2"); shift ;;
         --since) since=(--since "$2"); shift ;;
         *) print "verify.sh: unknown option $1" >&2; exit 2 ;;
     esac
@@ -132,23 +135,35 @@ for configuration in $configurations; do
         -destination 'platform=macOS,arch=arm64' -derivedDataPath "$build_root/DerivedData" build
 done
 
+skip=()
+for name in $left_out; do skip+=(--skip "\\.$name/"); done
 package_log="$build_root/package-tests.log"
+# The tests that fail when something takes too long.
+timed="EditorSessionCorpusTests/speed|DragSpeedTests/"
 if [[ $scope == all || ${#filter} -gt 0 ]]; then
     if (( optimised_run )); then
         step "Engine package tests, optimised, with Metal API and shader validation"
         MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 swift test $optimised \
-            --scratch-path "$build_root/swiftpm-release" --skip-build $filter 2>&1 | tee "$package_log"
+            --scratch-path "$build_root/swiftpm-release" --skip-build $filter --skip "$timed" $skip 2>&1 | tee "$package_log"
+
+        # Beside other tests these would measure how busy the Mac is.
+        if [[ $scope == all || " $suites " == *" "(EditorSessionCorpusTests|DragSpeedTests)" "* ]]; then
+            step "Tests of speed, by themselves"
+            swift test $optimised --scratch-path "$build_root/swiftpm-release" --skip-build --no-parallel \
+                --filter "$timed" $skip 2>&1 | tee -a "$package_log"
+        fi
     fi
 
     step "Engine package tests under Thread Sanitizer, optimised"
     # Every phase gate runs its tests once with data-race detection. The variable skips the tests of speed.
-    SWIFTRADIANT_SANITIZER=1 swift test $optimised --scratch-path "$build_root/swiftpm-thread-sanitizer" --sanitize=thread $filter 2>&1 |
+    SWIFTRADIANT_SANITIZER=1 swift test $optimised --scratch-path "$build_root/swiftpm-thread-sanitizer" --sanitize=thread $filter $skip 2>&1 |
         tee -a "$package_log"
 fi
 
 step "Summary"
 if [[ -f $package_log ]]; then
     grep -E 'Test run with' "$package_log" || true
+    (( ${#left_out} )) && print "Left out as asked: ${(j:, :)left_out}"
     print "Skipped package tests: $(grep -c '" skipped' "$package_log" || true)"
 fi
 print "verify.sh ($scope${SWIFTRADIANT_LONG:+, long}): all steps passed."

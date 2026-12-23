@@ -75,9 +75,21 @@ public final class ViewportRenderer {
         didSet {
             guard states != oldValue else { return }
             hasSelection = states.contains { $0.flags.contains(.selected) }
-            for index in slots.indices { slots[index].states.replace(with: states) }
+            writeStates()
+            if states.count != oldValue.count, !markedFaces.isEmpty || !links.isEmpty { writeMarks() }
         }
     }
+
+    /// The corners of the faces that are selected by themselves.
+    public var markedFaces: [[SIMD3<Double>]] = [] {
+        didSet { if markedFaces != oldValue { writeMarks() } }
+    }
+
+    /// The lines from entities to those they act on.
+    public var links: [SceneLink] = [] { didSet { if links != oldValue { writeMarks() } } }
+
+    /// How many corners ``markedFaces`` has, and how many lines go with them and with ``links``.
+    private(set) var markCounts = (corners: 0, lines: 0)
 
     /// Returns the Mac's GPU.
     ///
@@ -123,6 +135,8 @@ public final class ViewportRenderer {
         queue.addResidencySets([residency, surface.residencySet])
         // Draws read these buffers even while the scene is empty.
         states = [ObjectState()]
+        // Setting them here doesn't write them.
+        writeStates()
         growMaterials(to: MaterialNames.reservedCount)
     }
 
@@ -154,6 +168,32 @@ public final class ViewportRenderer {
         growMaterials(to: update.materialCount)
         if states.count < update.slotCount {
             states += Array(repeating: ObjectState(), count: update.slotCount - states.count)
+        }
+    }
+
+    /// Hands the objects' states to the frames that come.
+    private func writeStates() {
+        // The last state is that of the marked faces and the links, which belong to no object.
+        for index in slots.indices { slots[index].states.replace(with: states + [ObjectState(flags: .selected)]) }
+    }
+
+    /// Hands the marked faces and the links to the frames that come.
+    private func writeMarks() {
+        let object = UInt32(states.count)
+        let corners = markedFaces.flatMap { face in
+            (1..<max(1, face.count - 1)).flatMap { [face[0], face[$0], face[$0 + 1]] }
+        }
+        let vertices = corners.map {
+            SceneVertex(position: $0, texture: .zero, normal: 0, object: object, material: MaterialNames.colorMaterial)
+        }
+        let edges = markedFaces.lazy.flatMap { face in
+            face.indices.map { SceneLine(face[$0], face[($0 + 1) % face.count], object: object) }
+        }
+        let lines = edges + links.flatMap { $0.lines.map { SceneLine($0.start, $0.end, object: object) } }
+        markCounts = (vertices.count, lines.count)
+        for index in slots.indices {
+            slots[index].marks.replace(with: vertices)
+            slots[index].markLines.replace(with: lines)
         }
     }
 

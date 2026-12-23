@@ -3,6 +3,7 @@ import Foundation
 import Observation
 import QuartzCore
 import RadiantEditor
+import RadiantEntities
 import RadiantFileSystem
 import RadiantGames
 import RadiantGeometry
@@ -28,11 +29,14 @@ final class MapScene {
     /// The map.
     let session: EditorSession
 
+    /// The tools that change the map.
+    let tools: EditorTools
+
     /// How far loading is, or `nil` when everything is there.
-    private(set) var progress: Progress?
+    var progress: Progress?
 
     /// Why the map can't be drawn, or `nil`.
-    private(set) var problem: String?
+    var problem: String?
 
     /// A Boolean value that indicates whether the shapes are there.
     private(set) var hasShapes = false
@@ -42,6 +46,15 @@ final class MapScene {
 
     /// The box around what is selected, or an empty one.
     private(set) var selectionBox = MapBox.empty
+
+    /// Whether something with sides to pull is selected, and not only entities of a fixed size.
+    private(set) var canResize = false
+
+    /// Called with a version of the map once it is ready to be drawn.
+    @ObservationIgnored var onShown: (Int) -> Void = { _ in }
+
+    /// The version of the map that ``shapes`` are of.
+    @ObservationIgnored private(set) var shownVersion = 0
 
     /// The map's shapes.
     @ObservationIgnored private(set) var shapes = MapShapes()
@@ -59,31 +72,60 @@ final class MapScene {
     @ObservationIgnored let renderer: ViewportRenderer
 
     /// What turns shapes into triangles.
-    @ObservationIgnored private let builder: SceneBuilder
+    @ObservationIgnored let builder: SceneBuilder
 
     /// Each object's place in the renderer's states.
     @ObservationIgnored private var slots: [MapDocument.ObjectID: Int] = [:]
 
-    /// The colours of the entities that have one.
-    @ObservationIgnored private var colors: [MapDocument.ObjectID: SIMD3<Float>] = [:]
+    /// The selection that the objects' states were worked out for.
+    @ObservationIgnored private var statesSelection: Set<MapDocument.ObjectID>?
+
+    /// How the map's entities look.
+    @ObservationIgnored private var memory = EntityMemory()
+
+    /// The entities whose keys changed in the version that was shown last.
+    @ObservationIgnored private var changedEntities: [MapDocument.Entity] = []
 
     /// The objects in hidden layers.
-    @ObservationIgnored private(set) var hidden: Set<MapDocument.ObjectID> = []
+    var hidden: Set<MapDocument.ObjectID> {
+        session.hiddenObjects.isEmpty ? hiddenByLayer : hiddenByLayer.union(session.hiddenObjects)
+    }
+
+    /// The objects in hidden layers.
+    @ObservationIgnored private var hiddenByLayer: Set<MapDocument.ObjectID> = []
 
     /// The objects in locked layers.
     @ObservationIgnored private(set) var locked: Set<MapDocument.ObjectID> = []
 
+    /// What each texture that was read brings to a face, by its name in small letters.
+    var textureFacts: [String: TextureFacts] = [:]
+
     /// The textures that only help to build, by their names in lower case.
-    @ObservationIgnored private var helperTextures: Set<String> = []
+    @ObservationIgnored var helperTextures: Set<String> = []
 
     /// The objects with nothing but such textures.
-    @ObservationIgnored private(set) var helpers: Set<MapDocument.ObjectID> = []
+    @ObservationIgnored var helpers: Set<MapDocument.ObjectID> = []
 
     /// The game's textures, once they are found.
-    @ObservationIgnored private(set) var assets: GameAssets?
+    private(set) var assets: GameAssets?
+
+    /// What the browser lists, once it is found.
+    private(set) var catalogs: [BrowserTab: BrowserCatalog] = [:]
+
+    /// The kinds of entities that are made of brushes.
+    private(set) var brushClasses: [EntityClass] = []
+
+    /// The small pictures of textures for the browser.
+    @ObservationIgnored let thumbnails = ThumbnailMemory<TextureThumbnail>()
+
+    /// The small pictures of entities and models.
+    @ObservationIgnored let itemThumbnails = ThumbnailMemory<ItemThumbnail>()
 
     /// The number of textures the scene has named.
-    @ObservationIgnored private var textureCount = 0
+    @ObservationIgnored var textureCount = 0
+
+    /// The number of the last texture that was chosen in the browser.
+    @ObservationIgnored var lastTextureChoice = 0
 
     /// Sets the drawing of a map up.
     ///
@@ -91,6 +133,7 @@ final class MapScene {
     /// - Throws: ``RendererError`` when this Mac can't draw it.
     init(session: EditorSession) throws(RendererError) {
         self.session = session
+        tools = EditorTools(session: session)
         let device = try ViewportRenderer.makeDevice()
         surface = LayerSurface(layer: layer, device: device)
         renderer = try ViewportRenderer(device: device, surface: surface)
@@ -98,13 +141,10 @@ final class MapScene {
         builder = SceneBuilder { face in
             face.flags.map { profile.opacity(ofSurfaceFlags: UInt32(bitPattern: $0.surfaceFlags)) } ?? 1
         }
+        tools.textureFacts = { [weak self] name in
+            self?.textureFacts[name.lowercased().replacing("\\", with: "/")] ?? TextureFacts()
+        }
     }
-
-    /// How long the latest frames took.
-    var times: FrameTimes { renderer.times }
-
-    /// Starts measuring frames anew.
-    func resetTimes() { renderer.resetTimes() }
 
     /// Follows the map until the task is cancelled.
     ///
@@ -119,24 +159,72 @@ final class MapScene {
         async let assets = GameAssets(profile: profile, files: files)
         async let firstLooks = GameAssets.looks(
             profile: profile, addOn: addOn, files: files, document: session.document)
-        let documents = Observations { [session] in session.document }
-        for await document in documents {
-            self.assets = await assets
+        let versions = Observations { [session] in (number: session.version, document: session.document) }
+        for await (number, document) in versions {
+            defer {
+                shownVersion = number
+                onShown(number)
+            }
+            if self.assets == nil {
+                let assets = await assets
+                self.assets = assets
+                catalogs[.textures] = BrowserCatalog(textures: assets.library?.names ?? [])
+            }
             await load(await show(document), from: await assets)
             var newer = looks
             if newer == nil { newer = await firstLooks }
             let isFirst = looks == nil && newer != nil
-            if await newer?.loadModels(of: document) == true || isFirst {
+            let hasNewModels = changedEntities.isEmpty ? false : await newer?.loadModels(of: changedEntities) == true
+            if hasNewModels || isFirst {
                 looks = newer
+                if isFirst, let newer { await list(newer) }
+                memory = EntityMemory()
                 await load(await show(document), from: await assets)
             }
             progress = nil
         }
     }
 
+    /// Lists the game's entities and models for the browser.
+    ///
+    /// - Parameter looks: How the game's entities look.
+    private func list(_ looks: EntityLooks) async {
+        let classes = looks.catalog.classes.filter { $0.name.lowercased() != "worldspawn" }
+        brushClasses = classes.filter { $0.shape == .brush }
+        catalogs[.entities] = BrowserCatalog(
+            entities: classes.map(\.name),
+            help: Dictionary(classes.map { ($0.name, $0.help) }, uniquingKeysWith: { first, _ in first }))
+        let models = await looks.modelNames()
+        if !models.isEmpty { catalogs[.models] = BrowserCatalog(entities: models) }
+    }
+
     /// Follows the selection until the task is cancelled.
     func followSelection() async {
-        for await _ in Observations({ [session] in session.selection }) { updateStates() }
+        let choices = Observations { [session] in
+            (session.settledSelection, session.settledFaces, session.hiddenObjects)
+        }
+        for await _ in choices {
+            updateStates()
+            markFaces()
+            markLinks()
+        }
+    }
+
+    /// Looks up the entities whose keys changed, away from the main actor.
+    ///
+    /// - Parameters:
+    ///   - document: The map.
+    ///   - looks: How the game's entities look, or `nil` before that is known.
+    ///   - memory: What is known already.
+    /// - Returns: All that is known now, and the entities that changed.
+    @concurrent
+    private nonisolated static func learn(
+        _ document: MapDocument, looks: EntityLooks?, memory: EntityMemory
+    ) async -> (EntityMemory, [MapDocument.Entity]) {
+        var memory = memory
+        let changed = memory.unknown(in: document)
+        memory.learn(changed, from: looks)
+        return (memory, changed)
     }
 
     /// Brings the shapes and the renderer to a version of the map.
@@ -145,36 +233,36 @@ final class MapScene {
     /// - Returns: The textures that weren't there before.
     private func show(_ document: MapDocument) async -> [String] {
         var shapes = shapes
-        let change = await shapes.update(to: document) { [looks] in looks?.look(of: $0) ?? EntityLooks.plainLook(of: $0)
-        }
+        (memory, changedEntities) = await Self.learn(document, looks: looks, memory: memory)
+        let change = await shapes.update(to: document) { [memory] in memory.look(of: $0) }
         let update = await builder.update(shapes, change: change)
-        colors = await GameAssets.colors(of: document, looks: looks)
         self.shapes = shapes
-        let layers = document.layers
-        hidden = layers.filter(\.isHidden).reduce(into: []) { $0.formUnion(document.members(of: $1.id)) }
-        locked = layers.filter(\.isLocked).reduce(into: []) { $0.formUnion(document.members(of: $1.id)) }
+        let isSameMap = hasShapes && changedEntities.isEmpty && !change.hasOtherObjects
+        if !isSameMap {
+            let layers = document.layers
+            hiddenByLayer = layers.filter(\.isHidden).reduce(into: []) { $0.formUnion(document.members(of: $1.id)) }
+            locked = layers.filter(\.isLocked).reduce(into: []) { $0.formUnion(document.members(of: $1.id)) }
+        }
         renderer.apply(update)
         slots = update.slots
-        findHelpers()
-        updateStates()
+        findHelpers(among: isSameMap ? change.changed : nil)
+        // In a drag only places change. Then every object still has its state, unless the selection changed.
+        if isSameMap, statesSelection == session.selection {
+            refreshSelection()
+            onChange()
+        } else {
+            updateStates()
+        }
+        markFaces()
+        markLinks()
         hasShapes = true
         return update.newTextures
     }
 
-    /// Finds the objects with nothing but textures that only help to build.
-    private func findHelpers() {
-        helpers = []
-        guard !helperTextures.isEmpty else { return }
-        for shape in shapes.shapes.values where !shape.faces.isEmpty {
-            if shape.faces.allSatisfy({ helperTextures.contains($0.texture.lowercased()) }) { helpers.insert(shape.id) }
-        }
-    }
-
     /// Tells the renderer what is selected, hidden and locked.
     private func updateStates() {
-        let selection = session.selection
-        let box = box(of: selection)
-        if selectionBox != box { selectionBox = box }
+        let (selection, hidden) = (session.selection, hidden)
+        refreshSelection()
         var states = renderer.states
         for (id, slot) in slots {
             var flags: ObjectState.Flags = []
@@ -182,74 +270,24 @@ final class MapScene {
             if locked.contains(id) { flags.insert(.locked) }
             let owner = shapes[id]?.owner ?? id
             if selection.contains(id) || selection.contains(owner) { flags.insert(.selected) }
-            states[slot] = ObjectState(flags: flags, color: colors[owner])
+            states[slot] = ObjectState(flags: flags, color: memory.color(of: owner))
         }
         renderer.states = states
+        statesSelection = selection
         onChange()
     }
 
-    /// Returns the box around some objects.
-    ///
-    /// - Parameter ids: The objects. An entity stands for its brushes.
-    /// - Returns: The box, or an empty one when none has a shape.
-    func box(of ids: Set<MapDocument.ObjectID>) -> MapBox {
-        guard !ids.isEmpty else { return .empty }
-        return shapes.shapes.values.reduce(into: .empty) { box, shape in
-            if ids.contains(shape.id) || ids.contains(shape.owner), !shape.box.isEmpty { box.insert(shape.box) }
+    /// Works out the selection's box and whether it has sides to pull.
+    func refreshSelection() {
+        let selection = session.selection
+        let box = box(of: selection)
+        if selectionBox != box { selectionBox = box }
+        let canResize = shapes.shapes.values.contains { shape in
+            guard selection.contains(shape.id) || selection.contains(shape.owner) else { return false }
+            if case .entity = shape.outline { return false }
+            return true
         }
-    }
-
-    /// Loads textures and shows them as they arrive.
-    ///
-    /// - Parameters:
-    ///   - names: The names, in the order the scene named them.
-    ///   - assets: The game's textures.
-    private func load(_ names: [String], from assets: GameAssets) async {
-        guard !names.isEmpty else { return }
-        let first = textureCount
-        textureCount += names.count
-        progress = Progress(total: names.count)
-        var kinds: [String: MaterialKind] = [:]
-        await withTaskGroup { group in
-            for start in stride(from: 0, to: names.count, by: 16) {
-                let part = Array(names[start..<min(names.count, start + 16)])
-                group.addTask { (start, await assets.textures(part)) }
-            }
-            for await (start, textures) in group {
-                for (index, found) in textures.enumerated() {
-                    guard let texture = found ?? looks?.picture(named: names[start + index]) else { continue }
-                    show(texture, at: first + start + index, kinds: &kinds)
-                }
-                progress?.done += textures.count
-                onChange()
-            }
-        }
-        renderer.apply(await builder.setKinds(kinds))
-        helperTextures.formUnion(kinds.filter { $0.value == .helper }.keys)
-        findHelpers()
-        onChange()
-    }
-
-    /// Hands a texture to the renderer.
-    ///
-    /// - Parameters:
-    ///   - texture: The texture.
-    ///   - position: Its position among the scene's textures.
-    ///   - kinds: Gets how it lets see through it.
-    private func show(_ texture: GameTexture, at position: Int, kinds: inout [String: MaterialKind]) {
-        var opacity: Float = 1
-        switch texture.transparency {
-        case .none: break
-        case .holes: kinds[texture.name] = .cutOut
-        case .blended(let amount):
-            kinds[texture.name] = texture.isHelper ? .helper : .blended
-            opacity = amount
-        }
-        do {
-            try renderer.setTexture(texture.image, at: position, name: texture.name, opacity: opacity)
-        } catch {
-            problem = error.description
-        }
+        if self.canResize != canResize { self.canResize = canResize }
     }
 
     /// Draws a frame.
@@ -267,8 +305,10 @@ final class MapScene {
         do {
             try renderer.resize(to: SIMD2(drawable.texture.width, drawable.texture.height))
             surface.offer(drawable)
-            return try renderer.draw(
-                state.descriptions(in: size), theme: .standard, pixelsPerPoint: pixelsPerPoint)
+            var views = state.descriptions(in: size)
+            let step = floorGridStep(state)
+            for index in views.indices { views[index].floorGridStep = step }
+            return try renderer.draw(views, theme: .standard, pixelsPerPoint: pixelsPerPoint)
         } catch {
             problem = error.description
             return true

@@ -98,6 +98,18 @@ extension MapDocument {
         }
     }
 
+    /// Shows and unlocks the default layer, where new objects go.
+    ///
+    /// In a hidden layer they would be saved and compiled without ever being seen, and in a locked one they couldn't be
+    /// selected again.
+    ///
+    /// - Throws: Never for a map that has a world.
+    public mutating func openDefaultLayer() throws(MapEditError) {
+        guard let layer = layers.first else { return }
+        if layer.isHidden { try setHidden(false, layer: layer.id) }
+        if layer.isLocked { try setLocked(false, layer: layer.id) }
+    }
+
     /// Locks or unlocks a layer.
     ///
     /// - Parameters:
@@ -176,6 +188,22 @@ extension MapDocument {
             }
         }
         if !loose.isEmpty { try move(loose, to: container) }
+    }
+
+    /// Returns the world, layer or group that the first of some objects is directly in.
+    ///
+    /// - Parameter ids: The objects.
+    /// - Returns: The place, or `nil` when none of them is in the map.
+    func place(of ids: Set<ObjectID>) -> ObjectID? { places(of: ids, MapOutline(self)).first }
+
+    /// Puts objects directly into a layer or a group.
+    ///
+    /// - Parameters:
+    ///   - ids: The objects. A brush of an entity stands for the whole entity.
+    ///   - container: The layer or the group.
+    /// - Throws: ``MapEditError/noEntity`` when the map doesn't have `container`.
+    mutating func put(_ ids: Set<ObjectID>, in container: ObjectID) throws(MapEditError) {
+        try place(ids, in: container)
     }
 
     /// Removes the groups that have neither brushes nor entities, and those that held only such groups.

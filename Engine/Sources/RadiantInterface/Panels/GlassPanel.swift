@@ -2,15 +2,18 @@
 import SwiftUI
 
 /// A piece of glass at the side of the window with a title, a way to close it, and contents that scroll when they must.
-struct GlassPanel<Content: View>: View {
+struct GlassPanel<Accessory: View, Content: View>: View {
     /// The title.
     let title: LocalizedStringKey
 
-    /// The width.
-    let width: CGFloat
+    /// The width, or `nil` for all there is.
+    let width: CGFloat?
 
     /// Closes the panel.
     let close: () -> Void
+
+    /// What stands beside the button that closes the panel.
+    @ViewBuilder let accessory: Accessory
 
     /// The contents, which bring their own padding of ``GlassMetrics/panelPadding``.
     @ViewBuilder let content: Content
@@ -20,6 +23,7 @@ struct GlassPanel<Content: View>: View {
             HStack {
                 Text(title).font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
+                accessory
                 Button("Close", systemImage: "xmark", action: close)
                     .labelStyle(.iconOnly)
                     .buttonStyle(PanelButtonStyle())
@@ -30,11 +34,28 @@ struct GlassPanel<Content: View>: View {
         }
         .padding(GlassMetrics.panelPadding)
         .frame(width: width)
+        .frame(maxWidth: width == nil ? .infinity : nil)
         // The map under the panel must not get clicks between the controls.
         .contentShape(.rect(cornerRadius: GlassMetrics.panelCorner))
         .onTapGesture {}
+        // Regular glass, as Apple asks for where there is much text. It follows the system's light or dark look.
         .glassEffect(.regular, in: .rect(cornerRadius: GlassMetrics.panelCorner))
         .containerShape(.rect(cornerRadius: GlassMetrics.panelCorner))
+    }
+}
+
+extension GlassPanel where Accessory == EmptyView {
+    /// Creates a panel with nothing beside the button that closes it.
+    ///
+    /// - Parameters:
+    ///   - title: The title.
+    ///   - width: The width.
+    ///   - close: Closes the panel.
+    ///   - content: The contents.
+    init(
+        title: LocalizedStringKey, width: CGFloat?, close: @escaping () -> Void, @ViewBuilder content: () -> Content
+    ) {
+        self.init(title: title, width: width, close: close, accessory: { EmptyView() }, content: content)
     }
 }
 

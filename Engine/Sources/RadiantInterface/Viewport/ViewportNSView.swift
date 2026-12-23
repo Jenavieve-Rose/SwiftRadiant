@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import AppKit
 import QuartzCore
+import RadiantEditor
+import RadiantGeometry
+import RadiantMap
 import RadiantRenderer
 import simd
 
@@ -24,6 +27,21 @@ final class ViewportNSView: NSView, CAMetalDisplayLinkDelegate {
     /// Called for Edit > Select All while the map has the keys.
     var onSelectAll: () -> Void = {}
 
+    /// Called when the map gets the keys, and so before a click in it does anything.
+    var onFocus: () -> Void = {}
+
+    /// Returns what is dragged out of the browser.
+    var draggedItem: () -> BrowserItem? = { nil }
+
+    /// Called with what was dropped into the map.
+    var onDrop: (BrowserItem) -> Void = { _ in }
+
+    /// Called with the reason why something can't be pasted.
+    var onPasteProblem: (String) -> Void = { _ in }
+
+    /// Where copied objects go, and pasted ones come from.
+    var pasteboard = NSPasteboard.general
+
     /// The keys that fly.
     var motion = FlyMotion()
 
@@ -32,6 +50,24 @@ final class ViewportNSView: NSView, CAMetalDisplayLinkDelegate {
 
     /// The place of the last click and what was under it, so that clicking again goes on to what is behind.
     var lastClick: ClickTarget?
+
+    /// A press of the left button that hasn't become a drag yet.
+    var press: LeftPress?
+
+    /// The view a tool's drag began in, by its position, while one is under way.
+    var toolView: Int?
+
+    /// What the pointer's latest place in a tool's drag does, which isn't worked out yet.
+    var waitingStep: (() -> Void)?
+
+    /// The box that the ring under way goes around, which stays while what is in it turns.
+    var ringBox: MapBox?
+
+    /// The point of a cut that is dragged, with where the press was.
+    ///
+    /// A press that made the first point can drag out the
+    /// second.
+    var clipDrag: (index: Int, start: CGPoint, isNew: Bool)?
 
     /// Tells the window about a click: what was found, and whether it adds to the selection.
     let onSelect: (ClickTarget?, Bool) -> Void
@@ -47,6 +83,15 @@ final class ViewportNSView: NSView, CAMetalDisplayLinkDelegate {
 
     /// A measured flight, with its start and what to do at its end.
     private var flight: (plan: Flight, start: Double, done: (FrameReport) -> Void)?
+
+    /// A measured drag.
+    var trial: DragTrial? {
+        didSet {
+            // Frames of a covered window aren't asked for.
+            unsafe window?.level = .floating
+            wake()
+        }
+    }
 
     /// The number of frames of the measured flight that the app was late with.
     private var lateCount = 0
@@ -140,6 +185,19 @@ final class ViewportNSView: NSView, CAMetalDisplayLinkDelegate {
         if scene.layer.drawableSize != size { scene.layer.drawableSize = size }
     }
 
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas { removeTrackingArea(area) }
+        // A drawn brush follows the pointer to its height without a button.
+        addTrackingArea(
+            NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self))
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        onFocus()
+        return super.becomeFirstResponder()
+    }
+
     override func resignFirstResponder() -> Bool {
         stopInput()
         return super.resignFirstResponder()
@@ -161,6 +219,9 @@ final class ViewportNSView: NSView, CAMetalDisplayLinkDelegate {
             needsFrame = true
         }
         fly(at: time, refresh: duration)
+        // The mouse reports more often than the screen shows, so a drag is worked out once for each frame.
+        followPointerWhenReady()
+        if let trial, trial.step(in: scene, at: time) { needsFrame = true }
         guard needsFrame else {
             link.isPaused = true
             lastTime = 0
@@ -170,8 +231,29 @@ final class ViewportNSView: NSView, CAMetalDisplayLinkDelegate {
         lastTime = time
         guard bounds.width >= 1, bounds.height >= 1 else { return }
         let scale = unsafe window?.backingScaleFactor ?? 1
-        labels.update(box: scene.selectionBox, state: state, size: bounds.size)
+        updateLabels()
         needsFrame = !scene.draw(state, size: bounds.size, pixelsPerPoint: scale, into: update.drawable)
+    }
+
+    /// Works out the numbers and the handles over the views.
+    func updateLabels() {
+        let kind: ViewLabels.HandleKind =
+            switch scene.tools.tool {
+            case .select, .shear: scene.canResize ? .sides : .none
+            case .scale: scene.canResize ? .corners : .none
+            case .rotate: .rings
+            case .draw, .clip, .faces: .none
+            }
+        if !scene.tools.isDragging { ringBox = nil }
+        labels.update(box: scene.selectionBox, state: state, size: bounds.size, kind: kind, ringBox: ringBox)
+        labels.showClip(scene.tools.clipPoints, state: state, size: bounds.size)
+        let middles = scene.tools.slidingWalls.compactMap { wall -> MapPoint? in
+            guard case .brush(let brush) = scene.shapes[wall.brush]?.outline,
+                let corners = brush.faces.first(where: { $0.index == wall.face })?.corners, !corners.isEmpty
+            else { return nil }
+            return corners.reduce(.zero, +) / Double(corners.count)
+        }
+        labels.mark(middles, state: state, size: bounds.size)
     }
 
     /// Starts a measured flight.

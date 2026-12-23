@@ -33,6 +33,9 @@ struct EngineModule {
 
     /// A Boolean value that indicates whether the module has a `Resources` folder, which is copied beside it.
     var hasResources = false
+
+    /// A Boolean value that indicates whether the module has symbols of its own, in `Symbols.xcassets`.
+    var hasSymbols = false
 }
 
 /// The engine's modules, from the lowest layer to the highest.
@@ -60,7 +63,9 @@ let engineModules: [EngineModule] = [
             "RadiantShaders", "RadiantFoundation",
         ]),
     // Editing
-    EngineModule(name: "RadiantEditor", dependencies: ["RadiantGames", "RadiantMap", "RadiantFoundation"]),
+    EngineModule(
+        name: "RadiantEditor",
+        dependencies: ["RadiantGames", "RadiantGeometry", "RadiantEntities", "RadiantMap", "RadiantFoundation"]),
     EngineModule(
         name: "RadiantRenderer",
         dependencies: ["RadiantGeometry", "RadiantImages", "RadiantMap", "RadiantFoundation"]),
@@ -71,7 +76,7 @@ let engineModules: [EngineModule] = [
             "RadiantEditor", "RadiantRenderer", "RadiantGames", "RadiantGeometry", "RadiantEntities",
             "RadiantFileSystem",
             "RadiantImages", "RadiantMap", "RadiantFoundation",
-        ]),
+        ], hasSymbols: true),
     // Compilers
     EngineModule(
         name: "RadiantTech3Compiler",
@@ -90,7 +95,9 @@ let extraTestDependencies: [String: [String]] = [
     "RadiantGeometry": ["RadiantGames"],
     "RadiantCollision": ["RadiantFileSystem"],
     "RadiantRenderer": ["RadiantGames"],
-    "RadiantTech3Compiler": ["RadiantCollision", "RadiantGames", "RadiantGeometry"],
+    "RadiantTech3Compiler": [
+        "RadiantCollision", "RadiantEditor", "RadiantEntities", "RadiantGames", "RadiantGeometry",
+    ],
 ]
 
 /// The names of the modules whose test folder has a `Fixtures` folder, which the build leaves out.
@@ -112,7 +119,8 @@ let package = Package(
         .target(
             name: module.name,
             dependencies: module.dependencies.map { .byName(name: $0) },
-            resources: module.hasResources ? [.copy("Resources")] : [],
+            resources: (module.hasResources ? [.copy("Resources")] : [])
+                + (module.hasSymbols ? [.process("Symbols.xcassets")] : []),
             swiftSettings: strictSwiftSettings
         )
     } + [

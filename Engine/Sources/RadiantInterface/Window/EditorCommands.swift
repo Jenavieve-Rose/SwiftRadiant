@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import AppKit
 import RadiantEditor
+import RadiantEntities
 import RadiantGames
 import RadiantMap
 import RadiantRenderer
@@ -37,96 +38,118 @@ public struct EditorCommands: Commands {
                 .keyboardShortcut("f")
                 .disabled(model?.map == nil)
         }
+        CommandGroup(after: .pasteboard) { CopyCommands(model: model) }
         CommandGroup(before: .toolbar) {
             ViewCommands(model: model, state: model?.state ?? idle, panels: model?.panels ?? idlePanels)
                 .disabled(model?.map == nil)
         }
-        CommandMenu("Selection") { SelectionCommands(model: model).disabled(model?.map == nil) }
-    }
-}
-
-/// The File menu's commands that open maps.
-private struct FileCommands: View {
-    /// The model of the window in front.
-    let model: MapWindowModel?
-
-    /// The games and the maps that were opened last.
-    let library: GameLibrary
-
-    /// Opens windows.
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        Button("New Map", systemImage: "plus") {
-            // A new map is for the game of the map in front; without one the start panel asks.
-            library.nextNewMap = model?.map?.session.profile.id
-            openWindow(id: MapWindow.id)
+        CommandMenu("Selection") {
+            SelectionCommands(model: model, state: model?.state ?? idle).disabled(model?.map == nil)
         }
-        .keyboardShortcut("n")
-        Button("Open…", systemImage: "arrow.up.right") {
-            if let model { model.isChoosingFile = true } else { openWindow(id: MapWindow.id) }
+        CommandMenu("Texture") {
+            TextureCommands(tools: model?.map?.scene.tools, panels: model?.panels ?? idlePanels)
+                .disabled(model?.map == nil)
         }
-        .keyboardShortcut("o")
-        Menu("Open Recent", systemImage: "clock") {
-            ForEach(library.recents.entries) { entry in
-                Button(library.recents.title(of: entry)) { open(entry.url) }
-            }
+        CommandMenu("Entity") { EntityCommands(model: model).disabled(model?.map == nil) }
+        CommandMenu("Brush") {
+            ToolCommands(tools: model?.map?.scene.tools)
             Divider()
-            Button("Clear Menu") { library.recents.clear() }.disabled(library.recents.entries.isEmpty)
+            FlipButtons(scene: model?.map?.scene, state: model?.state ?? idle)
+            Divider()
+            DetailButtons(tools: model?.map?.scene.tools)
         }
     }
+}
 
-    /// Opens a map in the window in front when that shows the start panel, or in a window of its own.
+/// The Texture menu's commands.
+private struct TextureCommands: View {
+    /// The tools of the map in front, or `nil` when there is none.
+    let tools: EditorTools?
+
+    /// What the panels show.
+    let panels: PanelState
+
+    var body: some View {
+        Button("Find Textures…", systemImage: "magnifyingglass") { panels.browse(.textures) }
+            .keyboardShortcut("f", modifiers: [.command, .option])
+        Divider()
+        Group {
+            Button("Copy Texture", systemImage: "eyedropper") { tools?.keepTexture() }
+                .keyboardShortcut("c", modifiers: [.command, .option])
+            Button("Apply Current Texture", systemImage: "paintbrush") { tools?.applyKeptTexture() }
+                .keyboardShortcut("v", modifiers: [.command, .option])
+                .disabled(tools?.currentTexture == nil)
+            Divider()
+            Button("Fit") { tools?.fitTexture() }
+            Menu("Align") { AlignButtons(tools: tools) }
+            Button("Reset") { tools?.resetTexture() }
+        }
+        .disabled(tools?.session.settledSelection.isEmpty != false && tools?.session.settledFaces.isEmpty != false)
+        Divider()
+        Button("Replace…") { panels.isReplacingTexture = true }
+        Toggle("Texture Lock", isOn: locksTextures)
+    }
+
+    /// Whether textures stay in place when what has them moves.
+    private var locksTextures: Binding<Bool> {
+        Binding {
+            tools?.locksTextures ?? true
+        } set: {
+            tools?.locksTextures = $0
+        }
+    }
+}
+
+/// The Entity menu's commands.
+private struct EntityCommands: View {
+    /// The model of the window in front.
+    let model: MapWindowModel?
+
+    var body: some View {
+        let (scene, tools) = (model?.map?.scene, model?.map?.scene.tools)
+        Button("Find Entities…", systemImage: "magnifyingglass") { model?.panels.browse(.entities) }
+            .keyboardShortcut("e", modifiers: [.command, .option])
+        Button("Find Models…") { model?.panels.browse(.models) }.disabled(scene?.catalogs[.models] == nil)
+        Divider()
+        let chosen = model?.panels.chosen[.entities].map(BrowserItem.entity)
+        Button(chosen.map { "Add \($0.name)" } ?? "Add Entity") { if let chosen { model?.add(chosen) } }
+            .disabled(chosen.map { model?.canAdd($0) == true } != true)
+        MakeEntityMenu(scene: scene)
+        Button("Return to World") { tools?.returnToWorld() }.disabled(tools?.canReturnToWorld != true)
+        Divider()
+        Button("Connect to Target", systemImage: "scope") {
+            tools?.beginConnecting()
+            model?.focusMap()
+        }
+        .keyboardShortcut("k")
+        .disabled(tools?.canConnect != true)
+        Button("Select Targets") { tools?.selectTargets() }.disabled(tools?.canConnect != true)
+    }
+}
+
+/// The Brush menu's tools of the toolbar, which can be hidden.
+private struct ToolCommands: View {
+    /// The tools of the map in front, or `nil` when there is none.
+    let tools: EditorTools?
+
+    var body: some View {
+        ForEach(EditorTools.Tool.allCases, id: \.self) { tool in
+            Toggle(isOn: isChosen(tool)) { tool.label }
+                .keyboardShortcut(tool.key.map { KeyboardShortcut($0, modifiers: []) })
+        }
+        .disabled(tools == nil)
+    }
+
+    /// Whether a tool is the chosen one.
     ///
-    /// - Parameter url: The map's file.
-    private func open(_ url: URL) {
-        if let model, model.map == nil { model.wantedURL = url } else { openWindow(value: url) }
-    }
-}
-
-/// The File menu's commands that save.
-private struct SaveCommands: View {
-    /// The model of the window in front.
-    let model: MapWindowModel?
-
-    var body: some View {
-        Button("Close", systemImage: "xmark") {
-            guard let window = NSApplication.shared.keyWindow else { return }
-            if let model { Task { await model.close(window) } } else { window.performClose(nil) }
+    /// - Parameter tool: The tool.
+    /// - Returns: Whether it is chosen, which can be turned on.
+    private func isChosen(_ tool: EditorTools.Tool) -> Binding<Bool> {
+        Binding {
+            tools?.tool == tool
+        } set: { _ in
+            tools?.tool = tool
         }
-        .keyboardShortcut("w")
-        Button("Save", systemImage: "square.and.arrow.down") { Task { await model?.save() } }
-            .keyboardShortcut("s")
-            .disabled(model?.map == nil)
-        Button("Save As…", systemImage: "square.and.arrow.down.on.square") { Task { await model?.saveAs() } }
-            .keyboardShortcut("s", modifiers: [.command, .shift])
-            .disabled(model?.map == nil)
-    }
-}
-
-/// The Edit menu's Undo and Redo, which act on the text of a field while one has the keys.
-private struct UndoCommands: View {
-    /// The model of the window in front.
-    let model: MapWindowModel?
-
-    var body: some View {
-        let session = model?.map?.session
-        Button(session?.undoName.map { "Undo \($0)" } ?? "Undo", systemImage: "arrow.uturn.backward") {
-            if let text { text.undo() } else { session?.undo() }
-        }
-        .keyboardShortcut("z")
-        .disabled(session != nil && session?.undoName == nil)
-        Button(session?.redoName.map { "Redo \($0)" } ?? "Redo", systemImage: "arrow.uturn.forward") {
-            if let text { text.redo() } else { session?.redo() }
-        }
-        .keyboardShortcut("z", modifiers: [.command, .shift])
-        .disabled(session != nil && session?.redoName == nil)
-    }
-
-    /// The undo steps of the field that has the keys, or `nil` when none has.
-    private var text: UndoManager? {
-        guard let field = NSApplication.shared.keyWindow?.firstResponder as? NSTextView else { return nil }
-        return field.undoManager
     }
 }
 
@@ -135,19 +158,63 @@ private struct SelectionCommands: View {
     /// The model of the window in front.
     let model: MapWindowModel?
 
+    /// How its map is seen.
+    let state: ViewState
+
     var body: some View {
         let session = model?.map?.session
-        Button("Select All Objects") { session?.selectAll() }
-        Button("Deselect All") { session?.selection = [] }
+        Button("Select All Objects") { change { $0.session.selectAll() } }
+        Button("Deselect All") { change { $0.session.selection = [] } }
             .keyboardShortcut("a", modifiers: [.command, .shift])
-            .disabled(session?.selection.isEmpty != false)
+            .disabled(hasNothing)
+        Button("Invert Selection") { change { $0.session.invertSelection() } }
+        Divider()
+        if let scene = model?.map?.scene {
+            Button("Select Touching") { change { $0.tools.selectTouching(in: $0.shapes) } }
+                .disabled(session?.settledSelection.isEmpty != false)
+            Button("Select Inside") { change { $0.tools.selectInside(in: $0.shapes) } }
+                .disabled(session?.settledSelection.isEmpty != false)
+            Button("Select Same Texture") { change { $0.tools.selectSameTexture() } }
+                .disabled(!scene.tools.canSelectSameTexture)
+            Button("Select Same Class") { change { $0.tools.selectSameClass() } }
+                .disabled(!scene.tools.canSelectSameClass)
+            Divider()
+        }
+        Menu("Nudge") {
+            ForEach(NudgeDirection.allCases, id: \.self) { direction in
+                Button(direction.title) { model?.nudge(direction) }
+            }
+        }
+        .disabled(session?.settledSelection.isEmpty != false)
+        Divider()
+        Button("Hide") { change { $0.session.hideSelection() } }
+            .keyboardShortcut("h", modifiers: [])
+            .disabled(hasNothing)
+        Button("Show All") { session?.showAll() }
+            .keyboardShortcut("h", modifiers: .shift)
+            .disabled(session?.hiddenObjects.isEmpty != false)
         Divider()
         Button("Hide Layer", systemImage: "eye.slash") { session?.closeLayers(hides: true) }
-            .disabled(session?.selection.isEmpty != false)
+            .disabled(session?.settledSelection.isEmpty != false)
         Button("Lock Layer", systemImage: "lock") { session?.closeLayers(hides: false) }
-            .disabled(session?.selection.isEmpty != false)
+            .disabled(session?.settledSelection.isEmpty != false)
         Button("Show and Unlock All Layers", systemImage: "eye") { session?.openLayers() }
-            .disabled(session?.document.layers.contains { $0.isHidden || $0.isLocked } != true)
+            .disabled(session?.settledDocument.layers.contains { $0.isHidden || $0.isLocked } != true)
+    }
+
+    /// Whether neither objects nor faces are selected.
+    private var hasNothing: Bool {
+        let session = model?.map?.session
+        return session?.settledSelection.isEmpty != false && session?.settledFaces.isEmpty != false
+    }
+
+    /// Changes the selection, after a value that is being typed went to what is selected now.
+    ///
+    /// - Parameter command: Changes the selection of the map in front.
+    private func change(_ command: (MapScene) -> Void) {
+        guard let model, let scene = model.map?.scene else { return }
+        model.panels.finishEditing()
+        command(scene)
     }
 }
 
@@ -167,7 +234,7 @@ private struct ViewCommands: View {
             Toggle(kind.title, isOn: isShowing(kind))
                 .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")))
         }
-        Toggle("Four Views", isOn: hasFourViews).keyboardShortcut("5")
+        Toggle("Four Views", isOn: $state.hasFourViews).keyboardShortcut("5")
         Divider()
         Picker("Shading", selection: $state.faceStyle) {
             ForEach(FaceStyle.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -183,6 +250,7 @@ private struct ViewCommands: View {
         Divider()
         Toggle("Map", isOn: $panels.showsMap).keyboardShortcut("1", modifiers: [.command, .option])
         Toggle("Inspector", isOn: $panels.showsInspector).keyboardShortcut("2", modifiers: [.command, .option])
+        Toggle("Browser", isOn: $panels.showsBrowser).keyboardShortcut("3", modifiers: [.command, .option])
         Button(panels.hasPanels ? "Hide All Panels" : "Show Panels") { panels.toggleAll() }
         Divider()
         Button("Zoom to Selection") { model?.zoomToSelection() }.keyboardShortcut("z", modifiers: [])
@@ -198,15 +266,6 @@ private struct ViewCommands: View {
             state.kinds[state.active] == kind
         } set: { _ in
             state.kinds[state.active] = kind
-        }
-    }
-
-    /// Whether there are four views.
-    private var hasFourViews: Binding<Bool> {
-        Binding {
-            state.arrangement == .four
-        } set: { isOn in
-            state.arrangement = isOn ? .four : .one
         }
     }
 }

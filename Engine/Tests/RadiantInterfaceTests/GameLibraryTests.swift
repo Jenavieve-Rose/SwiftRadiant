@@ -103,6 +103,22 @@ struct GameLibraryTests {
         #expect(library[.quake2].addOn?.folder == "xatrix" && library[addOnFolder: .quake2] == "xatrix")
     }
 
+    @Test("The welcome window asks for the game of a map that nobody knows, and only until it was chosen")
+    func unknownMap() async throws {
+        let folder = try makeGame(in: "games")
+        let library = GameLibrary(defaults: defaults)
+        await library.choose(folder, for: .quake2)
+        let (own, other) = (folder.appending(path: "baseq2/maps/a.map"), workspace.root.appending(path: "b.map"))
+        #expect(await library.canOpen(own) && library.unknownMap == nil)
+        #expect(await !library.canOpen(other) && library.unknownMap == other)
+        library.unknownMap = nil
+        library.remember(.quake2, for: other)
+        #expect(await library.canOpen(other) && library.unknownMap == nil)
+        // The game chosen before isn't set up any more.
+        library.remember(.quake, for: other)
+        #expect(await !library.canOpen(other) && library.unknownMap == other)
+    }
+
     @Test("An add-on that is gone, or is none of the game's, is not selected")
     func missingAddOn() async throws {
         let folder = try makeGame(in: "games")

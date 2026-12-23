@@ -109,6 +109,22 @@ public struct EntityKey: Equatable, Sendable {
 
     /// The values to choose from, if the description lists them.
     public var choices: [Choice] = []
+
+    /// Creates a key.
+    ///
+    /// - Parameters:
+    ///   - name: The key, as the map stores it.
+    ///   - title: The key's name for people.
+    ///   - help: What the key does.
+    ///   - kind: What the value is.
+    ///   - standard: The value the game uses when the key is missing.
+    ///   - choices: The values to choose from.
+    public init(
+        name: String, title: String, help: String, kind: Kind, standard: String = "", choices: [Choice] = []
+    ) {
+        (self.name, self.title, self.help, self.kind) = (name, title, help, kind)
+        (self.standard, self.choices) = (standard, choices)
+    }
 }
 
 /// One bit of an entity's `spawnflags` key.
@@ -128,4 +144,15 @@ public struct EntityFlag: Equatable, Sendable {
 
     /// A Boolean value that indicates whether a new entity has the flag set.
     public var isOnByDefault = false
+
+    /// Creates a flag.
+    ///
+    /// - Parameters:
+    ///   - bit: The bit's number, 0 for the lowest.
+    ///   - name: The flag's name.
+    ///   - help: What the flag does.
+    ///   - isOnByDefault: Whether a new entity has it set.
+    public init(bit: Int, name: String, help: String, isOnByDefault: Bool = false) {
+        (self.bit, self.name, self.help, self.isOnByDefault) = (bit, name, help, isOnByDefault)
+    }
 }

@@ -52,6 +52,9 @@ public struct MapShapes: Sendable {
         /// The map's patch, or `nil`.
         public var patch: MapPatch? { if case .patch(let patch) = source { patch } else { nil } }
 
+        /// Whether it is a brush or a patch, which have textures of their own.
+        public var hasTexture: Bool { if case .entity = source { false } else { true } }
+
         /// The model of an entity, or `nil`.
         public var model: PlacedModel? { if case .entity(let look) = source { look.model } else { nil } }
     }
@@ -93,6 +96,9 @@ public struct MapShapes: Sendable {
 
         /// The objects that are gone.
         public var removed: Set<MapDocument.ObjectID> = []
+
+        /// Whether objects came, went, or changed places or owners.
+        public var hasOtherObjects = false
 
         /// A Boolean value that indicates whether everything is as it was.
         public var isEmpty: Bool { changed.isEmpty && removed.isEmpty }
@@ -136,7 +142,13 @@ public struct MapShapes: Sendable {
         order.reserveCapacity(self.order.count)
         for job in Self.jobs(in: document, look: look) {
             order.append(job.id)
-            if let old = shapes[job.id], old.owner == job.owner, old.source.isShared(with: job.source) { continue }
+            if let old = shapes[job.id] {
+                if old.owner != job.owner {
+                    change.hasOtherObjects = true
+                } else if old.source.isShared(with: job.source) {
+                    continue
+                }
+            }
             jobs.append(job)
         }
         let dialect = document.dialect
@@ -145,10 +157,13 @@ public struct MapShapes: Sendable {
             part.map { $0.shape(dialect: dialect) }
         }
         change.changed = jobs.map(\.id)
-        change.removed = Set(shapes.keys).subtracting(order)
-        for id in change.removed { shapes[id] = nil }
         for shape in made.joined() { shapes[shape.id] = shape }
-        self.order = order
+        if order != self.order {
+            change.hasOtherObjects = true
+            change.removed = Set(shapes.keys).subtracting(order)
+            for id in change.removed { shapes[id] = nil }
+            self.order = order
+        }
         return change
     }
 
@@ -178,19 +193,41 @@ public struct MapShapes: Sendable {
         }
     }
 
+    /// Works out the box around a few objects, without the shapes of the rest of the map.
+    ///
+    /// - Parameters:
+    ///   - ids: The objects. An entity stands for its brushes.
+    ///   - document: The map.
+    ///   - look: Returns how an entity without brushes is shown.
+    /// - Returns: The box, or an empty one when none has a shape.
+    public static func box(
+        of ids: Set<MapDocument.ObjectID>, in document: MapDocument, look: (MapDocument.Entity) -> EntityLook
+    ) -> MapBox {
+        jobs(in: document, only: ids, look: look).reduce(into: .empty) { box, job in
+            let part = job.shape(dialect: document.dialect).box
+            if !part.isEmpty { box.insert(part) }
+        }
+    }
+
     /// Lists what has a shape in a map.
     ///
     /// - Parameters:
     ///   - document: The map.
+    ///   - ids: The objects to list, or `nil` for all. An entity stands for its brushes.
     ///   - look: Returns how an entity without brushes is shown.
     /// - Returns: The objects in the map's order.
-    private static func jobs(in document: MapDocument, look: (MapDocument.Entity) -> EntityLook) -> [Job] {
+    private static func jobs(
+        in document: MapDocument, only ids: Set<MapDocument.ObjectID>? = nil,
+        look: (MapDocument.Entity) -> EntityLook
+    ) -> [Job] {
         var jobs: [Job] = []
         for (position, entity) in document.entities.enumerated() {
+            let isWhole = ids?.contains(entity.id) ?? true
+            if !isWhole, let ids, !entity.primitives.contains(where: { ids.contains($0.id) }) { continue }
             if entity.primitives.isEmpty, position > 0, !entity.isContainer {
                 jobs.append(Job(id: entity.id, owner: entity.id, source: .entity(look(entity))))
             }
-            for primitive in entity.primitives {
+            for primitive in entity.primitives where isWhole || ids?.contains(primitive.id) == true {
                 switch primitive {
                 case .brush(let brush): jobs.append(Job(id: brush.id, owner: entity.id, source: .brush(brush)))
                 case .patch(let patch): jobs.append(Job(id: patch.id, owner: entity.id, source: .patch(patch.shape)))

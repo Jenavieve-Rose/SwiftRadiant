@@ -15,14 +15,20 @@ extension GameProfile {
             baseFolder: "baseq2", archives: .tenPacks,
             signatureFiles: ["pics/colormap.pcx", "models/monsters/soldier/tris.md2"]),
         map: MapDialect(
-            formats: [.standard], comments: .script, hasWholeShifts: true, hasWholeRotation: true, hasFaceFlags: true),
+            formats: [.standard], comments: .script, hasWholeShifts: true, hasWholeRotation: true, hasFaceFlags: true,
+            hasWholePoints: true),
         bsp: BSPFormat(signature: "IBSP", version: 38),
         textures: .wal,
+        textureScale: 1,
         imageFormats: [],
         features: [.detailBrushes, .areaPortals, .faceFlags, .faceLightValue],
         models: [.md2],
         surfaceFlags: quake2SurfaceFlags,
         contentFlags: quake2ContentFlags,
+        entityFlags: skillFlags + [
+            FlagDefinition(
+                1 << 12, "not in coop", "Leaves it out of cooperative games. Only Mission Pack 2 follows this.")
+        ],
         entities: [.bundled("quake2")],
         stages: [
             CompileStage(.geometry, quake2Geometry), CompileStage(.visibility, quake2Visibility),

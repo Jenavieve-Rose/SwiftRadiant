@@ -16,13 +16,14 @@ entities, models and compile stages.
 
 ## Where it stands
 
-You can open, look at and save the maps of the first four games, but not build with them yet. The window is the map
-itself: textured in 3D, or as lines from the top, front and side, in one view or four. You fly through it, click things
-to select them, and see their keys, sizes and textures. Models, item boxes, curved patches, layers and groups are shown.
-You can also undo, hide or lock layers, start a new map, and set up each game with its mission packs and mods.
+You can build a map for the first four games. The window is the map itself: textured in 3D, or as lines from the top,
+front and side, in one view or four. You draw brushes, move, resize, turn, flip and cut them, and put textures on their
+faces. You add entities and models from a browser with pictures, and set their keys, options and targets. Copied objects
+paste into other editors as text, and every change can be undone. Vertex editing, hollowing and new curved patches come
+next.
 
-The F.A.K.K.² map compiler works from the command line. It writes the same bytes as SwiftF.A.K.K.²'s, which reproduces
-the geometry and light of two of the game's own maps bit for bit.
+The app can't compile yet. The F.A.K.K.² map compiler works from the command line and writes the same bytes as
+SwiftF.A.K.K.²'s, which reproduces the geometry and light of two of the game's own maps bit for bit.
 
 [Docs/DesignDoc.html](Docs/DesignDoc.html) holds the plan. Version 0.1 will make and play F.A.K.K.² maps, 0.9
 covers the first four games, and 1.0 covers all six.
@@ -37,6 +38,8 @@ open build/app/Build/Products/Release/SwiftRadiant.app
 Set up a game, then open a map. Hold the right mouse button to look around, and fly with W, A, S, D, E and Q. Z zooms
 to what is selected, and Command-5 switches between one view and four. Command-F finds an object by its class or name:
 the arrow keys go through what it finds, Return zooms to one, and Escape goes back to the map.
+
+The Brush menu lists every tool with its key.
 
 ## Compile a map
 

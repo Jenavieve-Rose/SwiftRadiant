@@ -67,6 +67,17 @@ struct PickingTests {
         #expect(shapes.picks(at: [270, 0], in: axis, reach: 4).isEmpty)
     }
 
+    @Test("In a flat view a wall is found by its line, and the face that looks at the viewer by its inside")
+    func flatFaces() async throws {
+        let (shapes, objects) = try await nested()
+        let find = { (place: SIMD2<Double>, axis: FlatAxis) in
+            shapes.face(of: objects[1], at: place, in: axis, reach: 4)
+        }
+        #expect(find([33, 0], .top) == 2 && find([-31, 5], .top) == 3 && find([0, 30], .top) == 4)
+        #expect(find([10, 10], .top) == 0 && find([10, 10], .side) == 2 && find([10, 10], .front) == 5)
+        #expect(find([50, 0], .top) == nil && shapes.face(of: objects[2], at: [108, 0], in: .top, reach: 4) == nil)
+    }
+
     @Test("Picking finds what a search of every triangle finds", .tags(.retailData), MapSources.enabled)
     func exhaustive() async throws {
         let bytes = try #require(MapSources.bytes(at: "cemetery/cemetery.map"))

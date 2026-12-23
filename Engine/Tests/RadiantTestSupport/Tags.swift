@@ -50,3 +50,22 @@ public enum LongTests {
         environment[environmentKey] == "1"
     }
 }
+
+/// Tells the tests of speed whether it means anything here.
+///
+/// ```swift
+/// #expect(!SpeedTests.areMeaningful || time < .milliseconds(5))
+/// ```
+public enum SpeedTests {
+    /// The environment variable that `Scripts/verify.sh` sets when the tests run under a sanitizer.
+    public static let sanitizerKey = "SWIFTRADIANT_SANITIZER"
+
+    /// `true` in an optimised build without a sanitizer, the only one whose speed means anything.
+    public static let areMeaningful: Bool = {
+        #if DEBUG
+            false
+        #else
+            ProcessInfo.processInfo.environment[sanitizerKey] == nil
+        #endif
+    }()
+}

@@ -42,21 +42,7 @@ struct GameAssets: Sendable {
     ) async -> EntityLooks? {
         guard let catalog = try? EntityCatalog(profile: profile, addOn: addOn, files: files) else { return nil }
         var looks = EntityLooks(profile: profile, catalog: catalog, files: files)
-        await looks.loadModels(of: document)
+        await looks.loadModels(of: document.entities)
         return looks
-    }
-
-    /// Returns the colour of every entity that has one.
-    ///
-    /// - Parameters:
-    ///   - document: The map.
-    ///   - looks: How the game's entities look.
-    /// - Returns: Red, green and blue from 0 to 1.
-    @concurrent
-    static func colors(
-        of document: MapDocument, looks: EntityLooks?
-    ) async -> [MapDocument.ObjectID: SIMD3<Float>] {
-        guard let looks else { return [:] }
-        return document.entities.reduce(into: [:]) { $0[$1.id] = looks.color(of: $1) }
     }
 }

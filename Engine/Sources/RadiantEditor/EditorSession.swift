@@ -29,6 +29,9 @@ public final class EditorSession {
         /// The selected objects.
         var selection: Set<MapDocument.ObjectID> = []
 
+        /// The selected faces, which there are only while no object is selected.
+        var faces: Set<MapFaceID> = []
+
         /// A number that no other version has, to know which one was saved.
         var number = 0
     }
@@ -49,7 +52,13 @@ public final class EditorSession {
     public private(set) var fileURL: URL?
 
     /// The current version.
-    private var current: Version
+    private var current: Version { didSet { settle() } }
+
+    /// The version when a drag began, while one is under way.
+    private var beforePreview: Version? { didSet { settle() } }
+
+    /// The version that ``settledDocument`` and ``settledSelection`` are of.
+    private var settled: Version
 
     /// The versions before the current one, the oldest first.
     private var undoSteps: [Step] = []
@@ -83,6 +92,7 @@ public final class EditorSession {
     private init(profile: GameProfile, document: MapDocument, file: URL?, stamp: FileStamp?) {
         self.profile = profile
         current = Version(document: document)
+        settled = Version(document: document)
         fileURL = file
         self.stamp = stamp
     }
@@ -111,11 +121,45 @@ public final class EditorSession {
 
     /// The selected entities, brushes and patches.
     ///
-    /// Objects that aren't in the map, or that are in a hidden or locked layer, are left out when it is set.
+    /// Objects that aren't in the map, or that are in a hidden or locked layer, are left out when it is set. No face stays
+    /// selected then.
     public var selection: Set<MapDocument.ObjectID> {
         get { current.selection }
-        set { current.selection = current.document.selectable(newValue) }
+        set {
+            current.selection = selectable(newValue, in: current.document)
+            if !current.faces.isEmpty { current.faces = [] }
+        }
     }
+
+    /// The faces that are selected by themselves.
+    ///
+    /// Faces that aren't in the map, or that are in a hidden or locked layer, are left out when it is set. No object stays
+    /// selected then.
+    public var faces: Set<MapFaceID> {
+        get { current.faces }
+        set {
+            current.faces = selectable(newValue, in: current.document)
+            if !current.selection.isEmpty { current.selection = [] }
+        }
+    }
+
+    /// The map without the steps of a drag that is under way.
+    ///
+    /// Every step of a drag changes ``document`` and ``selection``, so whatever reads them runs again 120 times a second.
+    /// What only wants to know what is selected, and not where it is, reads this and ``settledSelection`` instead. They
+    /// change when something else is selected and when the drag ends.
+    public var settledDocument: MapDocument { settled.document }
+
+    /// The selected objects in ``settledDocument``.
+    public var settledSelection: Set<MapDocument.ObjectID> { settled.selection }
+
+    /// The selected faces in ``settledDocument``.
+    public var settledFaces: Set<MapFaceID> { settled.faces }
+
+    /// The objects that are hidden until ``showAll()``, with the brushes of hidden entities.
+    ///
+    /// This isn't part of the map: it is neither saved nor undone. Hiding a layer is.
+    public internal(set) var hiddenObjects: Set<MapDocument.ObjectID> = []
 
     /// The name of the change that ``undo()`` takes back, or `nil` when there is none.
     public var undoName: String? { undoSteps.last?.name }
@@ -135,16 +179,20 @@ public final class EditorSession {
     public func edit(
         _ name: String, _ change: (inout MapDocument) throws(MapEditError) -> Void
     ) throws(MapEditError) {
+        cancelPreview()
         var document = current.document
         try change(&document)
         undoSteps.append(Step(name: name, version: current))
         redoSteps.removeAll()
         lastNumber += 1
-        current = Version(document: document, selection: document.selectable(current.selection), number: lastNumber)
+        current = Version(
+            document: document, selection: selectable(current.selection, in: document),
+            faces: selectable(current.faces, in: document), number: lastNumber)
     }
 
     /// Takes back the last change.
     public func undo() {
+        cancelPreview()
         guard let step = undoSteps.popLast() else { return }
         redoSteps.append(Step(name: step.name, version: current))
         restore(step.version)
@@ -152,9 +200,86 @@ public final class EditorSession {
 
     /// Makes the last change that was taken back again.
     public func redo() {
+        cancelPreview()
         guard let step = redoSteps.popLast() else { return }
         undoSteps.append(Step(name: step.name, version: current))
         restore(step.version)
+    }
+
+    // MARK: Drags
+
+    /// A Boolean value that indicates whether a drag is under way.
+    public var isPreviewing: Bool { beforePreview != nil }
+
+    /// Begins a drag, during which the map shows changes that aren't made yet.
+    func beginPreview() {
+        cancelPreview()
+        beforePreview = current
+    }
+
+    /// Shows a change to the map as it was when the drag began.
+    ///
+    /// - Parameter change: Changes the map and the selection. When it returns `false` or throws, what is shown stays.
+    func preview(
+        _ change: (inout MapDocument, inout Set<MapDocument.ObjectID>) throws(MapEditError) -> Bool
+    ) {
+        guard var version = beforePreview else { return }
+        guard (try? change(&version.document, &version.selection)) == true else { return }
+        lastNumber += 1
+        version.number = lastNumber
+        // A new brush is selected in place of the faces.
+        version.faces = version.selection.isEmpty ? selectable(version.faces, in: version.document) : []
+        current = version
+    }
+
+    /// Shows the map as it was when the drag began.
+    func resetPreview() {
+        guard let beforePreview, current.number != beforePreview.number else { return }
+        restore(beforePreview)
+    }
+
+    /// Ends a drag, and makes what it shows one undo step.
+    ///
+    /// - Parameter name: The change's name. When nothing changed, there is no step.
+    func endPreview(_ name: String) {
+        guard let before = beforePreview else { return }
+        beforePreview = nil
+        guard current.number != before.number else { return }
+        undoSteps.append(Step(name: name, version: before))
+        redoSteps.removeAll()
+    }
+
+    /// Ends a drag and shows the map as it was before it.
+    func cancelPreview() {
+        resetPreview()
+        beforePreview = nil
+    }
+
+    /// Returns those of some objects that a version has and that can be selected.
+    ///
+    /// - Parameters:
+    ///   - ids: The objects.
+    ///   - document: The version.
+    /// - Returns: The ones that are neither hidden nor locked.
+    private func selectable(_ ids: Set<MapDocument.ObjectID>, in document: MapDocument) -> Set<MapDocument.ObjectID> {
+        document.selectable(ids.subtracting(hiddenObjects))
+    }
+
+    /// Returns those of some faces that a version has and that can be selected.
+    ///
+    /// - Parameters:
+    ///   - faces: The faces.
+    ///   - document: The version.
+    /// - Returns: The ones that are neither hidden nor locked.
+    private func selectable(_ faces: Set<MapFaceID>, in document: MapDocument) -> Set<MapFaceID> {
+        document.selectable(hiddenObjects.isEmpty ? faces : faces.filter { !hiddenObjects.contains($0.brush) })
+    }
+
+    /// Follows the current version, unless only a drag's step came.
+    private func settle() {
+        let isSameSelection = settled.selection == current.selection && settled.faces == current.faces
+        guard !isSameSelection || (beforePreview == nil && settled.number != current.number) else { return }
+        settled = current
     }
 
     /// Makes another version the current one.
@@ -163,6 +288,11 @@ public final class EditorSession {
     private func restore(_ version: Version) {
         let left = current.document
         current = version
+        if !hiddenObjects.isEmpty {
+            // What was selected then can be hidden now.
+            current.selection.subtract(hiddenObjects)
+            current.faces = current.faces.filter { !hiddenObjects.contains($0.brush) }
+        }
         current.document.avoidIDs(of: left)
     }
 
@@ -178,27 +308,11 @@ public final class EditorSession {
     ///   program changed the file, or the error that writing met.
     public func save(to url: URL? = nil, replacingOtherChanges: Bool = false) async throws(MapFileError) {
         guard let target = url ?? fileURL else { throw .noFile }
-        let version = current
+        // A drag that is under way isn't a change yet.
+        let version = beforePreview ?? current
         let expected = target == fileURL && !replacingOtherChanges ? stamp : nil
         stamp = try await MapFile.write(version.document, to: target, expecting: expected)
         fileURL = target
         savedNumber = version.number
-    }
-}
-
-extension MapDocument {
-    /// Returns those of some identifiers whose objects are in the map and can be selected.
-    ///
-    /// - Parameter ids: The identifiers.
-    /// - Returns: The ones in the map, without those in hidden and locked layers.
-    func selectable(_ ids: Set<ObjectID>) -> Set<ObjectID> {
-        guard !ids.isEmpty else { return [] }
-        var found: Set<ObjectID> = []
-        for entity in entities {
-            if ids.contains(entity.id) { found.insert(entity.id) }
-            for primitive in entity.primitives where ids.contains(primitive.id) { found.insert(primitive.id) }
-            if found.count == ids.count { break }
-        }
-        return found.subtracting(untouchableObjects)
     }
 }

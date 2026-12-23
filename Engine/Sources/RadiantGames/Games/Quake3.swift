@@ -20,11 +20,14 @@ extension GameProfile {
             hasFaceFlags: true),
         bsp: BSPFormat(signature: "IBSP", version: 46),
         textures: .shaders(.first),
+        textureScale: 0.5,
         imageFormats: [.tga, .jpg],
         features: [.patches, .detailBrushes, .areaPortals],
         models: [.md3],
         surfaceFlags: quake3SurfaceFlags,
         contentFlags: quake3ContentFlags,
+        // The game reads keys such as `notsingle` in their place.
+        entityFlags: [],
         entities: [.bundled("quake3")],
         stages: [
             CompileStage(.geometry, quake3Geometry), CompileStage(.visibility, quake3Visibility),

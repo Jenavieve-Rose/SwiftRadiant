@@ -33,6 +33,9 @@ public struct GameProfile: Equatable, Identifiable, Sendable {
     /// Where the game's textures come from.
     public let textures: TextureSource
 
+    /// The map's units for each pixel of a texture that nobody has scaled yet, as the game's own maps have it.
+    public let textureScale: Double
+
     /// The kinds of image file a shader's texture can be, the first one found winning whatever the shader says.
     ///
     /// It is empty for games without shaders.
@@ -49,6 +52,9 @@ public struct GameProfile: Equatable, Identifiable, Sendable {
 
     /// The content flags, lowest bit first, or none when the game has no such flags.
     public let contentFlags: [FlagDefinition]
+
+    /// The bits of `spawnflags` that mean the same for every entity, lowest bit first.
+    public let entityFlags: [FlagDefinition]
 
     /// Where descriptions of the game's entities come from, the first one winning.
     public let entities: [EntitySource]

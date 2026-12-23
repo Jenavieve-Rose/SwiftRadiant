@@ -18,11 +18,15 @@ extension GameProfile {
         map: MapDialect(formats: [.standard], comments: .script, hasWholeShifts: true, hasFaceFlags: true),
         bsp: BSPFormat(signature: "FAKK", version: 12),
         textures: .shaders(.last),
+        textureScale: 1,
         imageFormats: [.ftx, .tga, .jpg],
-        features: [.patches, .detailBrushes, .areaPortals, .faceLighting, .faceSubdivision],
+        features: [.patches, .detailBrushes, .areaPortals, .faceParameters, .faceLighting, .faceSubdivision],
         models: [.tiki],
         surfaceFlags: fakk2SurfaceFlags,
         contentFlags: fakk2ContentFlags,
+        entityFlags: skillFlags + [
+            FlagDefinition(1 << 14, "detail", "Leaves it out when the player turns fine detail off.")
+        ],
         entities: [.bundled("fakk2"), .tikiFiles],
         stages: [
             CompileStage(.geometry, fakk2Geometry), CompileStage(.visibility, fakk2Visibility),

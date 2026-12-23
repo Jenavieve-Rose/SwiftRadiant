@@ -55,8 +55,10 @@ public struct FacePlane: Equatable, Sendable {
     public init?(_ points: MapPlanePoints, snaps: Bool = true) {
         guard var normal = (points.first - points.second).cross(points.third - points.second).unit else { return nil }
         var distance = points.first.dot(normal)
+        let compiled = Self.compiledNormal(points)
         if snaps {
-            for axis in 0..<3 where abs(abs(normal[axis]) - 1) < Self.normalEpsilon {
+            // The compiler's own `Float` normal decides, as a wall right at the limit would otherwise snap in one only.
+            for axis in 0..<3 where Double(abs(abs(compiled[axis]) - 1)) < Self.normalEpsilon {
                 let sign = normal[axis] < 0 ? -1.0 : 1.0
                 normal = .zero
                 normal[axis] = sign
@@ -65,23 +67,24 @@ public struct FacePlane: Equatable, Sendable {
             let whole = distance.rounded()
             if abs(distance - whole) < Self.distanceEpsilon { distance = whole }
         }
-        self.init(normal: normal, distance: distance, textureAxis: Self.textureAxis(points))
+        self.init(normal: normal, distance: distance, textureAxis: Self.nearestAxis(to: compiled))
     }
 
-    /// Returns the axis that the compilers lay a standard texture along.
+    /// Returns a face's normal as the compilers work it out.
     ///
-    /// They work in `Float`, and round after each step. For a face at 45 degrees that decides the axis, so the steps
-    /// are the same here (`CrossProduct` and `VectorNormalize`, `common/mathlib.c`).
+    /// They work in `Float`, and round after each step. For a face at 45 degrees that decides the axis its texture is
+    /// laid along, and for one that is almost along an axis whether it is put there. So the steps are the same here
+    /// (`CrossProduct` and `VectorNormalize`, `common/mathlib.c`).
     ///
     /// - Parameter points: The face's points.
-    /// - Returns: 0, 1 or 2 for x, y or z.
-    private static func textureAxis(_ points: MapPlanePoints) -> Int {
+    /// - Returns: The normal.
+    private static func compiledNormal(_ points: MapPlanePoints) -> SIMD3<Float> {
         let middle = SIMD3<Float>(points.second)
         let first = SIMD3<Double>(SIMD3<Float>(points.first) - middle)
         let second = SIMD3<Double>(SIMD3<Float>(points.third) - middle)
         let cross = SIMD3<Double>(SIMD3<Float>(first.cross(second)))
         let inverse = 1 / Float(cross.length)
-        return nearestAxis(to: SIMD3<Float>(cross * Double(inverse)))
+        return SIMD3<Float>(cross * Double(inverse))
     }
 
     /// Returns the axis a face looks at most (`TextureAxisFromPlane`).

@@ -104,6 +104,42 @@ struct DrawingTests {
         #expect(scene.color(hidden, 64, 64).x < 40)
     }
 
+    @Test("A marked face is tinted where nothing hides it, and outlined in a flat view")
+    func markedFaces() async throws {
+        let near = SceneSamples.box([32, -8, -8], [40, 8, 8], texture: "near")
+        let plain = SceneSamples.plain([200, 100, 50, 255])
+        let scene = try await SampleScene([near, wall], images: ["near": plain, "wall": plain])
+        let before = try scene.draw(.solid(camera, .textured))
+        // The side of the wall that the viewer sees, a part of which is behind the other brush.
+        scene.renderer.markedFaces = [[[64, -256, -256], [64, -256, 256], [64, 256, 256], [64, 256, -256]]]
+        let after = try scene.draw(.solid(camera, .textured))
+        #expect(scene.color(after, 4, 100) != scene.color(before, 4, 100))
+        #expect(scene.color(after, 64, 64) == scene.color(before, 64, 64))
+        let flat = ViewDescription.Content.flat(FlatCamera(center: .zero, scale: 0.5), .top, gridStep: 16)
+        let marked = try scene.draw(flat)
+        scene.renderer.markedFaces = []
+        #expect(try scene.draw(flat) != marked)
+        #expect(try scene.draw(.solid(camera, .textured)) == before)
+    }
+
+    @Test("A link is a line with an arrow, over what is in front of it too")
+    func links() async throws {
+        let scene = try await SampleScene([wall], images: ["wall": SceneSamples.plain([200, 100, 50, 255])])
+        let flat = ViewDescription.Content.flat(FlatCamera(), .top, gridStep: 8)
+        let views = [flat, .solid(camera, .textured)]
+        let before = try views.map { try scene.draw($0) }
+        // Behind the wall that the viewer sees.
+        scene.renderer.links = [.init(from: [200, -40, 0], to: [200, 40, 0])]
+        #expect(try scene.draw(views[1]) != before[1])
+        scene.renderer.links = [.init(from: [-40, 0, 0], to: [40, 0, 0])]
+        let line = try scene.draw(flat)
+        #expect(line != before[0])
+        scene.renderer.links = [.init(from: [40, 0, 0], to: [-40, 0, 0])]
+        #expect(try scene.draw(flat) != line, "The arrow shows the direction")
+        scene.renderer.links = []
+        #expect(try zip(views, before).allSatisfy { try scene.draw($0) == $1 })
+    }
+
     @Test("A flat view shows a brush's outline in its place, with the right axes")
     func flat() async throws {
         let box = SceneSamples.box([-32, -16, 0], [32, 16, 8], texture: "box")
@@ -225,6 +261,27 @@ struct DrawingTests {
         #expect(try shades() > 1)
         view.showsGrid = false
         #expect(try shades() == 1)
+    }
+
+    @Test("The floor of a 3D view can have a grid, which ends at the horizon and is hidden by what is in front of it")
+    func floorGrid() async throws {
+        let scene = try await SampleScene([SceneSamples.box([64, -16, -8], [80, 16, 64], texture: "wall")])
+        let content = ViewDescription.Content.solid(PerspectiveCamera(position: [0, 0, 32]), .textured)
+        var view = ViewDescription(content: content, origin: .zero, size: [128, 128])
+        func pixels() throws -> [UInt8] {
+            try scene.renderer.draw([view], theme: .standard, pixelsPerPoint: 1)
+            try scene.renderer.finish()
+            return scene.surface.pixels
+        }
+        let plain = try pixels()
+        view.floorGridStep = 16
+        let floor = try pixels()
+        func differs(_ rows: Range<Int>, _ columns: Range<Int>) -> Bool {
+            rows.contains { y in columns.contains { scene.color(plain, $0, y) != scene.color(floor, $0, y) } }
+        }
+        #expect(differs(90..<128, 0..<128))
+        #expect(!differs(0..<63, 0..<128), "Nothing is above the horizon")
+        #expect(!differs(50..<80, 58..<70), "The box hides what is behind it")
     }
 
     @Test("A picture shows the same as the window, whose next frame is as it was")

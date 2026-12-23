@@ -87,18 +87,9 @@ struct EditorSessionCorpusTests {
         }
     }
 
-    /// `true` in an optimised build without a sanitizer, the only one whose speed means anything.
-    private nonisolated static let isOptimised: Bool = {
-        #if DEBUG
-            false
-        #else
-            ProcessInfo.processInfo.environment["SWIFTRADIANT_SANITIZER"] == nil
-        #endif
-    }()
-
     @Test(
         "The largest map opens in under a second, and an edit takes under 5 ms",
-        .enabled(if: isOptimised, "Speed is measured in an optimised build"),
+        .enabled(if: SpeedTests.areMeaningful, "Speed is measured in an optimised build"),
         .enabled(if: InstalledGame.quakeRerelease.directory != nil, "Needs Quake's 2021 release"))
     func speed() async throws {
         let map = try #require(try MapCorpus.quake.maps().max { $0.bytes.count < $1.bytes.count })

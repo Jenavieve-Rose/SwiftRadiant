@@ -82,17 +82,23 @@ public actor SceneBuilder {
     public func update(_ shapes: MapShapes, change: MapShapes.Change) async -> SceneUpdate {
         let oldMaterialCount = materials.count
         let changed = change.changed.compactMap { shapes[$0] }
-        for shape in changed {
-            for face in shape.faces { _ = materials.insert(face.texture) }
-            if let patch = shape.patch { _ = materials.insert(patch.texture) }
+        // Names are looked up here, as brushes share them and all cores reading them would wait for each other.
+        let paints = changed.map { shape -> [ObjectMesh.Paint] in
+            if let patch = shape.patch {
+                return [ObjectMesh.Paint(material: materials.insert(patch.texture), opacity: 1)]
+            }
             for case let texture? in shape.model?.mesh.surfaces.map(\.texture) ?? [] { _ = materials.insert(texture) }
+            return shape.faces.map {
+                ObjectMesh.Paint(material: materials.insert($0.texture), opacity: opacity($0))
+            }
         }
         let slots = changed.map { placements[$0.id]?.slot ?? slotSpace.allocate(1).lowerBound }
-        let (names, opacity) = (materials, opacity)
+        let names = materials
         let ranges = ParallelStage.ranges(count: changed.count, size: 64)
         let meshes = ParallelStage.mapNow(ranges, isParallel: true) { range in
             range.map { index in
-                ObjectMesh(changed[index], slot: UInt32(slots[index]), material: { names[$0] }, opacity: opacity)
+                ObjectMesh(
+                    changed[index], slot: UInt32(slots[index]), paints: paints[index], material: { names[$0] })
             }
         }.flatMap(\.self)
 
