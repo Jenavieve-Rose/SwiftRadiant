@@ -30,6 +30,9 @@ struct EngineModule {
 
     /// The names of the engine modules this one may import.
     let dependencies: [String]
+
+    /// A Boolean value that indicates whether the module has a `Resources` folder, which is copied beside it.
+    var hasResources = false
 }
 
 /// The engine's modules, from the lowest layer to the highest.
@@ -47,6 +50,15 @@ let engineModules: [EngineModule] = [
     EngineModule(name: "RadiantBSP", dependencies: ["RadiantFoundation"]),
     EngineModule(name: "RadiantCollision", dependencies: ["RadiantBSP", "RadiantFoundation"]),
     EngineModule(name: "RadiantMap", dependencies: ["RadiantFoundation"]),
+    EngineModule(name: "RadiantEntities", dependencies: ["RadiantFoundation"], hasResources: true),
+    // Games
+    EngineModule(
+        name: "RadiantGames",
+        dependencies: [
+            "RadiantEntities", "RadiantFileSystem", "RadiantImages", "RadiantShaders", "RadiantFoundation",
+        ]),
+    // Interface
+    EngineModule(name: "RadiantInterface", dependencies: ["RadiantGames"]),
     // Compilers
     EngineModule(
         name: "RadiantTech3Compiler",
@@ -63,6 +75,7 @@ let extraTestDependencies: [String: [String]] = [
     "RadiantModels": ["RadiantFileSystem"],
     "RadiantBSP": ["RadiantFileSystem"],
     "RadiantCollision": ["RadiantFileSystem"],
+    "RadiantInterface": ["RadiantFileSystem"],
     "RadiantTech3Compiler": ["RadiantCollision"],
 ]
 
@@ -85,11 +98,16 @@ let package = Package(
         .target(
             name: module.name,
             dependencies: module.dependencies.map { .byName(name: $0) },
+            resources: module.hasResources ? [.copy("Resources")] : [],
             swiftSettings: strictSwiftSettings
         )
     } + [
         .executableTarget(
-            name: "radianttool", dependencies: ["RadiantTech3Compiler", "RadiantMap", "RadiantFoundation"],
+            name: "radianttool",
+            dependencies: [
+                "RadiantTech3Compiler", "RadiantGames", "RadiantEntities", "RadiantFileSystem", "RadiantImages",
+                "RadiantMap", "RadiantFoundation",
+            ],
             swiftSettings: strictSwiftSettings),
         .target(
             name: "RadiantTestSupport", dependencies: ["RadiantFileSystem", "RadiantFoundation"],

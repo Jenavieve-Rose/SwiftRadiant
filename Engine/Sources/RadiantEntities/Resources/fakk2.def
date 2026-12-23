@@ -1,0 +1,1059 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Heavy Metal: F.A.K.K.² entities that have no TIKI file of their own, described for SwiftRadiant.
+
+/*QUAKED detail (.5 0 1) ?
+Its brushes are compiled as detail, which visibility ignores, and then join the world.
+*/
+
+/*QUAKED func_beam (0 .25 .5) (-8 -8 -8) (8 8 8) START_ON PERSIST WAVE NOISE
+Draws a beam, such as lightning, a laser or a hanging chain, from here to an end point.
+
+START_ON: visible from the start; otherwise it waits to be activated
+PERSIST: keeps its shape instead of forming a new one each time
+WAVE: ripples like a wave
+NOISE: jitters with random noise
+"targetname" name that other entities and scripts use for this one
+"target" entity where the beam ends
+"endpoint" position where it ends, if there is no target
+"angle" yaw to fire along, if there is no end point
+"angles" pitch, yaw and roll to fire along
+"shader" shader to draw it with
+"tileshader" shader to repeat along its length instead
+"model" model to build it from instead
+"numsegments" number of pieces it is made of (default 4)
+"scale" width
+"maxoffset" furthest a joint strays from the line (default 5)
+"minoffset" least a joint strays from the line (default 0)
+"overlap" how far neighbouring pieces overlap
+"color" red, green and blue, each 0 to 1
+"alpha" opacity, 0 to 1 (default 1)
+"endalpha" opacity at the far end (default 1)
+"delay" time between changes of shape
+"toggledelay" time between switching on and off
+"life" seconds it stays on after being activated; 0 for good (default 0)
+"damage" harm done to what it hits (default 0)
+"shootradius" thickness of the damage trace (default 0)
+"persist" 1 to keep its shape
+"numspherebeams" makes a ball of this many beams
+"radius" size of that ball
+"rendereffects" extra drawing effects, such as +lightstyledynamiclight
+*/
+
+/*QUAKED func_door (0 .25 .5) ? START_OPEN x DOOR_DONT_LINK NOT_PLAYERS NOT_MONSTERS TOGGLE AUTO_OPEN TARGETED
+A sliding door or lift. The player opens it with the use key; monsters open it by walking up.
+
+START_OPEN: begins open, so the two positions swap roles
+DOOR_DONT_LINK: does not join up with doors of its class that touch it
+NOT_PLAYERS: players cannot open it
+NOT_MONSTERS: monsters cannot open it
+TOGGLE: stays where it is until activated again
+AUTO_OPEN: opens as the player comes near, and the use key then does nothing
+TARGETED: opens only when another entity or a script activates it
+"angle" direction it slides, -1 for up and -2 for down (default 0)
+"lip" units left showing when open (default 8)
+"speed" units a second; if set, it is used in place of "time"
+"wait" seconds open before closing, -1 to stay open (default 3, or 0 with TOGGLE)
+"time" seconds to open or close (default 0.3)
+"dmg" damage done to anything in the way (default 0)
+"health" if set, the door is opened by shooting it
+"key" item the player must carry to open it
+"message" text shown when it opens
+"sound_message" sound played along with the message
+"sound_locked" sound played when it is locked
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"sound_move" sound while it moves (default alias door_moving)
+"sound_stop" sound when it arrives (default alias door_stop)
+*/
+
+/*QUAKED func_earthquake (0 .25 .5) (-8 -8 -8) (8 8 8) NO_RAMPUP NO_RAMPDOWN
+Shakes the whole level when activated.
+
+NO_RAMPUP: starts at full strength
+NO_RAMPDOWN: stops suddenly instead of dying away
+"duration" seconds it lasts (default 0.8)
+"magnitude" strength of the shaking (default 1)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_emitter (0 .25 .5) ?
+Fills its volume with drifting particles such as rain or leaves.
+
+"emitter" name of the particle effect to use
+"angles" pitch, yaw and roll of the emitter
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_explodeobject (0 .25 .5) ? MULTI_USE RANDOM_TIME VISIBLE RANDOM_SCALE NO_EXPLOSIONS METAL_DEBRIS ROCK_DEBRIS NOTSOLID
+Blows apart an object: the brush vanishes among explosions and flying debris.
+
+MULTI_USE: can be set off again
+RANDOM_TIME: varies the gap between blasts
+VISIBLE: the brush can be seen before it goes off
+RANDOM_SCALE: varies the size of each blast
+NO_EXPLOSIONS: throws debris without any blasts
+METAL_DEBRIS: uses the metal pieces
+ROCK_DEBRIS: uses the rock pieces
+NOTSOLID: debris passes through things
+"debrismodel" list of .tik debris models, separated by spaces
+"amount" pieces thrown with each blast (default 2)
+"severity" how hard they are flung (default 1)
+"scale" size on which RANDOM_SCALE bases its variation (default 1)
+"angles" makes no difference to the explosion
+"dmg" blast damage (default 120)
+"duration" seconds the blasts go on (default 1)
+"wait" seconds between blasts (default 0.25)
+"random" how much that gap varies with RANDOM_TIME (default 0.25)
+"health" damage needed to set it off by shooting
+"damage_type" only this kind of damage hurts it
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+*/
+
+/*QUAKED func_exploder (0 .25 .5) (0 0 0) (8 8 8)
+Makes one explosion at its position when activated.
+
+"dmg" blast damage (default 120)
+"health" damage needed to set it off by shooting
+"angle" has no effect on the blast
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+*/
+
+/*QUAKED func_explodingwall (0 .25 .5) ? RANDOMANGLES LANDSHATTER NOT_PLAYERS MONSTERS PROJECTILES INVISIBLE ACCUMULATIVE TWOSTAGE
+A chunk of wall that is blown loose, tumbles through the air and lands.
+
+RANDOMANGLES: spins at random while flying
+LANDSHATTER: breaks up and disappears when it hits the world
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+INVISIBLE: hidden until activated
+ACCUMULATIVE: damage adds up over several hits
+TWOSTAGE: can be damaged again once it has landed
+"health" damage needed to break it loose (default 60)
+"explosions" blasts when it goes (default 1)
+"dmg" damage done by blasts and by the flying chunk (default 10)
+"random_velocity" random spread of the launch (default 140 140 140)
+"base_velocity" launch speed and direction before that spread (default 0 0 280)
+"land_angles" pitch, yaw and roll it settles at
+"angle" yaw it starts at
+"anglespeed" rate of spin (default 100, or 600 with RANDOMANGLES)
+"land_radius" half width of its box while in flight (default 16)
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+*/
+
+/*QUAKED func_fallingrock (.75 .75 .75) ? AUTO_RESET NO_RANDOMNESS REMOVE_ON_GROUND
+A rock that, when activated, bounces along a chain of targeted points and hurts what it hits.
+
+AUTO_RESET: once stopped, another activation sends it back to the start
+NO_RANDOMNESS: bounces the same way every time
+REMOVE_ON_GROUND: deleted when it reaches the last point
+"target" first point to bounce to; each point targets the next
+"speed" speed across the ground (default 200)
+"dmg" damage on hitting something (default 20)
+"wait" seconds between activation and the fall (default 0)
+"noise" sound made at each bounce (default impact_rock)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_fulcrum (0 0 1) ? X_AXIS_ONLY Y_AXIS_ONLY
+A platform that tips under the weight of whoever stands on it, then levels itself. Its origin brush is the pivot.
+
+X_AXIS_ONLY: tips about one horizontal axis, X when unturned
+Y_AXIS_ONLY: tips about the other, Y when unturned
+"speed" how quickly it tips (default 48)
+"resetspeed" how strongly it rights itself (default speed times 0.002)
+"dampening" share of the swing kept while settling (default 0.95)
+"limit" greatest tilt in degrees (default 90)
+"movesound" sound while it moves
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_group (.5 .5 .5) ?
+Keeps brushes and patches together in the editor. The compiler merges them into the world.
+*/
+
+/*QUAKED func_horizontalpipe (.75 .75 .75) ?
+A level pipe that the player can hang from and work along.
+
+"angle" yaw along which the pipe runs (default 0)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_monkeybars (.75 .75 .75) ?
+Bars that the player can hang from and swing along.
+
+"angle" yaw along which the bars run (default 0)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_multi_exploder (0 .25 .5) ? MULTI_USE RANDOM_TIME VISIBLE RANDOM_SCALE
+Sets off a string of explosions at random places inside its volume.
+
+MULTI_USE: can be set off again
+RANDOM_TIME: varies the gap between blasts
+VISIBLE: the brush can be seen before it goes off
+RANDOM_SCALE: varies the size of each blast
+"dmg" blast damage (default 120)
+"duration" seconds the blasts go on (default 1)
+"wait" seconds between blasts (default 0.25)
+"random" how much that gap varies with RANDOM_TIME (default 0.25)
+"health" damage needed to set it off by shooting
+"damage_type" only this kind of damage hurts it
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+*/
+
+/*QUAKED func_pushobject (.75 .75 .75) ?
+A crate or block that the player can shove around.
+
+"dmg" damage to anyone it crushes other than whoever is pushing (default 2)
+"pushsound" sound while sliding (default object_slide)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_rain (0 .25 .5) ?
+Makes rain fall within its volume, using the default rain effect.
+
+"emitter" not read by this entity: use func_emitter to choose an effect
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_randomspawn (0 .25 .5) (-8 -8 -8) (8 8 8) START_OFF
+Keeps creating entities at irregular intervals. Activating it switches it off and on.
+
+START_OFF: waits to be activated
+"min_time" shortest gap in seconds (default 0.2)
+"max_time" longest gap in seconds (default 1)
+"modelname" .tik of what to create, such as a monster or item (needed)
+"spawntargetname" targetname given to the new entity
+"spawntarget" target given to the new entity
+"attackmode" non-zero to make a monster hostile at once (default 0)
+"angle" yaw given to it
+"angles" pitch, yaw and roll given to it
+"scale" size multiplier given to it
+"pickup_thread" script label run when a spawned item is picked up
+"spawnitem" item a spawned monster may drop
+"spawnchance" chance, 0 to 1, of that drop (default 0)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_remove (.75 .75 .75) ?
+Deleted as soon as the level loads; for things that are only wanted while building the map.
+*/
+
+/*QUAKED func_respawn (0 .25 .5) (-8 -8 -8) (8 8 8)
+A spawner whose creation is made to target it, so that the creation's death activates it and brings another.
+
+"modelname" .tik of what to create, such as a monster or item (needed)
+"spawntargetname" targetname given to the new entity
+"spawntarget" target given to the new entity
+"attackmode" non-zero to make a monster hostile at once (default 0)
+"angle" yaw given to it
+"angles" pitch, yaw and roll given to it
+"scale" size multiplier given to it
+"pickup_thread" script label run when a spawned item is picked up
+"spawnitem" item a spawned monster may drop
+"spawnchance" chance, 0 to 1, of that drop (default 0)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_rope (0 .25 .5) ?
+A rope to climb and swing on. The brush's height sets its length.
+
+"ropeshader" shader to draw it with (default ropeshader)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_rope_base (0 .25 .5) (-16 -16 -16) (16 16 16) START_STILL x NOT_PLAYERS
+The fixed top of a jointed rope or chain made of func_rope_piece entities.
+
+START_STILL: hangs without moving until something disturbs it
+NOT_PLAYERS: set by some maps, but makes no difference to a rope
+"target" the first piece
+"ropeshader" shader to draw it with (default ropeshader)
+"shader" not the rope's shader: use "ropeshader"
+"piecelength" length of each joint (default 24)
+"strength" how firmly a stiff rope returns to shape (default 1)
+"stiffness" how far joints may bend, -1 for freely (default -1)
+"ropedampener" share of movement kept as it settles (default 0.75)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_rope_piece (0 .25 .5) (-16 -16 -16) (16 16 16) WIGGLE ATT_WIGGLE
+One joint of a rope that starts at a func_rope_base. It needs a targetname.
+
+WIGGLE: twitches now and then
+ATT_WIGGLE: twitches only while something is attached
+"target" the next piece
+"target2" entity to fasten this point to
+"attachmodel" model hung at this point
+"wigglemove" strength of the twitch (default 32)
+"wiggletime" seconds between twitches (default 0.5)
+"damage" harm done to what it strikes
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_rotatingdoor (0 .25 .5) ? START_OPEN OPEN_DIRECTION DOOR_DONT_LINK NOT_PLAYERS NOT_MONSTERS TOGGLE AUTO_OPEN TARGETED
+A door that swings about its origin brush, away from whoever opens it.
+
+START_OPEN: begins open, so the two positions swap roles
+OPEN_DIRECTION: swings the other way when nothing says which side opened it
+DOOR_DONT_LINK: does not join up with doors of its class that touch it
+NOT_PLAYERS: players cannot open it
+NOT_MONSTERS: monsters cannot open it
+TOGGLE: stays where it is until activated again
+AUTO_OPEN: opens as the player comes near, and the use key then does nothing
+TARGETED: opens only when another entity or a script activates it
+"openangle" degrees it swings (default 90)
+"angle" yaw of the line across the doorway, used to tell which side somebody is on
+"wait" seconds open before closing, -1 to stay open (default 3, or 0 with TOGGLE)
+"time" seconds to open or close (default 0.3)
+"dmg" damage done to anything in the way (default 0)
+"health" if set, the door is opened by shooting it
+"key" item the player must carry to open it
+"message" text shown when it opens
+"sound_message" sound played along with the message
+"sound_locked" sound played when it is locked
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"sound_move" sound while it moves (default alias door_moving)
+"sound_stop" sound when it arrives (default alias door_stop)
+*/
+
+/*QUAKED func_runthrough (0 0 1) ?
+Undergrowth and the like: moving quickly through it throws out effects.
+
+"spawnmodel" .tik created by each disturbance
+"speed" slowest movement that counts (default 100)
+"chance" likelihood, 0 to 1 (default 0.5)
+"delay" seconds between disturbances (default 0.1)
+"lip" distance below the top of the brush where the effect appears (default 3)
+"offset" shift of the effect along the mover's forward, left and up
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_sinkobject (0 0 1) ? x FALLAWAY NO_RESET
+A platform that sinks while stood on and rises again afterwards. Scripts can switch it with active and notactive.
+
+FALLAWAY: once stepped on, keeps falling to its limit
+NO_RESET: stays where it sank to
+"speed" how quickly it sinks (default 50)
+"delay" seconds of standing before it moves (default 0)
+"limit" furthest drop in units (default 1000)
+"resetspeed" how strongly it rises (default a tenth of speed)
+"resetdelay" seconds before it rises (default 0)
+"dampening" share of the motion kept while rising (default 0.95)
+"sinksound" sound while sinking
+"resetsound" sound while rising
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_spawn (0 .25 .5) (-8 -8 -8) (8 8 8)
+Creates a new entity here each time it is activated.
+
+"modelname" .tik of what to create, such as a monster or item (needed)
+"spawntargetname" targetname given to the new entity
+"spawntarget" target given to the new entity
+"attackmode" non-zero to make a monster hostile at once (default 0)
+"angle" yaw given to it
+"angles" pitch, yaw and roll given to it
+"scale" size multiplier given to it
+"pickup_thread" script label run when a spawned item is picked up
+"spawnitem" item a spawned monster may drop
+"spawnchance" chance, 0 to 1, of that drop (default 0)
+"targetname" name that other entities and scripts use for this one
+"speed" not used when spawning
+"target" not passed on: use "spawntarget"
+*/
+
+/*QUAKED func_spawnchain (0 .25 .5) (-8 -8 -8) (8 8 8)
+A spawner that, if a player can see it, passes the activation on to its targets instead.
+
+"target" spawners to try instead
+"modelname" .tik of what to create, such as a monster or item (needed)
+"spawntargetname" targetname given to the new entity
+"spawntarget" target given to the new entity
+"attackmode" non-zero to make a monster hostile at once (default 0)
+"angle" yaw given to it
+"angles" pitch, yaw and roll given to it
+"scale" size multiplier given to it
+"pickup_thread" script label run when a spawned item is picked up
+"spawnitem" item a spawned monster may drop
+"spawnchance" chance, 0 to 1, of that drop (default 0)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_spawnoutofsight (0 .25 .5) (-8 -8 -8) (8 8 8)
+A spawner that does nothing while a player can see it.
+
+"modelname" .tik of what to create, such as a monster or item (needed)
+"spawntargetname" targetname given to the new entity
+"spawntarget" target given to the new entity
+"attackmode" non-zero to make a monster hostile at once (default 0)
+"angle" yaw given to it
+"angles" pitch, yaw and roll given to it
+"scale" size multiplier given to it
+"pickup_thread" script label run when a spawned item is picked up
+"spawnitem" item a spawned monster may drop
+"spawnchance" chance, 0 to 1, of that drop (default 0)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_supplywater (.75 .75 .75) ? x x NOT_PLAYERS MONSTERS PROJECTILES
+A fountain that tops up the player's Water of Life while touched.
+
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+"maxwater" level up to which it fills (default 50)
+"wait" seconds between doses (default 0.1)
+"amount" has no effect: each dose is always 1
+"time" has no effect
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_teleportdest (0 .25 .5) (-32 -32 0) (32 32 8)
+Where a trigger_teleport sends things.
+
+"angle" yaw faced, and direction carried on moving, on arrival
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_throwobject (0 .25 .5) (-16 -16 0) (16 16 32)
+A thing that a character can pick up and throw. It breaks on impact and hurts what it strikes.
+
+"model" the model to show
+"pickupoffset" position adjustment while held
+"throwsound" sound while it flies
+"health" damage it can take
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+*/
+
+/*QUAKED func_useanim (0 .5 0) ? VISIBLE TOUCHABLE CONTINUOUS
+A spot, such as a lever or lock, where using it makes the player play an animation and then fires things.
+
+VISIBLE: draws the brush
+TOUCHABLE: not solid; the player can walk into the volume
+CONTINUOUS: stays usable while its animation is running
+"target" func_useanimdest giving where the player stands and faces
+"triggertarget" entities to activate
+"thread" script label to run
+"anim" player animation (default stand_use)
+"num_loops" times to play it (default 1)
+"state" player state to enter instead
+"camera" camera view meanwhile (default behind)
+"count" times it can be used, -1 for no limit (default -1)
+"delay" has no effect: it is ready again 3 seconds after finishing
+"key" item the player must carry
+"angle" yaw the player faces when there is no destination
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED func_useobject (0 .5 0) ? MULTI_STATE
+An animated thing the player works, such as a switch or wheel.
+
+MULTI_STATE: goes back and forth between two positions on alternate uses
+"move_thread" script label run as it starts moving
+"stop_thread" script label run when it finishes
+"reset_thread" script label run when it returns
+"triggertarget" entities to activate
+"count" times it can be used, -1 for no limit (default -1)
+"cone" angle within which the player may use it (default 90)
+"offset" where the player stands, relative to the object
+"yaw_offset" turn added to the facing direction (default 0)
+"state" player state while using it
+"state_backwards" player state for the return trip
+"reset_time" seconds before it resets itself; 0 for never (default 0)
+"damage_type" damage that also works it, or all (default none)
+"usematerial" surface whose skin shows whether it can be used
+"angle" yaw it faces
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED info_grav_pathnode (0 0 .5) (-16 -16 0) (16 16 32) HEADNODE FORCE PULL_UPWARDS
+A point on a current, in water for instance, that draws things along a chain of these.
+
+HEADNODE: the first point of the chain
+FORCE: the pull cannot be resisted
+PULL_UPWARDS: also lifts the player
+"target" the next point
+"speed" strength of the pull (default 100)
+"maxspeed" greatest speed it gives (default 200)
+"radius" reach of the current (default 256)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED info_notnull (0 .5 0) (-4 -4 -4) (4 4 4)
+A bare position that stays in the game, for scripts and other entities to point at.
+
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED info_null (0 .5 0) (-4 -4 -4) (4 4 4)
+A bare position, mostly to aim spotlights at. The game deletes it on load.
+
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED info_pathnode (1 0 0) (-24 -24 0) (24 24 40) FLEE DUCK COVER DOOR JUMP LADDER ACTION
+A point in the network that characters use to find their way.
+
+FLEE: a place to run to
+DUCK: a place to crouch behind
+COVER: a place to hide
+DOOR: a way through a door
+JUMP: a place to jump from, towards its target
+LADDER: part of a ladder
+ACTION: a place for a special action
+"target" node to jump or climb to
+"angle" yaw to face here
+"angles" pitch, yaw and roll to face here
+"anim" animation to play here
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED info_player_deathmatch (.75 .75 1) (-16 -16 0) (16 16 96)
+A place where players appear in deathmatch.
+
+"angle" yaw faced on arrival
+"thread" script label run when a player starts here
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED info_player_intermission (.75 .75 0) (-16 -16 0) (16 16 96)
+A camera position used for the view between levels.
+
+"angle" yaw to look along
+"target" point to look at
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED info_player_start (.75 .75 0) (-16 -16 0) (16 16 96)
+Where the player appears in single player.
+
+"angle" yaw faced on arrival
+"targetname" the name a trigger_changelevel gives as its spawnspot
+"thread" script label run when the player starts here
+*/
+
+/*QUAKED info_waypoint (0 .5 0) (-8 -8 -8) (8 8 8)
+One stop on a route that scripted movers follow.
+
+"targetname" name that other entities and scripts use for this one
+"target" the next stop
+"angle" yaw a mover can take on here
+*/
+
+/*QUAKED light (.75 .5 0) (-8 -8 -8) (8 8 8) LINEAR NO_ENTITIES ENTITY_TRACE
+A light for the map compiler. The game removes it on load.
+
+LINEAR: fades evenly with distance rather than with its square
+NO_ENTITIES: lights the world but not models
+ENTITY_TRACE: models check that they can see it before being lit
+"light" brightness (default 300)
+"color" red, green and blue
+"_color" same as "color", and wins if both are set
+"target" makes a spotlight aimed at this entity
+"radius" radius of the pool a targeted spotlight casts (default 64)
+"angles" makes a spotlight pointing this way, if there is no target
+"spot_angle" cone of such a spotlight in degrees (default 45)
+"angle" not used by the compiler
+"scale" not used by the compiler
+*/
+
+/*QUAKED misc_model (1 .5 1) (-8 -8 -8) (8 8 8)
+A model that the compiler builds into the map. No entity is left in the game.
+
+"model" the .tik model to add
+"angle" yaw
+"angles" pitch, yaw and roll
+"scale" size multiplier (default 1)
+*/
+
+/*QUAKED portal_camera (1 0 1) (-8 -8 -8) (8 8 8) slowrotate fastrotate
+The viewpoint shown on a portal surface.
+
+slowrotate: the view turns slowly
+fastrotate: the view turns quickly
+"target" point to look at
+"angle" yaw to look along, if there is no target
+"roll" tilt of the view in degrees (default 0)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED portal_surface (1 0 1) (-8 -8 -8) (8 8 8)
+Placed right by a surface with a portal shader, to make it a mirror, or a window on to a portal_camera.
+
+"target" the portal_camera to look through; a mirror if unset
+*/
+
+/*QUAKED script_door (0 .5 1) ? START_OPEN x DOOR_DONT_LINK NOT_PLAYERS NOT_MONSTERS TOGGLE AUTO_OPEN TARGETED
+A door whose movement is written in the level script.
+
+START_OPEN: begins open, so the two positions swap roles
+DOOR_DONT_LINK: does not join up with doors of its class that touch it
+NOT_PLAYERS: players cannot open it
+NOT_MONSTERS: monsters cannot open it
+TOGGLE: stays where it is until activated again
+AUTO_OPEN: opens as the player comes near, and the use key then does nothing
+TARGETED: opens only when another entity or a script activates it
+"openthread" script label that opens it (needed)
+"closethread" script label that closes it (needed)
+"initthread" script label run when the level starts
+"angle" direction of movement, given to the script
+"wait" seconds open before closing, -1 to stay open (default 3, or 0 with TOGGLE)
+"time" seconds to open or close (default 0.3)
+"dmg" damage done to anything in the way (default 0)
+"health" if set, the door is opened by shooting it
+"key" item the player must carry to open it
+"message" text shown when it opens
+"sound_message" sound played along with the message
+"sound_locked" sound played when it is locked
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+*/
+
+/*QUAKED script_model (0 .5 1) (-8 -8 -8) (8 8 8) NOT_SOLID
+A model that the level script can move and animate.
+
+NOT_SOLID: things pass through it
+"model" the .tik, .spr or brush model to show
+"anim" animation to play
+"targetname" name that other entities and scripts use for this one
+"target" name of the first info_waypoint or entity to act on
+"speed" units a second when moved by script (default 100)
+"time" seconds each move takes, used in place of "speed"
+"dmg" damage done to anything that blocks it (default 2)
+"angle" yaw it faces, -1 for up and -2 for down
+"angles" pitch, yaw and roll
+"script" script commands run on this entity as it spawns, one to a line
+"light" red, green and blue of a glow it gives off, optionally followed by a radius
+"health" damage it can take
+"scale" size multiplier for a model (default 1)
+*/
+
+/*QUAKED script_object (0 .5 1) ? NOT_SOLID
+A brush model that the level script can move, turn, hide and so on.
+
+NOT_SOLID: things pass through it
+"targetname" name that other entities and scripts use for this one
+"target" name of the first info_waypoint or entity to act on
+"speed" units a second when moved by script (default 100)
+"time" seconds each move takes, used in place of "speed"
+"dmg" damage done to anything that blocks it (default 2)
+"angle" yaw it faces, -1 for up and -2 for down
+"angles" pitch, yaw and roll
+"script" script commands run on this entity as it spawns, one to a line
+"light" red, green and blue of a glow it gives off, optionally followed by a radius
+"health" damage it can take
+"scale" size multiplier for a model (default 1)
+"damage" not read by this entity: use "dmg"
+*/
+
+/*QUAKED script_origin (1 0 0) (-8 -8 -8) (8 8 8)
+An invisible point that scripts can move, or bind other entities to.
+
+"targetname" name that other entities and scripts use for this one
+"target" name of an info_waypoint to head for
+"speed" units a second (default 100)
+"angle" yaw it faces
+*/
+
+/*QUAKED script_skyorigin (1 0 0) ?
+Marks the viewpoint from which the portal sky is drawn. A script can move or turn it.
+
+"targetname" name that other entities and scripts use for this one
+"angle" yaw it faces
+*/
+
+/*QUAKED script_wheelsback (0 .5 .8) ?
+The rear wheels for a scripted vehicle. It is never solid, and is placed 30 units above its origin.
+
+"targetname" name that other entities and scripts use for this one
+"model" the model to show
+"target" name used to link the vehicle parts
+*/
+
+/*QUAKED script_wheelsfront (0 .5 .8) ?
+The front wheels for a scripted vehicle. It is never solid, and is placed 30 units above its origin.
+
+"targetname" name that other entities and scripts use for this one
+"model" the model to show
+"target" name used to link the vehicle parts
+*/
+
+/*QUAKED sound_randomspeaker (0 .75 .75) (-8 -8 -8) (8 8 8) x x NOT_PLAYERS MONSTERS PROJECTILES
+Plays a sound over and over at irregular intervals.
+
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+"mindelay" shortest gap in seconds (default 3)
+"maxdelay" longest gap in seconds (default 10)
+"chance" likelihood, 0 to 1, that each turn is heard (default 1)
+"noise" sound file or alias to play
+"volume" loudness (default set by the engine)
+"min_dist" distance within which it is at full volume (default set by the engine)
+"channel" number of the sound channel (default voice)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED sound_speaker (0 .75 .75) (-8 -8 -8) (8 8 8) AMBIENT-ON AMBIENT-OFF NOT_PLAYERS MONSTERS PROJECTILES TOGGLE
+Plays a sound when activated.
+
+AMBIENT-ON: loops the sound and begins playing
+AMBIENT-OFF: loops the sound but begins silent
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+TOGGLE: a second activation stops the sound
+"noise" sound file or alias to play
+"volume" loudness (default set by the engine)
+"min_dist" distance within which it is at full volume (default set by the engine)
+"channel" number of the sound channel (default voice)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED trigger_camerause (1 0 0) ? VISIBLE x NOT_PLAYERS MONSTERS
+Shows the player what a camera sees. Where cameras are linked, each use moves one link further.
+
+VISIBLE: draws the brush
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+"target" name of the camera to look through
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED trigger_changelevel (1 0 0) ? NO_INTERMISSION x NOT_PLAYERS MONSTERS PROJECTILES
+Ends the level and loads another one.
+
+NO_INTERMISSION: has no effect in the game code
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+"map" name of the level to load
+"spawnspot" targetname of the info_player_start to arrive at
+"thread" script label run on leaving (default LevelComplete)
+"targetname" name that other entities and scripts use for this one
+"delay" seconds to wait before leaving (default 0)
+*/
+
+/*QUAKED trigger_damagetargets (1 0 0) ? SOLID x NOT_PLAYERS NOT_MONSTERS PROJECTILES
+When fired, damages the entities it targets.
+
+SOLID: can be shot, and hands the damage it takes on to its targets
+NOT_PLAYERS: players cannot set it off
+NOT_MONSTERS: monsters cannot set it off
+PROJECTILES: missiles and shots can set it off
+"target" name of the entities to damage
+"damage" amount dealt; 0 kills outright (default 0)
+"targetname" name that other entities and scripts use for this one
+"message" text to show the player who sets it off
+"noise" sound played for whoever sets it off
+*/
+
+/*QUAKED trigger_exit (1 0 0) ?
+Shows the exit sign while a player stands in it. It does not change level by itself.
+
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED trigger_givepowerup (1 0 0) ? x x NOT_PLAYERS MONSTERS
+Gives a power-up to whoever enters, unless they already have it.
+
+NOT_PLAYERS: players get nothing
+MONSTERS: despite the name, setting this bars monsters, which otherwise get the power-up too
+"powerupname" class name of the power-up to give, such as AntiSBJuice
+"oneshot" if present, works a single time
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+*/
+
+/*QUAKED trigger_hurt (1 0 0) ? x x NOT_PLAYERS NOT_MONSTERS PROJECTILES
+Damages whatever is inside it. Armour and skill level make no difference.
+
+NOT_PLAYERS: players are safe
+NOT_MONSTERS: monsters are safe
+PROJECTILES: missiles and shots set it off too
+"damage" amount dealt each time (default 10)
+"damagetype" kind of damage, such as crush, fire, falling, electric or radiation (default crush)
+"damage_type" another spelling of "damagetype"
+"dmg" not read by this entity: use "damage"
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"wait" seconds before it can fire again (default 0.2)
+"cnt" times it can fire, -1 for no limit (default -1)
+*/
+
+/*QUAKED trigger_multiple (1 0 0) ? x x NOT_PLAYERS MONSTERS PROJECTILES
+An invisible volume that fires each time something allowed enters it.
+
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"wait" seconds before it can fire again (default 0.2)
+"cnt" times it can fire, -1 for no limit (default -1)
+"message" text to show the player who sets it off
+"noise" sound played for whoever sets it off
+"key" item that must be carried to set it off
+"health" if set, it must be shot rather than touched, and takes this much damage
+"damage_type" only this kind of damage hurts it, such as sword, sling or all
+"angle" only fires for something coming from the matching direction
+"cone" half angle in degrees allowed around "angle" (default 60)
+*/
+
+/*QUAKED trigger_music (1 0 0) ? NORMAL ACTION NOT_PLAYERS MONSTERS PROJECTILES SUSPENSE MYSTERY SURPRISE
+Changes the mood of the music.
+
+NORMAL: starts with the normal mood
+ACTION: starts with the action mood
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+SUSPENSE: starts with the suspense mood
+MYSTERY: starts with the mystery mood
+SURPRISE: starts with the surprise mood
+"current" mood to play, overriding the flags (default normal)
+"fallback" mood that follows it (default normal)
+"altcurrent" mood for the alternative activation (default normal)
+"altfallback" mood that follows that one (default normal)
+"oneshot" if present, works a single time
+"cnt" times it can fire, -1 for no limit (default -1)
+"wait" seconds before it can fire again (default 1)
+"targetname" name that other entities and scripts use for this one
+"delay" seconds between being set off and acting (default 0)
+*/
+
+/*QUAKED trigger_once (1 0 0) ? NOTOUCH x NOT_PLAYERS MONSTERS PROJECTILES
+A trigger that works a single time and then removes itself.
+
+NOTOUCH: ignores touching; only another entity or a script can fire it
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"cnt" times it can fire, -1 for no limit (default 1)
+"message" text to show the player who sets it off
+"noise" sound played for whoever sets it off
+"key" item that must be carried to set it off
+"health" if set, it must be shot rather than touched, and takes this much damage
+"damage_type" only this kind of damage hurts it, such as sword, sling or all
+"angle" only fires for something coming from the matching direction
+"cone" half angle in degrees allowed around "angle" (default 60)
+*/
+
+/*QUAKED trigger_push (1 0 0) ? x x NOT_PLAYERS NOT_MONSTERS NOT_PROJECTILES
+Throws whatever enters it, either along its angle or in an arc towards a target.
+
+NOT_PLAYERS: leaves players alone
+NOT_MONSTERS: leaves monsters alone
+NOT_PROJECTILES: leaves missiles and shots alone
+"speed" strength of the push (default 1000)
+"angle" direction of the push when there is no target
+"target" spot to launch towards, and also an entity to activate
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED trigger_pushany (1 0 0) ? x x NOT_PLAYERS NOT_MONSTERS NOT_PROJECTILES
+A push volume that can aim in any direction, including up and down.
+
+NOT_PLAYERS: leaves players alone
+NOT_MONSTERS: leaves monsters alone
+NOT_PROJECTILES: leaves missiles and shots alone
+"speed" speed given to whatever it pushes (default 1000)
+"angles" pitch, yaw and roll of the push when there is no target
+"target" spot to launch towards, and also an entity to activate
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED trigger_pushobject (1 0 0) ?
+Fires when a func_pushobject is shoved into it. Works once by default.
+
+"triggername" targetname of the only object that counts; any object if unset
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"cnt" times it can fire, -1 for no limit (default 1)
+"wait" seconds before it can fire again (default 0.2)
+"message" text to show the player who sets it off
+"noise" sound played for whoever sets it off
+*/
+
+/*QUAKED trigger_relay (1 0 0) (-8 -8 -8) (8 8 8) x x NOT_PLAYERS MONSTERS PROJECTILES
+Passes an activation on, with an optional delay, to other entities. It cannot be touched.
+
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"wait" seconds before it can fire again (default 0.2)
+"cnt" times it can fire, -1 for no limit (default -1)
+"message" text to show the player who sets it off
+"noise" sound played for whoever sets it off
+*/
+
+/*QUAKED trigger_secret (1 0 0) ? NOTOUCH x NOT_PLAYERS MONSTERS PROJECTILES
+Counts as one of the level's secrets and credits it when found. Works once and runs the standard secret script.
+
+NOTOUCH: ignores touching; only another entity or a script can fire it
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"delay" seconds between being set off and acting (default 0)
+"message" text to show the player who sets it off
+"noise" sound played for whoever sets it off
+*/
+
+/*QUAKED trigger_setvariable (1 0 0) ? NOTOUCH LEVEL NOT_PLAYERS MONSTERS PROJECTILES
+Changes a script variable when fired, once.
+
+NOTOUCH: ignores touching; only another entity or a script can fire it
+LEVEL: changes a level variable instead of a game variable
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+PROJECTILES: missiles and shots can set it off
+"variable" name of the variable to change (default undefined)
+"value" new value, or increment, decrement or toggle (default notset)
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+*/
+
+/*QUAKED trigger_teleport (.5 .5 .5) ? VISIBLE x NOT_PLAYERS NOT_MONSTERS NOT_PROJECTILES NO_EFFECTS
+Moves whatever enters it to the entity it targets.
+
+VISIBLE: draws the brush
+NOT_PLAYERS: players cannot use it
+NOT_MONSTERS: despite the name, setting this lets monsters use it
+NOT_PROJECTILES: despite the name, setting this lets missiles use it
+NO_EFFECTS: moves at once, without the glow and pause
+"target" the func_teleportdest to arrive at
+"thread" script label to run when fired
+"teleportthread" script label run when a player arrives
+"wait" seconds before it can fire again (default 0.2)
+"targetname" name that other entities and scripts use for this one
+*/
+
+/*QUAKED trigger_use (1 0 0) ? VISIBLE x NOT_PLAYERS MONSTERS
+A volume that fires when somebody presses the use key on it.
+
+VISIBLE: draws the brush
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"wait" seconds before it can fire again (default 0.2)
+"cnt" times it can fire, -1 for no limit (default -1)
+"message" text to show the player who sets it off
+"noise" sound played for whoever sets it off
+"key" item that must be carried to set it off
+*/
+
+/*QUAKED trigger_useonce (1 0 0) ? VISIBLE x NOT_PLAYERS MONSTERS
+Like trigger_use, but works a single time.
+
+VISIBLE: draws the brush
+NOT_PLAYERS: players cannot set it off
+MONSTERS: monsters can set it off
+"targetname" name that other entities and scripts use for this one
+"target" name of the entities to activate
+"killtarget" name of the entities to delete when this fires
+"thread" script label to run when this fires
+"delay" seconds between being set off and acting (default 0)
+"cnt" times it can fire, -1 for no limit (default 1)
+"message" text to show the player who sets it off
+"noise" sound played for whoever sets it off
+"key" item that must be carried to set it off
+*/
+
+/*QUAKED waypoint (0 .5 0) (-8 -8 -8) (8 8 8)
+Older name for info_waypoint; it behaves the same.
+
+"targetname" name that other entities and scripts use for this one
+"target" the next stop
+"angle" yaw a mover can take on here
+*/
+
+/*QUAKED worldspawn (0 0 0) ? CINEMATIC
+The level itself: there is exactly one, holding the world's brushes.
+
+CINEMATIC: the level is a cutscene
+"message" title of the level
+"script" script file in maps, used besides the one named after the map
+"soundtrack" music file of moods
+"nextmap" level that follows this one
+"skipthread" script label run when the player skips a scene
+"gravity" strength of gravity (default 800)
+"farplane" distance at which fog closes off the view; 0 for none (default 0)
+"farplane_color" colour of that fog (default 0 0 0)
+"farplane_cull" 0 to keep drawing beyond it (default 1)
+"skyalpha" opacity of the sky (default 1)
+"skyportal" 0 to switch off the portal sky (default 1)
+"watercolor" tint under water (default 0 0 1)
+"wateralpha" strength of that tint (default 0.1)
+"lavacolor" tint in lava (default 1 0.3 0)
+"lavaalpha" strength of that tint (default 0.6)
+"ambientlight" red, green and blue added everywhere by the compiler
+"ambient" older ambient level, multiplied by "_color"; used without "ambientlight"
+"_color" colour for "ambient"
+"suncolor" red, green and blue of sunlight; no sun if unset
+"sundirection" pitch, yaw and roll pointing towards the sun
+"sunlight" older brightness key that the compiler does not use
+"sunflare" position in the map of the sun's glare
+"lightmapdensity" lightmap scale used where a surface has none of its own
+"sunflare_inportalsky" set to 1 when the glare belongs to the sky portal
+"gridsize" spacing of the light grid as x y z
+*/

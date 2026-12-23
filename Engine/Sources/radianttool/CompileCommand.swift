@@ -3,6 +3,7 @@
 // Follows: main's switch parsing, id's q3map/bsp.c
 
 import Foundation
+import RadiantGames
 import RadiantMap
 import RadiantTech3Compiler
 
@@ -19,8 +20,11 @@ enum CompileCommand {
                                    [-farplane n | -nofarplane] [-threads n]
                                    [-nolight] [-noextra] [-fixbugs]
                                    [-nodetail] [-nowater] [-fulldetail]
-        games: \(CompileGame.allCases.map(\.rawValue).joined(separator: ", "))
+        games: \(games.map(\.rawValue).joined(separator: ", "))
         """
+
+    /// The games there is a compiler for.
+    private static let games: [GameID] = [.fakk2]
 
     /// What the command line asked for.
     struct Request {
@@ -43,7 +47,7 @@ enum CompileCommand {
         var request: Request?
         var output: URL?
         var data: URL?
-        var game: CompileGame?
+        var game: GameID?
         var options = MapCompileOptions()
         var index = 0
         func value(for flag: String) throws(UsageError) -> String {
@@ -58,8 +62,8 @@ enum CompileCommand {
             case "-data": data = URL(filePath: try value(for: argument), directoryHint: .isDirectory)
             case "--game":
                 let name = try value(for: argument)
-                game = CompileGame(rawValue: name)
-                guard game != nil else { throw UsageError("no compiler for the game \(name)") }
+                game = GameID(rawValue: name)
+                guard let game, games.contains(game) else { throw UsageError("no compiler for the game \(name)") }
             case "-window": options.visWindow = try count(argument, try value(for: argument))
             case "-threads": options.concurrency = try count(argument, try value(for: argument))
             case "-farplane":
@@ -190,14 +194,6 @@ enum CompileCommand {
         FileHandle.standardError.write(Data("radianttool compile: \(message)\n".utf8))
         return status
     }
-}
-
-/// A game `radianttool compile` has a compiler for, by the name `--game` takes.
-///
-/// Phase 1's game profiles replace it.
-enum CompileGame: String, CaseIterable {
-    /// Heavy Metal: F.A.K.K.².
-    case fakk2
 }
 
 /// A command line the command can't use.

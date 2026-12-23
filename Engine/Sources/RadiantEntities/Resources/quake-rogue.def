@@ -1,0 +1,424 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 1996-2022 id Software LLC
+// Quake: Dissolution of Eternity: entity descriptions from id's game code. Written by Reference/entities.py.
+
+/*QUAKED buzzsaw (0 .5 .8) (-18 -18 -18) (18 18 18) Vertical
+The buzzsaw trap.
+
+currentammo: amount of damage for each contact. (default 10)
+speed: speed that it will follow it's path. (default 10)
+
+Use the angle buttons to point the buzzsaw in the direction it
+should face.
+
+Place on a monster path if you want it to move.
+
+If it is targeted, it will wait until triggered to activate.
+
+It will not damage players until activated.
+*/
+
+/*QUAKED dmatch_tag_token (1 1 0) (-16 -16 -16) (16 16 16)
+The deathmatch tag token.
+*/
+
+/*QUAKED dragon_corner (0.5 0.3 0) (-16 -16 -16) (16 16 16)
+Only for use with monster_dragon. Use only as transitions
+between rooms.
+*/
+
+/*QUAKED earthquake (0 1 0) (-8 -8 -8) (8 8 8) Random
+The Earthquake generator.
+
+delay - duration of the tremor (default 20)
+wait - time between tremors (default 60)
+weapon - richter scale of movement (default 40)
+
+RANDOM affects the times only. It will change the randomly between
+0-n where n is the duration or time between.
+
+weapon - if you give a weapon value of 40, the X and Y displacement
+can vary between -20 and +20, a range of 40.
+*/
+
+/*QUAKED func_ctf_wall (0 .5 .8) ?
+This is just a solid wall if not inhibitted
+Only appears in CTF teamplay
+*/
+
+/*QUAKED func_elvtr_button (0 .5 .8) ? ELVTR_DOWN
+ELEVATOR BUTTON ONLY!
+
+ELVTR_DOWN causes this to be a DOWN button.
+Default is UP.
+
+When a button is touched, it moves some distance in the direction of it's angle, triggers all of it's targets, waits some time, then returns to it's original position where it can be triggered again.
+
+"angle"		determines the opening direction
+"target"	all entities with a matching targetname will be used
+"speed"		override the default 40 speed
+"wait"		override the default 1 second wait (-1 = never return)
+"lip"		override the default 4 pixel lip remaining at end of move
+"health"	if set, the button must be killed instead of touched
+"sounds"
+0) steam metal
+1) wooden clunk
+2) metallic click
+3) in-out
+*/
+
+/*QUAKED func_new_plat (0 .5 .8) ? DN_N_WAIT PLT_TOGGLE ELEVATOR START_AT_TOP PLAT2 P2_BOTTOM
+
+--------------
+DN_N_WAIT is a plat that starts at the top and when triggered, goes down, waits, then comes back up.
+health - number of seconds to wait (default 5)
+
+--------------
+PLT_TOGGLE is a plat that will change between the top and bottom each time it is triggered.
+
+--------------
+ELEVATOR is an elevator plat. You can have as many levels as you want but they must be all the same distance away. Use elevator button entity as the trigger.
+  cnt is the number of floors
+  height is the distance between floors
+
+START_AT_TOP is an optional flag for elevators. It just tells the elevator that it's position is the top floor. (Default is the bottom floor) USE THIS ONLY WITH ELEVATORS!
+
+--------------
+PLAT2 is a fixed version of the original plat. If you want the plat to start at the bottom and move to the top on demand, use a negative height. That will tell Quake to lower the plat at spawn time. Always place this plat type in the top position when making the map. This will ensure correct lighting, hopefully. If a plat2 is the target of a trigger, it will be disabled until it has been triggered. Delay is the wait before the plat returns to original position.
+
+If you don't want to bother figuring out the height, don't put a
+value in the height
+
+delay		default 3
+speed		default 150
+cnt			default 2
+
+P2_BOTTOM is an optional switch to have an auto-sized plat2 start at the bottom.
+--------------
+Plats are always drawn in the extended position, so they will light correctly.
+
+If the plat is the target of another trigger or button, it will start out disabled in the extended position until it is trigger, when it will lower and become a normal plat.
+
+If the "height" key is set, that will determine the amount the plat moves, instead of being implicitly determined by the model's height.
+Set "sounds" to one of the following:
+1) base fast
+2) chain slow
+*/
+
+/*QUAKED func_plat (0 .5 .8) ? PLAT_LOW_TRIGGER
+speed	default 150
+
+Plats are always drawn in the extended position, so they will light correctly.
+
+If the plat is the target of another trigger or button, it will start out disabled in the extended position until it is triggered, when it will lower and become a normal plat.
+
+If the "height" key is set, that will determine the amount the plat moves, instead of being implicitly determined by the model's height.
+Set "sounds" to one of the following:
+1) base fast
+2) chain slow
+*/
+
+/*QUAKED info_overlord_destination (.5 .5 .5) (-8 -8 -8) (8 8 32)
+This is the destination marker for the overlord.
+
+It does not require any other fields filled in.
+*/
+
+/*QUAKED info_player_team1 (1 0 1) (-16 -16 -24) (16 16 24)
+potential spawning position for CTF games team 1.
+*/
+
+/*QUAKED info_player_team2 (1 0 1) (-16 -16 -24) (16 16 24)
+potential spawning position for CTF games team 2.
+*/
+
+/*QUAKED item_cells (0 .5 .8) (0 0 0) (32 32 32) big
+Small box is 6, Big box is 12.
+*/
+
+/*QUAKED item_flag (0 .5 .8) (-8 -8 -32) (8 8 24)
+flag for OneTeam play.
+Only appears in CTF teamplay
+
+The flag waves 90 degrees off from the entity angle. If
+you want the flag to point at 180, set then entity angle
+to 90.
+*/
+
+/*QUAKED item_flag_team1 (0 .5 .8) (-8 -8 -32) (8 8 24)
+red team flag
+Only appears in CTF teamplay
+
+The flag waves 90 degrees off from the entity angle. If
+you want the flag to point at 180, set then entity angle
+to 90.
+*/
+
+/*QUAKED item_flag_team2 (0 .5 .8) (-8 -8 -32) (8 8 24)
+blue team flag
+Only appears in CTF teamplay
+
+The flag waves 90 degrees off from the entity angle. If
+you want the flag to point at 180, set then entity angle
+to 90.
+*/
+
+/*QUAKED item_lava_spikes (0 .5 .8) (0 0 0) (32 32 32) big
+Small box is 25, Big box is 50.
+*/
+
+/*QUAKED item_multi_rockets (0 .5 .8) (0 0 0) (32 32 32) big
+Small box is 5, Big box is 10.
+*/
+
+/*QUAKED item_plasma (0 .5 .8) (0 0 0) (32 32 32) big
+Small box is 6, Big box is 12.
+*/
+
+/*QUAKED item_powerup_belt (0 .5 .8) (-16 -16 -24) (16 16 32)
+The anti-grav belt
+*/
+
+/*QUAKED item_powerup_shield (0 .5 .8) (-16 -16 -24) (16 16 32)
+The shield upgrade
+*/
+
+/*QUAKED item_random_powerup (0 .5 .8) (-16 -16 -24) (16 16 32)
+The Random Box!
+
+Contains a random powerup.
+*/
+
+/*QUAKED item_rockets (0 .5 .8) (0 0 0) (32 32 32) big
+Small box is 5, Big box is 10.
+*/
+
+/*QUAKED item_shells (0 .5 .8) (0 0 0) (32 32 32) big
+Small box is 20, Big box is 40.
+*/
+
+/*QUAKED item_sphere (0 0 1) (-8 -8 -8) (8 8 8) ?
+The $qc_vengeance_sphere. DEATHMATCH ONLY.
+*/
+
+/*QUAKED item_spikes (0 .5 .8) (0 0 0) (32 32 32) big
+Small box is 25, Big box is 50.
+*/
+
+/*QUAKED item_time_core (1 0 0) (-8 -8 -8) (8 8 8)
+*/
+
+/*QUAKED item_time_machine (1 1 0) (-64 -64 -144) (64 64 0)
+*/
+
+/*QUAKED light_candle (0 .5 0) (-4 -4 -10) (4 4 10)
+Candle
+Default light value is 200
+Default style is 0
+*/
+
+/*QUAKED light_lantern (0 .5 0) (-10 -10 -20) (10 10 20)
+Light-emitting lantern.
+Default light value is 200
+Default style is 0
+*/
+
+/*QUAKED light_torch_small_walltorch (0 .5 0) (-10 -10 -20) (10 10 20) Quiet
+Short wall torch
+Default light value is 300
+Default style is 0
+*/
+
+/*QUAKED ltrail_end (0 1 0) (-8 -8 -8) (8 8 8)
+Ending point of a lightning trail.
+Does not fire any lightning.
+
+Set frags to amount of time before next item is triggered.
+Default is 0.3 seconds.
+*/
+
+/*QUAKED ltrail_relay (0 1 0) (-8 -8 -8) (8 8 8)
+Relay point of a lightning trail.
+Set currentammo to amount of damage you want the lightning to do.
+Default is 25.
+
+Set frags to amount of time before next item is triggered.
+Default is 0.3 seconds.
+
+Set weapon to amount of time to be firing the lightning.
+Default is 0.3 seconds.
+*/
+
+/*QUAKED ltrail_start (0 1 0) (-8 -8 -8) (8 8 8) LT_TOGGLE
+Starting point of a lightning trail.
+Set currentammo to amount of damage you want the lightning to do.
+Default is 25.
+
+Set frags to amount of time before next item is triggered.
+Default is 0.3 seconds.
+
+Set weapon to amount of time to be firing the lightning.
+Default is 0.3 seconds.
+
+Set the LT_TOGGLE checkbox if you want the lightning shooter to continuously fire until triggered again.
+*/
+
+/*QUAKED monster_dragon (1 0 0) (-32 -32 -24) (32 32 64) Ambush
+*/
+
+/*QUAKED monster_eel (1 0 0) (-16 -16 -24) (16 16 32) Ambush
+*/
+
+/*QUAKED monster_fish (1 0 0) (-16 -16 -24) (16 16 32) Ambush
+*/
+
+/*QUAKED monster_hell_knight (1 0 0) (-16 -16 -24) (16 16 40) Ambush Statue
+
+Statue - select this to use the stone skin and have him frozen in place.
+
+delay: time from sight to attack (default 5)
+frame: frame to be frozen in. (default 73)
+*/
+
+/*QUAKED monster_knight (1 0 0) (-16 -16 -24) (16 16 40) Ambush Statue
+
+Statue - select this to use the stone skin and have him frozen in place.
+
+delay: time from sight to attack (default 5)
+frame: frame to be frozen in. (default 44)
+*/
+
+/*QUAKED monster_lava_man (1 0 0) (-32 -32 -24) (32 32 64) Ambush Sleeping
+*/
+
+/*QUAKED monster_morph (1 0 0) (-16 -16 -24) (16 16 32) Ambush Aztec Egyptian Greek
+The morphing monster.
+
+Select the look of the monster (Aztec,Greek,Egyptian).
+If the monster has a targetname (triggered by something) he will rise up out of the floor when triggered.
+*/
+
+/*QUAKED monster_mummy (1 0 0) (-16 -16 -24) (16 16 32) Ambush Lying Stronger
+
+Lying - mummy will start lying down, and stand when player spotted.
+Stronger - mummy starts with 1000 hitpoints, rather than 500.
+*/
+
+/*QUAKED monster_ogre (1 0 0) (-32 -32 -24) (32 32 64) Ambush Boss Normal
+The Ogre
+
+Boss: use the modified skin and fire multigrenades.
+Normal: use the original skin and fire normal grenades.
+*/
+
+/*QUAKED monster_super_wrath (1 0 0) (-16 -16 -24) (16 16 32) Ambush BossMode
+The super wrath (Overlord).
+
+BossMode enables the superwrath's powershield and the random teleporting.
+*/
+
+/*QUAKED monster_sword (1 0 0) (-16 -16 -24) (16 16 40) Ambush
+The Invisible Swordsman
+
+delay - seconds after first sighting before it attacks (default 10)
+*/
+
+/*QUAKED monster_tarbaby (1 0 0) (-16 -16 -24) (16 16 24) Ambush Blue Green Spots
+The Spawn (and hellspawn)
+
+The spawn type is random by default.
+If you want a specific type, select "Blue", "Green", or "Spots".
+*/
+
+/*QUAKED monster_wrath (1 0 0) (-16 -16 -24) (16 16 32) Ambush
+*/
+
+/*QUAKED monster_zombie (1 0 0) (-16 -16 -24) (16 16 32) Crucified Lying ambush Sneaky
+
+Crucified - Zombie stays stuck in the wall, moans and writhes.
+Lying - Zombie will start lying down, and stand when player spotted.
+Ambush - Just like all the other ambush flags.
+Sneaky - Zombie stays stuck in the wall, but breaks his chains, hops off the wall, and attacks after seeing the player.
+
+If crucified, stick the bounding box 12 pixels back into a wall to look right.
+*/
+
+/*QUAKED pendulum (0 .5 .8) (-8 -24 -100) (8 24 100) PEND_X PEND_Y PEND_TRG
+The Pendulum
+
+Values:
+delay - amount of time (in seconds) before starting swinging. default 1.
+currentammo - amount of damage for each contact. default 5.
+
+Directional Flags: Pendulum swings perpendicular to it's angle. (eg. A pendulum facing east will swing north/south).
+
+Default: PEND_Y
+
+The pendulum angle is set automatically depending on the PEND_ choice.
+
+PEND_X - a pendulum hanging from the ceiling swinging parallel to the X axis.
+PEND_Y - a pendulum hanging from the ceiling swinging parallel to the Y axis.
+
+PEND_TRG - the pendulum must be triggered to start swinging. The delay value still affects the pendulum.
+*/
+
+/*QUAKED rubble_generator (1 1 0) (-8 -8 -8) (8 8 8) LavaRock Active
+Rubble Generator - cave colored rock chunks flung at the target. Triggering the generator will turn it off and on.
+
+LavaRock - a lava rock texture, based on rich's pumice
+Active - start the generator immediately.
+
+delay - time between rubble pieces (Default 5 sec)
+*/
+
+/*QUAKED trap_spikeshooter (0 .5 .8) (-8 -8 -8) (8 8 8) superspike laser lava superlava skilllava fireball
+When triggered, fires a spike in the direction set in QuakeEd.
+Laser, Lava and SuperLava are only for REGISTERED.
+*/
+
+/*QUAKED trigger_changelevel (0.5 0.5 0.5) ? NO_INTERMISSION
+When the player touches this, he gets sent to the map listed in the "map" variable.  Unless the NO_INTERMISSION flag is set, the view will go to the info_intermission spot and display stats.
+*/
+
+/*QUAKED trigger_dragon (.5 .5 .5) ? A B C
+Trigger to let dragon know what room you're in.
+
+Set the A,B,C to which room this trigger is at.
+
+Point the trigger towards the room. If the player is going
+the direction the trigger points, he is entering the room.
+If not, he is leaving.
+*/
+
+/*QUAKED trigger_earthquake (.5 .5 .5) ?
+The Earthquake generator.
+
+Anytime a person is in an active field, they shake. If the trigger is a target, it will be OFF until triggered. It will then toggle between ON and OFF.
+
+weapon - richter scale of movement (default 40)
+
+weapon - if you give a weapon value of 40, the X and Y displacement
+can vary between -20 and +20, a range of 40.
+*/
+
+/*QUAKED trigger_earthquake_kill (.5 .5 .5) ?
+Trigger to kill the level-wide earthquake.
+*/
+
+/*QUAKED trigger_explosion (.5 .5 .5) ?
+Variable sized repeatable trigger.  Must be targeted at one or more entities. Only set off when killed, and is only damaged by T_RadiusDamage.
+
+health: amount of damage needed to set off trigger.
+*/
+
+/*QUAKED trigger_push (.5 .5 .5) ? PUSH_ONCE PUSH_TOGL PUSH_ACTIVE
+Pushes the player.
+
+speed: velocity of push. (default 1000)
+*/
+
+/*QUAKED trigger_teleport (.5 .5 .5) ? PLAYER_ONLY SILENT CTF_ONLY
+Any object touching this will be transported to the corresponding info_teleport_destination entity. You must set the "target" field, and create an object with a "targetname" field that matches.
+
+If the trigger_teleport has a targetname, it will only teleport entities when it has been fired.
+*/

@@ -18,8 +18,8 @@ public import RadiantFoundation
 public struct GameFiles: Sendable {
     /// Where a file was found.
     enum Location: Sendable {
-        /// In an archive.
-        case archive(ZipArchive, ZipEntry)
+        /// In an archive, at a position in its directory.
+        case archive(GameArchive, index: Int)
 
         /// In a folder.
         case loose(URL)
@@ -49,14 +49,14 @@ public struct GameFiles: Sendable {
         searchPath = SearchPath(folders, archives: OpenedArchives(for: folders, isParallel: isParallel))
     }
 
-    /// What was wrong with each archive that had to be left out.
+    /// What was wrong with each archive or file in an archive that had to be left out.
     public var problems: [MalformedDataError] { searchPath.problems }
 
     /// What there is to say about the language archives, one sentence each.
     public var notices: [String] { searchPath.notices }
 
-    /// The mounted archives, the first one searched first.
-    public var archives: [ZipArchive] { searchPath.archives.map(\.zip) }
+    /// The mounted PK3 archives, the first one searched first.
+    public var archives: [ZipArchive] { searchPath.archives.compactMap(\.zip) }
 
     /// Reads a whole file.
     ///
@@ -65,9 +65,9 @@ public struct GameFiles: Sendable {
     /// - Returns: The contents, or `nil` when there is no such file or the path leads outside the game.
     /// - Throws: ``MalformedDataError`` when the file is in an archive and damaged.
     public func contents(of path: String) throws(MalformedDataError) -> [UInt8]? {
-        guard let path = GameFilePath(path), let location = locate(path) else { return nil }
+        guard let location = locate(path) else { return nil }
         switch location {
-        case .archive(let archive, let entry): return try archive.contents(of: entry)
+        case .archive(let archive, let index): return try archive.contents(at: index)
         case .loose(let url): return (try? Data(contentsOf: url)).map { [UInt8]($0) }
         }
     }
@@ -76,7 +76,22 @@ public struct GameFiles: Sendable {
     ///
     /// - Parameter path: The file's path in the game.
     /// - Returns: `true` if ``contents(of:)`` would find it.
-    public func fileExists(at path: String) -> Bool { GameFilePath(path).flatMap(locate) != nil }
+    public func fileExists(at path: String) -> Bool { locate(path) != nil }
+
+    /// Finds a file by its path as text.
+    ///
+    /// A path that could lead out of a folder is looked for only among the names in PAKs.
+    ///
+    /// - Parameter path: The file's path in the game.
+    /// - Returns: Where the first place that has the file keeps it, or `nil`.
+    private func locate(_ path: String) -> Location? {
+        if let path = GameFilePath(path) { return locate(path) }
+        guard let path = GameFilePath(inPack: path) else { return nil }
+        for archive in searchPath.archives where archive.isPack {
+            if let index = archive.index(of: path) { return .archive(archive, index: index) }
+        }
+        return nil
+    }
 
     /// Finds a file (the search in `FS_FOpenFileRead`).
     ///
@@ -88,7 +103,7 @@ public struct GameFiles: Sendable {
         for place in searchPath.places {
             switch place {
             case .archive(let archive):
-                if let entry = archive.entry(for: path) { return .archive(archive.zip, entry) }
+                if let index = archive.index(of: path) { return .archive(archive, index: index) }
             case .folder(let folder):
                 let url = folder.url(of: path)
                 if url.isFile { return .loose(url) }

@@ -10,6 +10,7 @@
 		8ABCAC6AA425ABF357893EA4 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = F1744889D4E2C2CB63B554BA /* LICENSE */; };
 		B39AA93FAE48AFFF7B89E63E /* SwiftRadiantApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90370C40390A06532E640FD /* SwiftRadiantApp.swift */; };
 		BE7D5ABE57F4BFA7444313DB /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = F8C7EC627EAC02FA93385545 /* NOTICE */; };
+		FEDB77F7480AFFA5A10E0948 /* RadiantInterface in Frameworks */ = {isa = PBXBuildFile; productRef = 88B6EE043A8BCF00A2FC9AEC /* RadiantInterface */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -19,6 +20,17 @@
 		F1744889D4E2C2CB63B554BA /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
 		F8C7EC627EAC02FA93385545 /* NOTICE */ = {isa = PBXFileReference; path = NOTICE; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		35748FBEEE792E5763505F69 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FEDB77F7480AFFA5A10E0948 /* RadiantInterface in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		10C0AE82DDE882957F33166E /* Packages */ = {
@@ -65,6 +77,7 @@
 			buildPhases = (
 				B6E836B2314B81C39D150354 /* Sources */,
 				8BD6C8A80B8A54A004FE3233 /* Resources */,
+				35748FBEEE792E5763505F69 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -72,6 +85,7 @@
 			);
 			name = SwiftRadiant;
 			packageProductDependencies = (
+				88B6EE043A8BCF00A2FC9AEC /* RadiantInterface */,
 			);
 			productName = SwiftRadiant;
 			productReference = 062A39ECE09C71FCDCFE7A64 /* SwiftRadiant.app */;
@@ -357,6 +371,13 @@
 			relativePath = Engine;
 		};
 /* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		88B6EE043A8BCF00A2FC9AEC /* RadiantInterface */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RadiantInterface;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 453D4E978AA2AA8D2035E2F4 /* Project object */;
 }

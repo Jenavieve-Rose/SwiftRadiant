@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Follows: `LoadShaderImage`, id's q3map/shaders.c, for the order in which a shader's pictures are tried
+import RadiantFileSystem
+import RadiantFoundation
+import RadiantImages
+import RadiantShaders
+
+/// The textures of a game with shader scripts: each shader, and each image file that has none.
+struct ShaderTextureStore: TextureStore {
+    /// The folder the names of textures leave out.
+    private static let folder = "textures/"
+
+    /// The game's files.
+    private let files: GameFiles
+
+    /// The shaders of every script that could be read.
+    private let shaders: ShaderLibrary
+
+    /// The kinds of image file, the first one found winning.
+    private let formats: [ImageFormat]
+
+    /// The surface flag of each `surfaceparm` keyword.
+    private let surfaceFlags: [String: UInt32]
+
+    /// The content flag of each `surfaceparm` keyword.
+    private let contentFlags: [String: UInt32]
+
+    let names: [String]
+
+    let problems: [MalformedDataError]
+
+    /// Reads the shader scripts and finds the image files.
+    ///
+    /// - Parameters:
+    ///   - files: The game's files.
+    ///   - profile: The game's profile.
+    init(files: GameFiles, profile: GameProfile) {
+        let paths = files.records(under: "scripts/", endingIn: [".shader"]).map(\.path)
+        let scripts = ParallelStage.mapNow(paths, isParallel: true) { path in
+            Result { () throws(MalformedDataError) in
+                try ShaderFile(contents: try files.contents(of: path) ?? [], file: path)
+            }
+        }
+        shaders = ShaderLibrary(files: scripts.compactMap { try? $0.get() })
+        problems = scripts.compactMap { if case .failure(let error) = $0 { error } else { nil } }
+        self.files = files
+        formats = profile.imageFormats
+        surfaceFlags = Dictionary(uniqueKeysWithValues: profile.surfaceFlags.map { ($0.name, $0.bits) })
+        contentFlags = Dictionary(uniqueKeysWithValues: profile.contentFlags.map { ($0.name, $0.bits) })
+        let images = files.records(under: Self.folder, endingIn: formats.map { ".\($0.rawValue)" })
+        let known = images.map { Self.stem(of: $0.path) } + shaders.byName.keys.filter { $0.hasPrefix(Self.folder) }
+        names = Set(known).map { String($0.dropFirst(Self.folder.count)) }
+    }
+
+    func texture(named name: String) throws(MalformedDataError) -> GameTexture? {
+        let path = Self.folder + name
+        let shader = shaders.find(path)
+        let pictures = (shader.map { [$0.editorImage] } ?? []) + [path] + (shader?.stages.flatMap(\.textures) ?? [])
+        for picture in pictures {
+            guard let (image, source) = try image(at: picture) else { continue }
+            let flags = shader?.surfaceParameters.map(\.lowercasedASCII) ?? []
+            return GameTexture(
+                name: name, image: image, source: source,
+                surfaceFlags: flags.reduce(0) { $0 | surfaceFlags[$1, default: 0] },
+                contentFlags: flags.reduce(0) { $0 | contentFlags[$1, default: 0] })
+        }
+        return nil
+    }
+
+    /// Reads the picture a shader names.
+    ///
+    /// Whatever extension the shader gives, each kind of file is tried in turn, as the game does.
+    ///
+    /// - Parameter reference: The path, with or without an extension. One that begins with `$` or `*` names a
+    ///   picture the game makes.
+    /// - Returns: The picture and its file's path, or `nil` when there is none.
+    /// - Throws: `MalformedDataError` when the file is damaged.
+    private func image(at reference: String) throws(MalformedDataError) -> (RGBAImage, String)? {
+        guard let first = reference.first, first != "$", first != "*" else { return nil }
+        let stem = Self.stem(of: GamePath.withSlashes(reference).lowercasedASCII)
+        for format in formats {
+            let path = "\(stem).\(format.rawValue)"
+            guard let bytes = try files.contents(of: path) else { continue }
+            switch format {
+            case .ftx: return (try FTXImage(contents: bytes, file: path).image, path)
+            case .tga: return (try TargaImage(contents: bytes, file: path).image, path)
+            case .jpg: return (try JPEGImage(contents: bytes, file: path).image, path)
+            }
+        }
+        return nil
+    }
+
+    /// Returns a path without the extension of an image file.
+    ///
+    /// Anything else after a dot is part of the name: F.A.K.K.² has a texture called `lt_edenlt.glow`.
+    ///
+    /// - Parameter path: The path in lower case.
+    /// - Returns: The path up to the extension.
+    private static func stem(of path: String) -> String {
+        let hasExtension = ["ftx", "tga", "jpg", "bmp", "pcx"].contains { path.hasSuffix(".\($0)") }
+        return hasExtension ? String(path.dropLast(4)) : path
+    }
+}

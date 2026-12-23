@@ -24,6 +24,7 @@ ROW = re.compile(r'^\|\s*`([^`]+)`\s*\|\s*`(\w+):([^`]+)`\s*\|\s*`([0-9a-f]{7,40
 REPOSITORIES = {
     'SwiftFAKK2': 'SwiftFAKK2_Mac/SwiftF.A.K.K.2',
     'SwiftQuake3': 'Quake3_Mac/SwiftQuake3',
+    'SwiftQuake2': 'Quake2_Mac/SwiftQuake2',
     'SwiftQuake': 'Quake_Mac/SwiftQuake',
 }
 PREFIXES = re.compile('FAKK|Radiant|Quake3|Quake')

@@ -1,22 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+import Foundation
+import RadiantInterface
 import SwiftUI
 
-/// The app's entry point: for now a single window that names it.
+/// The app's entry point: for now the window where games are set up.
 ///
-/// Games and their folders arrive in Phase 1, and the editor's own window in Phase 3 (design doc, Phases).
+/// The editor's own window arrives in Phase 3 (design doc, Phases).
 @main
 struct SwiftRadiantApp: App {
+    /// The games that are set up on this Mac.
+    @State private var library = GameLibrary(defaults: .standard)
+
     /// The app's one window.
     var body: some Scene {
-        Window("SwiftRadiant", id: "welcome") {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("SwiftRadiant").font(.largeTitle.bold())
-                Text("A level editor with built-in map compilers. There is nothing to edit yet.")
-                    .foregroundStyle(.secondary)
-            }
-            .padding(24)
-            .frame(width: 480, alignment: .leading)
+        Window("Games", id: "games") {
+            GamesView(library: library)
         }
-        .windowResizability(.contentSize)
+        .defaultSize(width: 780, height: 460)
     }
 }

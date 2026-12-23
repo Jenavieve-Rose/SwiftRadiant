@@ -55,8 +55,9 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         # Game folders are wherever the player keeps them, so the App Sandbox is off.
         ENABLE_APP_SANDBOX: NO
-    # Phase 0: the app shows nothing from the engine yet; each phase adds the products it uses.
-    dependencies: []
+    dependencies:
+      - package: SwiftRadiantEngine
+        product: RadiantInterface
 schemes:
   SwiftRadiant:
     build:
@@ -81,6 +82,9 @@ schemes:
         - package: SwiftRadiantEngine/RadiantBSPTests
         - package: SwiftRadiantEngine/RadiantCollisionTests
         - package: SwiftRadiantEngine/RadiantMapTests
+        - package: SwiftRadiantEngine/RadiantEntitiesTests
+        - package: SwiftRadiantEngine/RadiantGamesTests
+        - package: SwiftRadiantEngine/RadiantInterfaceTests
         - package: SwiftRadiantEngine/RadiantTech3CompilerTests
     archive:
       config: Release

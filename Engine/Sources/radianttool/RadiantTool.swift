@@ -10,6 +10,7 @@ import Foundation
 /// ```
 /// radianttool
 /// radianttool compile --game fakk2 swamp1.map -o swamp1.bsp
+/// radianttool list --game quake2 -data ~/Games/Quake2 maps/
 /// ```
 @main
 enum RadiantTool {
@@ -27,6 +28,8 @@ enum RadiantTool {
             exit(await CompileCommand.run(rest))
         case nil:
             print(banner)
+        case let name? where GameCommand(rawValue: name) != nil:
+            exit(GameCommand(rawValue: name)?.run(rest) ?? 2)
         case let name?:
             FileHandle.standardError.write(Data("radianttool: unknown command '\(name)'\n".utf8))
             exit(2)

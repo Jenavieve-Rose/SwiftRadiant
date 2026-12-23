@@ -28,16 +28,21 @@ public struct GameFolders: Equatable, Sendable {
     /// retail installer copies one of them to `fakk/pak1.pk3`. The named one is searched just above `pak1.pk3`.
     public var language: String
 
+    /// Which archives the game opens, and what it searches first.
+    public var archives: ArchiveRule
+
     /// Creates the settings.
     ///
     /// - Parameters:
     ///   - roots: The folders that hold the game folders, the last one searched first.
     ///   - games: The names of the game folders, the last one searched first.
     ///   - language: The language folder whose `pak1.pk3` is used. Empty means the one installed.
-    public init(roots: [URL], games: [String], language: String = "") {
+    ///   - archives: Which archives the game opens, and what it searches first. F.A.K.K.²'s rule is the default.
+    public init(roots: [URL], games: [String], language: String = "", archives: ArchiveRule = .zipsByNumber) {
         self.roots = roots
         self.games = games
         self.language = language
+        self.archives = archives
     }
 
     /// Creates the settings for one game folder on its own.
@@ -45,10 +50,11 @@ public struct GameFolders: Equatable, Sendable {
     /// - Parameters:
     ///   - gameFolder: The game folder, such as an installation's `fakk`.
     ///   - language: The language folder whose `pak1.pk3` is used. Empty means the one installed.
-    public init(gameFolder: URL, language: String = "") {
+    ///   - archives: Which archives the game opens, and what it searches first. F.A.K.K.²'s rule is the default.
+    public init(gameFolder: URL, language: String = "", archives: ArchiveRule = .zipsByNumber) {
         self.init(
             roots: [gameFolder.deletingLastPathComponent()], games: [String(diskText: gameFolder.lastPathComponent)],
-            language: language)
+            language: language, archives: archives)
     }
 
     /// Checks that each game is the name of a folder, so the settings can't lead outside the roots.

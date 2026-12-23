@@ -144,6 +144,39 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "RadiantEntitiesTests"
+               BuildableName = "RadiantEntitiesTests"
+               BlueprintName = "RadiantEntitiesTests"
+               ReferencedContainer = "container:Engine">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "RadiantGamesTests"
+               BuildableName = "RadiantGamesTests"
+               BlueprintName = "RadiantGamesTests"
+               ReferencedContainer = "container:Engine">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "RadiantInterfaceTests"
+               BuildableName = "RadiantInterfaceTests"
+               BlueprintName = "RadiantInterfaceTests"
+               ReferencedContainer = "container:Engine">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "RadiantTech3CompilerTests"
                BuildableName = "RadiantTech3CompilerTests"
                BlueprintName = "RadiantTech3CompilerTests"

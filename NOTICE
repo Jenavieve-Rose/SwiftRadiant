@@ -10,6 +10,11 @@ released under the GNU General Public License, version 2 or later. SwiftRadiant 
 distributed under the GNU General Public License, version 2 or (at your option) any later version. The licence
 text is in the file LICENSE, which comes with the source and with the app.
 
+The entity descriptions for Quake, Quake II and Quake III Arena are the comments in id Software's game code,
+released under the same licence. Those of the two Quake II mission packs come from code released by ZeniMax Media
+Inc. under version 2 of the licence alone; each file in Engine/Sources/RadiantEntities/Resources names its terms.
+SwiftRadiant's authors wrote the descriptions for F.A.K.K.².
+
 The F.A.K.K.² compiler and the readers it needs come from SwiftF.A.K.K.², a Swift port of Heavy Metal:
 F.A.K.K.², under the same licence. Docs/UPSTREAM.md lists each file.
 

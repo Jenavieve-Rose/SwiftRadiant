@@ -83,10 +83,10 @@ struct OpenedArchives: Sendable {
         for game in folders.games {
             for root in folders.roots {
                 let folder = GameFolder(root: root, name: game)
-                let names = SearchPath.items(in: folder).compactMap { item in
-                    if case .archive(let name) = item { name } else { nil }
-                }
-                let languages = languageArchives(in: folder, besides: names, chosen: folders.language)
+                let names = SearchPath.archiveNames(in: folder, rule: folders.archives)
+                let languages =
+                    folders.archives == .zipsByNumber
+                    ? languageArchives(in: folder, besides: names, chosen: folders.language) : []
                 requests += (names + languages).map { Request(archiveNamed: $0, in: folder) }
             }
         }

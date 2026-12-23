@@ -16,7 +16,7 @@ says. "Module names" means only imports, module names and the like changed.
 A comment or test in a copied file may cite a number such as `T4.1`, `D11` or `chunk C.3`. Those are the numbers of
 SwiftF.A.K.K.²'s design document, not of this project's.
 
-343 files, 84 of them verbatim.
+344 files, 84 of them verbatim.
 
 | File here | Original | Commit | Kind | What changed |
 | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `.swift-format` | `SwiftFAKK2:.swift-format` | `d106d0e` | verbatim | Nothing |
 | `LICENSE` | `SwiftFAKK2:LICENSE` | `d106d0e` | verbatim | Nothing |
 | `NOTICE` | `SwiftFAKK2:NOTICE` | `d106d0e` | adapted | Rewritten for six games: id's map tools, SwiftF.A.K.K.², trademarks |
-| `project.yml` | `SwiftFAKK2:project.yml` | `d106d0e` | adapted | One app, `SwiftRadiant`, that uses no package product yet; the test targets' new names |
+| `project.yml` | `SwiftFAKK2:project.yml` | `d106d0e` | adapted | One app, `SwiftRadiant`; the test targets' new names |
 | `Reference/build.py` | `SwiftFAKK2:Reference/build.py` | `d106d0e` | adapted | Rewritten: compiles id's Quake, Quake II and Quake III tools from their source folders |
 | `Reference/parity.py` | `SwiftFAKK2:Reference/parity.py` | `d106d0e` | adapted | Rewritten: compares compilers, by game, instead of a port's phases |
 | `Scripts/check-imports.sh` | `SwiftFAKK2:Scripts/check-imports.sh` | `d106d0e` | adapted | Only the frameworks used so far; the module names; no `Editor` |
@@ -82,15 +82,16 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Sources/RadiantCollision/Traces/TraceWork.swift` | `SwiftFAKK2:Engine/Sources/FAKKCollision/Traces/TraceWork.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantFileSystem/CRC32.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/CRC32.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantFileSystem/DeflateStream.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/DeflateStream.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantFileSystem/GameArchive.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/GameArchive.swift` | `d106d0e` | adapted | Only what a read-only mount needs: no pak checksums or pure-server state |
-| `Engine/Sources/RadiantFileSystem/GameFilePath.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/GameFilePath.swift` | `d106d0e` | adapted | Module names; reads through `GameFiles`, with no folder to save into |
+| `Engine/Sources/RadiantFileSystem/GameArchive.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/GameArchive.swift` | `d106d0e` | adapted | Only what a read-only mount needs: no pak checksums or pure-server state. A PAK is an archive too, and a file is read by its position |
+| `Engine/Sources/RadiantFileSystem/GameFilePath.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/GameFilePath.swift` | `d106d0e` | adapted | Module names; reads through `GameFiles`, with no folder to save into; names in a PAK may hold `..` |
 | `Engine/Sources/RadiantFileSystem/GameFolder.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/GameFolder.swift` | `d106d0e` | adapted | No listing or writing |
-| `Engine/Sources/RadiantFileSystem/GameFolders.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/GameFolders.swift` | `d106d0e` | adapted | Roots, games and a language instead of the console variables; refuses a game that isn't a folder's name |
-| `Engine/Sources/RadiantFileSystem/OpenedArchives.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/OpenedArchives.swift` | `d106d0e` | adapted | Problems are returned instead of printed to the console |
+| `Engine/Sources/RadiantFileSystem/GameFolders.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/GameFolders.swift` | `d106d0e` | adapted | Roots, games, a language and the game's archive rule instead of the console variables; refuses a game that isn't a folder's name |
+| `Engine/Sources/RadiantFileSystem/OpenedArchives.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/OpenedArchives.swift` | `d106d0e` | adapted | Problems are returned instead of printed to the console; opens PAK archives |
+| `Engine/Sources/RadiantFileSystem/PackArchive.swift` | `SwiftQuake2:Engine/Sources/Quake2FileSystem/PAKArchive.swift` | `4330109` | adapted | Rewritten for a read-only mount of any size, with the names' first copy winning |
 | `Engine/Sources/RadiantFileSystem/PakOrder.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/PakOrder.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantFileSystem/RandomAccessFile.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/RandomAccessFile.swift` | `d106d0e` | adapted | Module names; no design-document number |
 | `Engine/Sources/RadiantFileSystem/SearchPath+Languages.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/SearchPath+Languages.swift` | `d106d0e` | adapted | Notices in plain words instead of console messages |
-| `Engine/Sources/RadiantFileSystem/SearchPath.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/SearchPath.swift` | `d106d0e` | adapted | Built from `GameFolders`; no pure-server order |
+| `Engine/Sources/RadiantFileSystem/SearchPath.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/SearchPath.swift` | `d106d0e` | adapted | Built from `GameFolders`; no pure-server order; each game's own rule for which archives open, and in what order |
 | `Engine/Sources/RadiantFileSystem/ZipArchive.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/ZipArchive.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantFileSystem/ZipDirectory.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/ZipDirectory.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantFileSystem/ZipEntry.swift` | `SwiftFAKK2:Engine/Sources/FAKKFileSystem/ZipEntry.swift` | `d106d0e` | verbatim | Nothing |
@@ -161,7 +162,7 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Sources/RadiantShaders/ShaderDefinition.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderDefinition.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantShaders/ShaderFile+Body.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderFile+Body.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantShaders/ShaderFile.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderFile.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantShaders/ShaderLibrary.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderLibrary.swift` | `d106d0e` | adapted | Module names; no design-document number |
+| `Engine/Sources/RadiantShaders/ShaderLibrary.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderLibrary.swift` | `d106d0e` | adapted | Module names; no design-document number; can be made from scripts that are parsed already |
 | `Engine/Sources/RadiantShaders/ShaderToken.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderToken.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantShaders/ShaderVocabulary.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderVocabulary.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantShaders/TextureReference.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/TextureReference.swift` | `d106d0e` | adapted | Module names |

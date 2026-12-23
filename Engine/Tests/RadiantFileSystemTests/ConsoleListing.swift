@@ -12,7 +12,7 @@ extension GameFiles {
         let places = searchPath.places.map { place in
             switch place {
             case .archive(let archive):
-                let count = archive.zip.entries.count { !$0.name.isEmpty && !$0.name.hasSuffix("/") }
+                let count = archive.fileCount
                 return "\(archive.consolePath) (\(count) files)\n"
             case .folder(let folder): return "\(folder.consolePath)\n"
             }
@@ -29,7 +29,7 @@ extension GameFiles {
         guard let path = GameFilePath(name) else { return "File not found: \"\(shown)\"\n" }
         for place in searchPath.places {
             switch place {
-            case .archive(let archive) where archive.entry(for: path) != nil:
+            case .archive(let archive) where archive.index(of: path) != nil:
                 return "File \"\(shown)\" found in \"\(archive.consolePath)\"\n"
             case .folder(let folder) where folder.url(of: path).isFile:
                 return "File \"\(shown)\" found at \"\(folder.consolePath)\"\n"

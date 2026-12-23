@@ -36,6 +36,17 @@ struct GameFilePath: Equatable, Sendable {
         self.text = path
     }
 
+    /// Creates the path of a file in a PAK, where `..` is only two letters of its name.
+    ///
+    /// Quake II's own archive names two skins so, and its engine finds them by comparing names. Such a path must
+    /// never be looked up in a folder.
+    ///
+    /// - Parameter text: The path, with either kind of slash. The result is `nil` when it is empty or too long.
+    init?(inPack text: String) {
+        guard !text.isEmpty, text.gameBytes.count < Self.maximumLength else { return nil }
+        self.text = text
+    }
+
     /// The path in lower case with forward slashes, under which an archive files it.
     ///
     /// - Complexity: O(*n*), where *n* is the length of the path.

@@ -57,3 +57,29 @@ Two more lines of Quake III's tools no longer compile and are patched without a 
 | Bug | Where | Reached | Decision |
 | --- | --- | --- | --- |
 | When no brush of the world is valid, the map's bounds keep their starting values, inside out, so the range of blocks is empty and `BlockTree` calls itself until the stack is full | `ProcessWorldModel` and `BlockTree`, Quake II's `qbsp3/qbsp3.c` | Only a map whose world brushes are all broken, such as one with every brush turned inside out; no shipped map | Owner, 22 December 2026: our Quake II compiler (Phase 9) stops with an error that says the world has no valid brush. The reference is left as it is. A test covers it when the port is written |
+
+## Found in Phase 1
+
+The first table is id's code, the second Ritual's game code. None changes what SwiftRadiant writes.
+
+| Bug | Where | Reached | Decision |
+| --- | --- | --- | --- |
+| PCX rows are read as if they were never padded: `bytes_per_line` is ignored, so such a picture comes out slanted. A run that is too long is written past the end of the picture | `LoadPCX`: Quake II's `common/lbmlib.c` and engine, Quake III's `common/imagelib.c` and `code/renderer/tr_image.c`, and copies in GtkRadiant | No: none of the 767 PCX files of Quake II has padding or such a run | Owner, 22 December 2026: keep ours, recorded only. The port reads padded rows and stops at the end of the picture (`PCXImageTests`) |
+| Archive names are sorted as if a pointer were 4 bytes, so a 64-bit build mixes halves of pointers, and opens the archives in the wrong order or crashes | `FS_AddGameDirectory`, Quake III's `code/qcommon/files.c` line 2506 | Every start of a 64-bit build of id's code; never on the 32-bit machines it shipped for | Owner, 22 December 2026: keep ours, recorded only. The port sorts names, not pointers (`ArchiveRuleTests`) |
+| A map's lumps are copied without a check against the end of the file, so a map that was cut short is read past its end | `CMod_LoadEntityString` and the other lump loaders, Quake II's `qcommon/cmodel.c` | Yes, by the copy of `ztnmap1.bsp` on the owner's Mac: its entity text ends 113 bytes after the file does | Owner, 22 December 2026: our Phase 9 reader opens such a map with a warning that names the short section, and leaves out the unfinished entity. Its test comes with that reader |
+| The comment of the ammo regenerator names `item_doubler`, so id's editor describes the doubler twice and the regenerator never | `bg_misc.c` line 805, Quake III | Yes: Team Arena's maps use `item_ammoregen` 30 times | Owner, 22 December 2026: corrected by `Reference/entities.py` (`BundledEntitiesTests.corrections`) |
+| "determoveinfoned" for "determined" in the lifts' text | `g_func.c`: `func_plat`, Quake II, and `func_plat2`, its second mission pack | Shown in the editor only | Owner, 22 December 2026: corrected by `Reference/entities.py` (`BundledEntitiesTests.corrections`) |
+
+Ritual's game code was read for facts while F.A.K.K.²'s entities were described. The descriptions say what the game
+does, not what a flag's name promises. The owner decided on 22 December 2026 to
+hold these until SwiftF.A.K.K.²'s module split is done; they then go to that project, with ways to fix each.
+
+| Bug | Where | Retail maps reach it |
+| --- | --- | --- |
+| `NOT_MONSTERS` and `NOT_PROJECTILES` do the opposite of their names: setting them lets monsters and missiles through | `Teleporter::Teleporter`, `misc.cpp` line 1315 | Yes: 5 of the 29 teleporters in the maps set one of the flags or both |
+| `MONSTERS` on `trigger_givepowerup` bars monsters instead of admitting them | `TriggerGivePowerup`, `trigger.cpp` | No: none of the 3 in the maps has the flag |
+| A beam aimed by angles ends at a point measured from the world's centre, not from the beam | `FuncBeam::Activate`, `beam.cpp` line 785 | Yes: 4 beams |
+| `delay` on `func_useanim` is documented but does nothing: its event has no handler | `UseAnim`, `misc.cpp` line 1475 | No map sets it |
+| `amount` on `func_supplywater` is documented but always 1 | `SupplyWater`, `misc.cpp` line 3674 | No: maps only ask for 1 |
+| A list of debris models longer than 1,023 letters is written past its buffer | `ExplodeObject::SetDebrisModel`, `explosion.cpp` line 574 | No |
+| `trigger_reverb` can't be placed: its class is registered as a second `trigger_music` | `TriggerReverb`, `trigger.cpp` | No map uses it |

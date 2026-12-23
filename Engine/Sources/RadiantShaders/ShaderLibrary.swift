@@ -50,6 +50,15 @@ public struct ShaderLibrary: Equatable, Sendable {
         for file in files { add(try file.get()) }
     }
 
+    /// Creates a library from scripts that are parsed already.
+    ///
+    /// The editor uses it to leave out a script it can't parse and still show the others.
+    ///
+    /// - Parameter files: The scripts, in the order they are searched.
+    public init(files: [ShaderFile]) {
+        for file in files { add(file) }
+    }
+
     /// Adds a parsed script's shaders after those already added.
     ///
     /// - Parameter file: The script.

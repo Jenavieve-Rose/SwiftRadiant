@@ -16,8 +16,9 @@ entities, models and compile stages.
 
 ## Where it stands
 
-The foundation is in place. There is no editor yet: the app opens a window that says so. What works today is the
-F.A.K.K.² map compiler, from the command line. It writes the same bytes as SwiftF.A.K.K.²'s, which reproduces the
+There is no editor yet. The app opens a window where you set up the first four games, each with its mission packs and
+mods, and SwiftRadiant reads their textures, shaders and entity definitions. The F.A.K.K.² map compiler works from
+the command line. It writes the same bytes as SwiftF.A.K.K.²'s, which reproduces the
 geometry and light of two of the game's own maps bit for bit.
 
 [Docs/DesignDoc.html](Docs/DesignDoc.html) holds the plan. Version 0.1 will make and play F.A.K.K.² maps, 0.9
@@ -34,6 +35,15 @@ swift run --package-path Engine -c release radianttool compile --game fakk2 myma
 `-fastvis` makes a quick visibility pass, `-noextra` leaves out the extra light samples, and `-fixbugs` fixes known
 bugs of the original compilers, which are listed in [Docs/BUGS.md](Docs/BUGS.md). Run `compile` alone to see
 every switch.
+
+## Look into a game
+
+```bash
+swift run --package-path Engine -c release radianttool entities --game quake2 -data "/path/to/Quake2" func_door
+```
+
+`list` names every file of a game, `texture` describes a texture or writes it as a PNG, and `entities` describes what
+a map can hold. The games are `fakk2`, `quake3`, `quake2` and `quake`; `-addon` opens a mission pack or mod with one.
 
 ## Work on it
 
