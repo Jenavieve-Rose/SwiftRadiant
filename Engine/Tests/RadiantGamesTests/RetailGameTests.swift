@@ -78,4 +78,37 @@ struct RetailGameTests {
             "\(installation.testDescription): \(library.names.count) textures, "
                 + "\(failures.count) without a picture: \(failures.map(\.0).prefix(12))")
     }
+
+    @Test(
+        "The pictures that F.A.K.K.²'s shaders lack are those that the reference reports",
+        .enabled(if: InstalledGame.fakk2.directory != nil))
+    func shaderProblems() throws {
+        let game = try #require(Self.installations.first { $0.game == .fakk2 })
+        let library = try TextureLibrary(profile: game.profile, files: try game.files())
+        var found: Set<String> = []
+        var words: [String] = []
+        for name in library.names {
+            for problem in library.shaderProblems(of: name) {
+                let parts = problem.split(separator: "“")
+                if problem.contains("no picture") {
+                    found.insert("\(parts[1].dropLast()) \(name)")
+                } else {
+                    words.append("\(name): \(problem)")
+                }
+            }
+        }
+        // It lists models' shaders too, which no map can use.
+        let report = URL(filePath: #filePath).deletingLastPathComponent()
+            .appending(path: "../RadiantShadersTests/Fixtures/shader-report.txt")
+        let lines = try String(contentsOf: report, encoding: .utf8).split(separator: "\n")
+        let expected = lines.compactMap { line -> String? in
+            let words = line.split(separator: " ")
+            guard line.hasPrefix("missing image"), let shader = words.last, shader.hasPrefix("textures/") else {
+                return nil
+            }
+            return "\(words[2]) \(shader.dropFirst("textures/".count).lowercased())"
+        }
+        #expect(expected.count == 87 && found == Set(expected))
+        #expect(words == ["aldiewater: sprites.shader, line 794: Unknown general keyword “deform”"])
+    }
 }

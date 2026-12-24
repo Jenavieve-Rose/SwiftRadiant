@@ -92,6 +92,9 @@ public struct ShaderDefinition: Equatable, Sendable {
     /// How opaque `qer_trans` makes the surface in an editor, or `nil` without one.
     public var editorOpacity: Float?
 
+    /// Whether `qer_nocarve` asks an editor never to cut brushes with this shader.
+    public var forbidsCarving = false
+
     /// The values of `surfaceparm`, in lower case.
     public var surfaceParameters: [String] = []
 

@@ -104,6 +104,34 @@ extension ViewportInputTests {
         #expect(window.scene.tools.tool == .select && !window.scene.session.selection.isEmpty)
     }
 
+    @Test("Undo and Redo during a drag or a cut only end that, and the change before it stays")
+    func undoingAnAction() async throws {
+        let window = try await openClose(with: 8)
+        let tools = window.scene.tools
+        tools.nudge(by: [8, 0, 0])
+        #expect(tools.session.undoName == "Move" && !tools.isActing)
+        try window.click(400, 250)
+        #expect(tools.clipPoints.count == 1 && tools.isActing)
+        window.model.undo()
+        #expect(tools.clipPoints.isEmpty && !tools.isActing && tools.session.undoName == "Move")
+
+        // What the pointer still does until it is let go changes nothing.
+        tools.tool = .draw
+        try window.mouse(.leftMouseDown, 200, 200)
+        try window.mouse(.leftMouseDragged, 264, 264)
+        #expect(tools.isActing)
+        window.model.redo()
+        #expect(window.brushes.count == 2 && !tools.isActing)
+        try window.mouse(.leftMouseDragged, 280, 280)
+        try window.mouse(.leftMouseUp, 280, 280)
+        #expect(window.brushes.count == 2 && tools.session.undoName == "Move" && tools.session.redoName == nil)
+
+        window.model.undo()
+        #expect(tools.session.undoName == "Add" && tools.session.redoName == "Move")
+        window.model.redo()
+        #expect(tools.session.undoName == "Move")
+    }
+
     @Test("Flips go across and up the view that was used last")
     func flipping() async throws {
         let window = try await openClose(with: 53)

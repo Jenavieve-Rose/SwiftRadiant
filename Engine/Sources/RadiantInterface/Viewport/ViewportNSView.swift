@@ -51,6 +51,9 @@ final class ViewportNSView: NSView, CAMetalDisplayLinkDelegate {
     /// The place of the last click and what was under it, so that clicking again goes on to what is behind.
     var lastClick: ClickTarget?
 
+    /// What the first click of a double-click was on.
+    var firstClicked: MapDocument.ObjectID?
+
     /// A press of the left button that hasn't become a drag yet.
     var press: LeftPress?
 
@@ -241,11 +244,16 @@ final class ViewportNSView: NSView, CAMetalDisplayLinkDelegate {
             switch scene.tools.tool {
             case .select, .shear: scene.canResize ? .sides : .none
             case .scale: scene.canResize ? .corners : .none
-            case .rotate: .rings
-            case .draw, .clip, .faces: .none
+            case .rotate, .bend: .rings
+            case .draw, .clip, .vertices, .edges, .faces: .none
             }
         if !scene.tools.isDragging { ringBox = nil }
-        labels.update(box: scene.selectionBox, state: state, size: bounds.size, kind: kind, ringBox: ringBox)
+        labels.update(
+            box: scene.selectionBox, state: state, size: bounds.size, kind: kind, ringBox: ringBox,
+            ringAxes: scene.tools.tool == .bend ? scene.tools.bendAxes : MapAxis.allCases)
+        labels.showCorners(
+            scene.tools.cornerHandles, chosen: scene.tools.chosenHandles, state: state, size: bounds.size)
+        labels.showNets(scene.tools.patchNets, state: state, size: bounds.size)
         labels.showClip(scene.tools.clipPoints, state: state, size: bounds.size)
         let middles = scene.tools.slidingWalls.compactMap { wall -> MapPoint? in
             guard case .brush(let brush) = scene.shapes[wall.brush]?.outline,

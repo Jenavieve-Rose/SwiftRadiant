@@ -72,7 +72,7 @@ extension EditorTools {
             if isValue {
                 let facts = textureFacts(face.texture)
                 var flags = face.flags ?? facts.flags
-                flags.value = value.map { Int32(clamping: Int($0.rounded())) } ?? facts.value
+                flags.value = value.map { Int32($0.rounded().clamped(to: -0x8000_0000...0x7FFF_FFFF)) } ?? facts.value
                 face.flags = flags
             } else {
                 face.settings.set(setting, to: value)

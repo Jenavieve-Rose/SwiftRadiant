@@ -70,16 +70,18 @@ struct UndoCommands: View {
 
     var body: some View {
         let session = model?.map?.session
+        // While a tool is doing something, they end that.
+        let isActing = model?.map?.scene.tools.isActing == true
         Button(session?.undoName.map { "Undo \($0)" } ?? "Undo", systemImage: "arrow.uturn.backward") {
-            if let text { text.undo() } else { session?.undo() }
+            if let text { text.undo() } else { model?.undo() }
         }
         .keyboardShortcut("z")
-        .disabled(session != nil && session?.undoName == nil)
+        .disabled(session != nil && session?.undoName == nil && !isActing)
         Button(session?.redoName.map { "Redo \($0)" } ?? "Redo", systemImage: "arrow.uturn.forward") {
-            if let text { text.redo() } else { session?.redo() }
+            if let text { text.redo() } else { model?.redo() }
         }
         .keyboardShortcut("z", modifiers: [.command, .shift])
-        .disabled(session != nil && session?.redoName == nil)
+        .disabled(session != nil && session?.redoName == nil && !isActing)
     }
 
     /// The undo steps of the field that has the keys, or `nil` when none has.

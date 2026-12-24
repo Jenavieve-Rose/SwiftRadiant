@@ -30,6 +30,9 @@ public struct GameTexture: Equatable, Sendable {
     /// Whether it only helps to build, as on triggers and clip brushes: the game never draws it.
     public var isHelper = false
 
+    /// Whether it asks an editor never to cut brushes with it, as fog and water do.
+    public var forbidsCarving = false
+
     /// The amount of light the texture says a face gives off, in games that keep it there.
     public var value: Int32 = 0
 
@@ -78,6 +81,24 @@ public struct TextureLibrary: Sendable {
         problems = store.problems
     }
 
+    /// Returns `true` if the game knows a texture of a name; otherwise, `false`.
+    ///
+    /// It can have no picture, as a shader for the sky or for a place that nothing is drawn in has none.
+    ///
+    /// - Parameter name: The name as a face gives it, in any case and with either kind of slash.
+    /// - Returns: `true` if a map can use it.
+    /// - Complexity: O(log *n*) for the game's *n* textures, unless none of them has the name.
+    public func hasTexture(named name: String) -> Bool {
+        let small = GamePath.withSlashes(name).lowercasedASCII
+        var (low, high) = (0, names.count)
+        while low < high {
+            let middle = (low + high) / 2
+            if names[middle].utf8.lexicographicallyPrecedes(small.utf8) { low = middle + 1 } else { high = middle }
+        }
+        if low < names.count, names[low] == small { return true }
+        return (try? texture(named: small)) != nil
+    }
+
     /// Returns a texture.
     ///
     /// The pictures of entities' models are found too, by the names that ``ModelMesh/Surface/texture`` gives, unless the
@@ -90,6 +111,15 @@ public struct TextureLibrary: Sendable {
         let name = GamePath.withSlashes(name).lowercasedASCII
         guard name.hasPrefix(EntityModelLoader.picturePrefix) else { return try store.texture(named: name) }
         return try store.modelTexture(at: String(name.dropFirst(EntityModelLoader.picturePrefix.count)), named: name)
+    }
+
+    /// Returns what is wrong in the shader of a texture.
+    ///
+    /// - Parameter name: The name as a face gives it, in any case and with either kind of slash.
+    /// - Returns: A line for each problem, with the file and the number of the line; none for a texture without a
+    ///   shader.
+    public func shaderProblems(of name: String) -> [String] {
+        store.shaderProblems(of: GamePath.withSlashes(name).lowercasedASCII)
     }
 }
 
@@ -116,9 +146,18 @@ protocol TextureStore: Sendable {
     /// - Returns: The texture, or `nil` when there is none.
     /// - Throws: `MalformedDataError` when the file that holds it is damaged.
     func modelTexture(at path: String, named name: String) throws(MalformedDataError) -> GameTexture?
+
+    /// Returns what is wrong in the shader of a texture.
+    ///
+    /// - Parameter name: The name in lower case with forward slashes.
+    /// - Returns: A line for each problem.
+    func shaderProblems(of name: String) -> [String]
 }
 
 extension TextureStore {
     /// Returns `nil`, for a game whose models hold their pictures.
     func modelTexture(at path: String, named name: String) throws(MalformedDataError) -> GameTexture? { nil }
+
+    /// Returns nothing, for a game without shaders.
+    func shaderProblems(of name: String) -> [String] { [] }
 }

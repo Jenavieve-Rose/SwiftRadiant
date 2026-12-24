@@ -23,7 +23,7 @@ struct TextureBrowserTests {
             folders: GameFolders(roots: [root], games: [profile.files.baseFolder], archives: profile.files.archives))
         let assets = await GameAssets(profile: profile, files: files)
         let names = try #require(assets.library?.names)
-        let catalog = BrowserCatalog(textures: names)
+        let catalog = BrowserCatalog(files: names)
         #expect(!names.isEmpty && catalog.names(in: .all) == names)
         var reasons: [String: Int] = [:]
         var pictures = 0

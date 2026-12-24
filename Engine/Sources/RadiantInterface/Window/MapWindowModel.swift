@@ -210,6 +210,21 @@ final class MapWindowModel {
         viewport.wake()
     }
 
+    /// Takes back the last change, or ends what a tool is doing without a change.
+    func undo() { if !endAction() { map?.session.undo() } }
+
+    /// Makes the last change that was taken back again, or ends what a tool is doing without a change.
+    func redo() { if !endAction() { map?.session.redo() } }
+
+    /// Ends what a tool is doing without a change.
+    ///
+    /// - Returns: `false` when no tool was doing anything.
+    private func endAction() -> Bool {
+        guard let tools = map?.scene.tools, tools.isActing else { return false }
+        if let viewport { viewport.endAction() } else { tools.cancel() }
+        return true
+    }
+
     /// Pastes the objects on the clipboard.
     ///
     /// - Parameter inPlace: Whether they go where they were copied, and not to the middle of the view.

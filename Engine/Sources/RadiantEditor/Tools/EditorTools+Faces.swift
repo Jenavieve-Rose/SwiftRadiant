@@ -128,6 +128,8 @@ extension EditorTools {
         let scale = SIMD2(repeating: session.profile.textureScale)
         place("Reset Texture") { projection, face, size, _ in
             .unturned(in: projection.format, facing: face.plane, scale: scale, pictureSize: size)
+        } patches: { patch in
+            patch = laidNaturally(patch)
         }
     }
 

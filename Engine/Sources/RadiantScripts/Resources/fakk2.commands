@@ -1,0 +1,955 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// The commands of F.A.K.K.²'s scripts. Written by Reference/script_commands.py: change that, not this file.
+// After a command's name:
+//   thread       a thread answers it, so it can stand without an entity
+//   variable     a variable answers it, only when it is written as here
+//   label        its first word is a label
+//   entitylabel  the same, but only when an entity gets it
+//   none         that label can be left out, or be null
+//   then=N       another command starts with its Nth word
+//   same         and that one is for the same entity
+*= variable
++= variable
+-= variable
+/= variable
+= variable
+_addtosoundmanager
+_adjust_fulcrum
+_adjust_SinkObject
+_chargeoff
+_damage
+_deactivate
+_dodamage
+_earthquake_think
+_fadeout
+_fall_SinkObject
+_prethink
+_randomspawn_think
+_reset
+_rope_setup
+_rope_think
+_setactivestate
+_setmaxs
+_setmins
+_setup
+_setupcamera
+_showing_path
+_showing_sounds
+_stun
+_think
+_turnexitoff
+_useobject_damagetriggered
+_useobject_reset
+_useobject_resetting
+_viewthing_printtime
+actionincrement
+activate
+activatedualweapons
+activatenewweapon
+activateshield
+activatetrigger
+active
+actor
+actor_pickup
+actor_throw
+actorfade
+actorinfo
+add
+addhealth
+addmusictrigger
+addownervelocity
+addrandomspeaker
+addreverbtrigger
+addspeaker
+addvelocity
+adjust_torso
+ai_calcpath thread
+ai_clearnodes
+ai_deaf
+ai_disconnectpath thread
+ai_dumb
+ai_load
+ai_off
+ai_on
+ai_recalcpaths thread
+ai_save
+ai_savepaths
+ai_setflags
+alias thread
+aliascache thread
+all_ai_off thread
+all_ai_on thread
+allowfall
+allowhangback
+allowtalk
+alpha
+altcurrent
+alternate
+altfallback
+altreverblevel
+altreverbtype
+alwaysgivewater
+ambient
+ambientlight
+ammo
+ammo_in_clip
+ammorequired
+ammotype
+amount
+angle
+angles
+angles_toforward variable
+angles_toleft variable
+angles_toup variable
+anglespeed
+anim
+anim_done
+animal
+animate_newanim
+animdone
+animloop_legs
+animloop_torso
+animonce
+antiSBjuice_wearoff
+append variable
+appendfloat variable
+appendint variable
+args
+armor
+assert thread
+attach
+attachmodel
+attack
+attackablebyactors
+attackactors
+attackmode
+attackplayer
+auto_active
+auto_maxfov
+auto_radius
+auto_starttime
+auto_state
+auto_stoptime
+autoaim
+autoputaway
+avelocity
+base_velocity
+basic_damage
+basic_knockback
+beam
+bind
+bleed_after_death
+blind
+blockend
+blockstart
+bloodmodel
+bounce
+bounceoff
+bounceoffeffect
+bounceoffevent
+bouncesound
+bouncesoundchance
+bouncetouch
+break thread
+bullet
+bulletcount
+bulletdamage
+bulletknockback
+bulletrange
+bulletspread
+cache thread
+cam thread
+camera
+camera_think
+canbefinishedby
+canhitowner
+canjump
+canwalkonothers
+censor
+centerprint thread
+chance
+changeoutfit
+changetype
+channel
+charge
+chargelife
+chargespeed
+chargewater
+checkanims
+checkonground
+cinematic thread
+civilian
+classname
+clear thread
+clearfade thread
+clearleftarmtarget
+clearletterbox thread
+clearowner
+clearrightarmtarget
+clearspawnitems
+client thread
+client_endframe
+client_move
+clipsize
+close
+closeportal
+closethread label
+clustercount
+clustermodel
+cnt
+color
+cone
+constantdamage
+continue
+control thread
+coolitem
+count
+crosshair
+cuecamera thread
+cueplayer thread
+current
+cut
+damage
+damage_multiplier
+damage_once_start
+damage_once_stop
+damage_reduction
+damage_type
+damageagain
+damageallowed
+damageangles
+damagedelay
+damageenemy
+damageeveryframe
+damagetype
+dampening
+deactivate
+deactivateshield
+deactivateweapon
+dead
+deaf
+death_callback thread
+deathfade
+deathshrink
+deathsink
+deathsinkeachframe
+deathsinkstart
+deathsize
+debriscount
+debrismodel
+decrementnumspawns
+delay
+delete
+detach
+detachallchildren
+dialog
+dialogdone
+dialogneeded
+diameter
+diecompletely
+div variable
+dlight
+dmg
+doActivate
+doBlocked
+doclose
+doinit
+donefiring
+donereloading
+doopen
+door_triggerfield
+doorclosed
+dooropened
+doTouch
+doUse
+drivable
+driveranim
+droptofloor
+drunk
+dualattachtotag
+dualholsterangles
+dualholstertag
+dualwield
+duration
+earthquake_deactivate
+edgetriggered
+effects
+emitter
+end thread
+endalpha
+endlevel
+endpath
+endpoint
+endthread
+enemy
+enemytype
+enter
+entity_trace
+evaluatetorsoanim
+execute thread
+exit
+explode
+explosionattack
+explosionmodel
+explosions
+eyeoffset
+fade
+fadein thread
+fadeout thread
+fadesound thread
+fadetime
+fakeplayer thread
+fallback
+falloff
+fallvelocity
+farplane
+farplane_color
+farplane_cull
+feetwidth
+findchildren
+findendpoint
+findentities
+finishedbehavior
+finishuseanim
+finishuseobject
+fire
+firetype
+flags
+flash
+fly
+follow
+follow_distance
+follow_yaw
+follow_yaw_absolute
+follow_yaw_relative
+followpath
+forcecoolitem
+forcemusic thread
+forcetorsostate
+forwardspeed
+fov
+freezeplayer thread
+friend
+gameversion
+get_clip
+getcvar variable
+getnearestenemy
+getrandomenemy
+getridofthis
+ghost
+gib
+give
+giveweapon
+globaltranslate
+god
+gotkill
+goto label thread
+gotonextstage
+gotoprevstage
+gotostage
+gravity
+gravpath_create
+hand
+havething
+headtarget
+headtwitch
+headtwitcheveryframe
+headwatch
+health
+heardsound
+heatseek
+hide
+hidecoolitem
+hitdamage
+hitspawn
+holster
+holsterscale
+hurt
+idle
+ifcanhideat then=2
+ifenemyvisible then=1
+ifenemywithin then=2
+ifequal then=2 variable
+ifgreater then=2 variable
+ifgreaterequal then=2 variable
+ifless then=2 variable
+iflessequal then=2 variable
+ifnear then=3
+ifnotequal then=2 variable
+ifskill same then=2
+ifstrequal then=2 variable
+ifstrnotequal then=2 variable
+ifthreadactive then=1 variable
+ifthreadnotactive then=1 variable
+ignore_placement_warning
+ignoremonsterclip
+ignorepainfromactors
+ignorewater
+immediateremove thread
+immortal
+immune
+impactmarkorientation
+impactmarkradius
+impactmarkshader
+inanimate
+incoming_proj
+incrementnumspawns
+initthread label
+invnext
+invprev
+item
+item_droptofloor
+item_pickup
+joinTeam
+jump
+jumpto
+jumpxy
+key
+kill
+killattach
+killclass thread
+killed
+killent thread
+killtarget
+killthread entitylabel thread
+knockback
+land_angles
+land_radius
+lavaalpha
+lavacolor
+leftattachtotag
+leftholsterangles
+leftholstertag
+letterbox thread
+life
+light
+lightBlue
+lightGreen
+lightmapdensity
+lightOff
+lightOn
+lightRadius
+lightRed
+lightStyle
+limit
+linkdoor
+lip
+listinventory
+load
+locatecamera
+lock
+locprint thread
+logstats
+lookat
+lookatme
+loop
+loopfire
+loopsound
+magnitude
+makenoise
+map thread
+mass
+max_inactive_time
+max_time
+maxamount
+maxbosshealth
+maxchargetime
+maxdelay
+maxgibs
+maxmouthangle
+maxoffset
+maxradius
+maxrange
+maxs
+maxspeed
+maxwater
+meansofdeath
+melee
+meleeattackend
+meleeattackstart
+message
+min_dist
+min_time
+mindelay
+minlife
+minmeleeheight
+minoffset
+minradius
+minrange
+mins
+minspeed
+missionfailed thread
+mod variable
+model
+modelname
+monster
+mouthangle
+move_thread label
+moveBackward
+movedone thread
+moveDown
+moveEast
+moveForward
+moveLeft
+moveNorth
+moveplayer
+moveRight
+movesound
+moveSouth
+moveto
+movetopos
+moveUp
+moveWest
+multifaceted
+music thread
+musicvolume thread
+name
+neverignoresounds
+new
+newline thread
+newOrders
+next
+nextcamera
+nextmap
+nextpaintime
+nextpath
+no_entity_light
+no_remove
+noblock
+nochatter
+noclip
+nodamage
+noise
+noland
+nomask
+noncinematic thread
+nopainsounds
+noshadow
+not_allowed_to_kill
+notactive
+notarget
+notdroppable
+notifybehavior
+notifyothersatdeath
+notouch
+notrigger
+notshootable
+notsolid
+notsolidmask
+nottriggerable
+nouse
+nowatch
+num_loops
+numsegments
+numspherebeams
+offset
+onblock label
+ondamage label
+oneshot
+onfire
+only_shootable
+ontouch label
+ontrigger label
+onuse label
+open
+openangle
+openportal
+openthread label
+orbit
+orbit_height
+origin
+overlap
+pain
+painthreshold
+part_name
+pause thread
+persist
+physics_off
+physics_on
+physics_velocity
+pickup
+pickup_done
+pickup_thread label
+pickupent
+pickupoffset
+piecelength
+play
+playdialog
+playerdone
+playsound
+powerupname
+poweruptimer
+prethink
+prev
+previewreverb
+prevpath
+print thread
+printfloat thread
+printint thread
+printvector thread
+process_mdl_cmds
+processCommands
+processinit
+proj
+projectile
+push
+pushable
+pushsound
+putawayweapon
+quiet
+quitTeam
+radius
+radiusdamage
+random
+random_velocity
+randomfloat variable
+randomint variable
+range
+ready
+register_parts
+register_self
+releasefire
+releasenode
+releaseplayer thread
+remove thread
+remove_useless
+removeattachedmodel
+removeclass thread
+removeent thread
+removefakeplayer thread
+removeimmune
+removewhenstopped
+renamepath
+rendereffects
+replace
+reservenode
+reset
+reset_thread label
+reset_time
+resetdelay
+resethaveitem
+resethead
+resetreverb
+resetsound
+resetspeed
+resetstate
+respawn
+respawn_done
+respawnsound
+restoremusicvolume thread
+restoresoundtrack thread
+reverblevel
+reverbtype
+rightattachtotag
+rightholsterangles
+rightholstertag
+roll
+ropebase_pvscheck
+ropebase_setup
+ropedampener
+ropepiece_setup
+ropeshader
+rotate
+rotateaxis
+rotateaxisdown
+rotateaxisdownto
+rotateaxisup
+rotateaxisupto
+rotatedownto
+rotateto
+rotateupto
+rotateX
+rotateXdown
+rotateXdownto
+rotateXup
+rotateXupto
+rotateY
+rotateYdown
+rotateYdownto
+rotateYup
+rotateYupto
+rotateZ
+rotateZdown
+rotateZdownto
+rotateZup
+rotateZupto
+runthread label
+runto
+safeholster
+save
+savemap
+scale
+script
+script_callback thread
+scriptshader
+scriptslave_followingpath
+scriptslave_movedone
+seatanglesoffset
+seatoffset
+secondaryuse
+sendcommand
+server thread
+set_idle_state_name
+set_respawn
+set_respawn_time
+setaimanim
+setcontrollerangles
+setcvar thread
+setdamage
+setdialogscript thread
+setfadetime
+setfov
+setframe
+setidlethread label
+setlightstyle thread
+setmask
+setmeansofdeath
+setmovedelta
+setpath
+setsize
+setspeed
+settarget
+settargetname
+setthread label
+setup
+setweapon
+severity
+shader
+shadow
+shoot
+shootable
+shootradius
+show
+showcoolitem
+showweapon
+simplepathfinding
+sinksound
+skipcinematic
+skipthread label none thread
+skyalpha
+skyportal
+sleep
+solid
+solidmask
+sound
+sound_locked
+sound_message
+sound_move
+sound_stop
+soundevent
+soundtrack thread
+spawn thread
+spawnactor
+spawnactoratlocation
+spawnblood
+spawnbloodygibs
+spawnchance
+spawnflags
+spawngib
+spawngibattag
+spawnitem
+spawnmodel
+spawnnamedgib
+spawnspot
+spawntarget
+spawntargetname
+specialmove
+speed
+SplinePath_create
+spot_angle
+spot_dir
+spot_radiusbydistance
+start
+startammo
+startcoolitem
+startingammotoowner
+startuseobject
+state
+state_backwards
+statemap
+stationary
+staysolid
+steerinplace
+stepup
+stiffness
+stop
+stop_thread label
+stopanimating
+stopcoolitem
+stopdialog
+stopfire
+stoploopsound
+stoponfire
+stopped
+stoprotating
+stopsound
+stopteleport
+stopwatchingactor
+strength
+string variable
+stuffcmd thread
+stunend
+stunradius
+stunstart
+stuntime
+suicide
+suncolor
+sundirection
+sunflare
+sunflare_inportalsky
+sunlight
+surface
+svflags
+swim
+swipeoff
+swipeon
+switchfacet
+swordattack
+take
+takedamage
+takepain
+target
+target2
+targetable
+targetname
+targetof variable
+team
+teleport
+teleportthread
+terminate thread
+testthread
+thread label thread
+thread_callback thread
+threadname thread
+throw
+throwent
+throwgib
+throwsound
+tileshader
+time
+toggledelay
+toggledoor
+torso_anim
+torso_animdone
+torso_setframe
+torso_stopanimating
+torsoaim
+touchtriggers
+trigger thread
+trigger_field
+trigger_touched
+triggerable
+triggereffect
+triggereffectalt
+triggername
+triggersound
+triggertarget
+triggerthread
+tryToOpen
+turn
+turnlegs
+turnrate
+turnspeed
+turnto
+turntowardsenemy
+turnupdate
+unbind
+undrivable
+unlock
+updatebeam
+updatebosshealth
+updateendpoint
+updateinput
+updateoffsetcolor
+updateorigin
+updatepoweruptime
+use
+usebbox
+usedualwield
+usegravity
+useinvitem
+usematerial
+usenoammo
+usestuff
+value
+variable
+variable_callback thread
+vector variable
+vector_add variable
+vector_cross variable
+vector_dot variable
+vector_ifequal then=2 variable
+vector_ifnotequal then=2 variable
+vector_length variable
+vector_normalize variable
+vector_scale variable
+vector_setx variable
+vector_sety variable
+vector_setz variable
+vector_subtract variable
+vector_x variable
+vector_y variable
+vector_z variable
+vehiclespeed
+viewangles
+viewanimate
+viewattach
+viewdelete
+viewdeleteall
+viewdetach
+viewdetachall
+viewlastframe
+viewmodel
+viewnext
+viewnextanim
+vieworigin
+viewpitch
+viewprev
+viewprevanim
+viewroll
+viewsavesurfaces
+viewscale
+viewscaledown
+viewscaleup
+viewsetanim
+viewspawn
+viewthing_think
+viewthingnext
+viewthingprev
+viewyaw
+visiondistance
+volume
+wait thread
+waitFor thread
+waitForDeath thread
+waitForDialog thread
+waitForPlayer thread
+waitForSound thread
+waitForState
+waitForThread thread
+waitForVariable thread
+wakeup
+walkto
+walkwatch
+warpto
+watch
+watchactor
+watchnode
+watchoffset
+watchpath
+water_damage
+water_knockback
+water_required
+wateralpha
+watercolor
+waterfactor
+waterlevel
+waterpower
+weapon
+weaponcommand
+whatis
+wigglemove
+wiggletime
+worldhitspawn
+wuss
+yaw_offset

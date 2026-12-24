@@ -22,6 +22,7 @@ struct FaceDetails: View {
             if let texture = facts.texture { TextureHeading(texture: texture.value, scene: scene, panels: panels) }
             if !facts.numbers.isEmpty { placement(facts) }
             placingButtons(facts)
+            turningButtons
             if !settings.isEmpty { numbers(facts) }
             if !facts.flags.isEmpty { SurfaceFlags(tools: tools, facts: facts) }
         }
@@ -83,6 +84,17 @@ struct FaceDetails: View {
             Button("Reset") { tools.resetTexture() }
                 .help("Take away shift and angle, and use the game’s usual scale")
                 .disabled(facts.count == 0)
+        }
+        .buttonStyle(.bordered)
+        .buttonSizing(.flexible)
+    }
+
+    /// The commands that turn a texture over, and the panel to place it by hand.
+    private var turningButtons: some View {
+        HStack(spacing: 6) {
+            Button("Rotate 90°") { tools.turnTexture() }.help("Turn the picture a quarter clockwise")
+            Menu("Flip") { TextureFlipButtons(tools: tools) }.help("Mirror the picture")
+            Button("UV Editor") { panels.showsUV.toggle() }.help("Show or hide the picture with the face on it")
         }
         .buttonStyle(.bordered)
         .buttonSizing(.flexible)
@@ -166,6 +178,17 @@ struct AlignButtons: View {
         Button("Top", systemImage: "align.vertical.top") { tools?.alignTexture(.top) }
         Button("Bottom", systemImage: "align.vertical.bottom") { tools?.alignTexture(.bottom) }
         Button("Center", systemImage: "align.horizontal.center") { tools?.alignTexture(.center) }
+    }
+}
+
+/// The commands that mirror a texture.
+struct TextureFlipButtons: View {
+    /// The map's tools, or `nil` while no map is in front.
+    let tools: EditorTools?
+
+    var body: some View {
+        Button("Horizontally") { tools?.flipTexture(isVertical: false) }
+        Button("Vertically") { tools?.flipTexture(isVertical: true) }
     }
 }
 

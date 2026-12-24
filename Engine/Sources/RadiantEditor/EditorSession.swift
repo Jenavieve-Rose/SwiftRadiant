@@ -150,6 +150,9 @@ public final class EditorSession {
     /// change when something else is selected and when the drag ends.
     public var settledDocument: MapDocument { settled.document }
 
+    /// The number of ``settledDocument``, as in ``version``.
+    public var settledVersion: Int { settled.number }
+
     /// The selected objects in ``settledDocument``.
     public var settledSelection: Set<MapDocument.ObjectID> { settled.selection }
 
@@ -160,6 +163,11 @@ public final class EditorSession {
     ///
     /// This isn't part of the map: it is neither saved nor undone. Hiding a layer is.
     public internal(set) var hiddenObjects: Set<MapDocument.ObjectID> = []
+
+    /// The group that was gone into, whose objects are selected one by one, or `nil`.
+    ///
+    /// This isn't part of the map either. The group can be gone, as after Undo; then it counts as none.
+    public var openGroup: MapDocument.ObjectID?
 
     /// The name of the change that ``undo()`` takes back, or `nil` when there is none.
     public var undoName: String? { undoSteps.last?.name }
@@ -190,17 +198,27 @@ public final class EditorSession {
             faces: selectable(current.faces, in: document), number: lastNumber)
     }
 
-    /// Takes back the last change.
+    /// Whether the map has anything but its world, layers and groups.
+    ///
+    /// During a drag it is as it was before.
+    public var hasObjects: Bool {
+        let document = settledDocument
+        return document.entities.contains {
+            !$0.primitives.isEmpty || !$0.isContainer && $0.id != document.world?.id
+        }
+    }
+
+    /// Takes back the last change, or ends a drag without one.
     public func undo() {
-        cancelPreview()
+        guard !isPreviewing else { return cancelPreview() }
         guard let step = undoSteps.popLast() else { return }
         redoSteps.append(Step(name: step.name, version: current))
         restore(step.version)
     }
 
-    /// Makes the last change that was taken back again.
+    /// Makes the last change that was taken back again, or ends a drag without a change.
     public func redo() {
-        cancelPreview()
+        guard !isPreviewing else { return cancelPreview() }
         guard let step = redoSteps.popLast() else { return }
         undoSteps.append(Step(name: step.name, version: current))
         restore(step.version)

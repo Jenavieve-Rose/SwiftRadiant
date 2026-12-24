@@ -155,6 +155,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "RadiantScriptsTests"
+               BuildableName = "RadiantScriptsTests"
+               BlueprintName = "RadiantScriptsTests"
+               ReferencedContainer = "container:Engine">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "RadiantGamesTests"
                BuildableName = "RadiantGamesTests"
                BlueprintName = "RadiantGamesTests"

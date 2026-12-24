@@ -50,7 +50,8 @@ extension KeyboardTests {
             window.isReleasedWhenClosed = false
             defer { window.close() }
             let content = NSView(frame: NSRect(x: 0, y: 0, width: 600, height: 400))
-            let panel = NSHostingView(rootView: MapPanel(model: model, session: session, panels: panels))
+            let panel = NSHostingView(
+                rootView: MapPanel(model: model, scene: view.scene, panels: panels))
             panel.frame = NSRect(x: 0, y: 0, width: 300, height: 400)
             view.frame = NSRect(x: 300, y: 0, width: 300, height: 400)
             content.subviews = [panel, view]
@@ -68,6 +69,41 @@ extension KeyboardTests {
             #expect(panels.currentRow == panels.rows(of: session)[1].id)
             try press(.escape, in: window)
             try await wait { window.firstResponder === view }
+        }
+
+        @Test("A new layer waits for its name, which Return takes and Escape leaves as it was")
+        func renaming() async throws {
+            let session = EditorSession(profile: .profile(for: .quake3))
+            let model = MapWindowModel(library: GameLibrary(defaults: UserDefaults()))
+            let panels = model.panels
+            let scene = try MapScene(session: session)
+            let tools = scene.tools
+            let window = FieldWindow(MapPanel(model: model, scene: scene, panels: panels))
+            defer { window.close() }
+            for (typed, isTaken, name) in [("Roof", true, "Roof"), ("Cellar", false, "Layer 1")] {
+                panels.startRenaming(try #require(tools.addLayer()), in: session)
+                var field: NSTextField? { window.fields.first { $0.stringValue == "Layer 1" } }
+                try await wait { field?.currentEditor() != nil }
+                field?.currentEditor()?.selectAll(nil)
+                try window.type(typed, key: 0)
+                try window.type(isTaken ? "\r" : "\u{1B}", key: isTaken ? 36 : 53)
+                try await wait { panels.renaming == nil }
+                #expect(session.document.layers.last?.name == name)
+            }
+
+            try await wait { window.fields.count == 1 }
+
+            // Another layer is added before the name of this one was confirmed.
+            panels.startRenaming(try #require(session.document.layers.last).id, in: session)
+            var field: NSTextField? { window.fields.first { $0.stringValue == "Layer 1" } }
+            try await wait { field?.currentEditor() != nil }
+            field?.currentEditor()?.selectAll(nil)
+            try window.type("Cellar", key: 0)
+            panels.finishEditing()
+            #expect(session.document.layers.last?.name == "Cellar" && panels.renaming == nil)
+            panels.startRenaming(try #require(tools.addLayer()), in: session)
+            try await wait { field?.currentEditor() != nil }
+            #expect(session.document.layers.map(\.name) == ["Default Layer", "Roof", "Cellar", "Layer 1"])
         }
 
         /// Sends a key to a window, down and up.

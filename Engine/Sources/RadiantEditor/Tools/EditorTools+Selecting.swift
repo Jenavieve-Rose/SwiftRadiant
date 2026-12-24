@@ -30,7 +30,7 @@ extension EditorTools {
     /// - Parameter shapes: The map's shapes.
     public func selectTouching(in shapes: MapShapes) {
         let boxes = selectedBoxes(in: shapes)
-        let looseOwners = looseOwners
+        let units = units
         let found = shapes.shapes.values.filter { shape in
             let box = shape.box
             return boxes.contains { other in
@@ -40,7 +40,7 @@ extension EditorTools {
                 }
             }
         }
-        select(session.selection.union(found.map { $0.unit(looseOwners) }))
+        select(session.selection.union(units.objects(of: Set(found.map { units.key(of: $0.id, ownedBy: $0.owner) }))))
     }
 
     /// Selects everything that is wholly inside the box of something that is selected, in place of what is.
@@ -50,7 +50,7 @@ extension EditorTools {
     /// - Parameter shapes: The map's shapes.
     public func selectInside(in shapes: MapShapes) {
         let boxes = selectedBoxes(in: shapes)
-        let looseOwners = looseOwners
+        let units = units
         let old = session.selection
         var (inside, outside): (Set<MapDocument.ObjectID>, Set<MapDocument.ObjectID>) = ([], [])
         for shape in shapes.shapes.values {
@@ -60,14 +60,14 @@ extension EditorTools {
                     box.minimum[$0] >= other.minimum[$0] && box.maximum[$0] <= other.maximum[$0]
                 }
             }
-            let unit = shape.unit(looseOwners)
+            let unit = units.key(of: shape.id, ownedBy: shape.owner)
             if isInside && !box.isEmpty { inside.insert(unit) } else { outside.insert(unit) }
         }
-        // An entity is inside with all its brushes or not at all.
-        let owners = Set(old.compactMap { shapes[$0]?.unit(looseOwners) })
+        // An entity or a group is inside with all its brushes or not at all.
+        let owners = Set(old.compactMap { id in shapes[id].map { units.key(of: id, ownedBy: $0.owner) } })
         let found = inside.subtracting(outside).subtracting(old).subtracting(owners)
         guard !found.isEmpty else { return }
-        select(found)
+        select(units.objects(of: found))
         if session.selection.isEmpty { session.selection = old }
     }
 
@@ -118,20 +118,28 @@ extension EditorTools {
 
     /// Selects what was clicked.
     ///
-    /// A brush of an entity such as a door stands for the whole entity. One in a layer or a group is selected by itself,
-    /// like one of the world.
+    /// A brush of an entity such as a door stands for the whole entity, and anything in a group for the whole group,
+    /// unless the group is open. A brush in a layer is selected by itself, like one of the world. A click beside the open
+    /// group closes it.
     ///
     /// - Parameters:
     ///   - id: The brush, the patch or the entity, or `nil` for nothing.
     ///   - shapes: The map's shapes.
     ///   - adds: Whether the rest stays selected, and something that was selected no longer is.
     public func select(_ id: MapDocument.ObjectID?, in shapes: MapShapes, adds: Bool) {
-        guard let id, let shape = shapes[id] else {
-            if !adds { session.selection = [] }
+        guard let id, let owner = shapes[id]?.owner else {
+            if !adds { (session.openGroup, session.selection) = (nil, []) }
             return
         }
-        let unit = shape.unit(looseOwners)
-        session.selection = adds ? session.selection.symmetricDifference([unit]) : [unit]
+        if session.openGroup != nil { session.openGroup = units.openGroup(holding: owner) }
+        let units = units
+        let unit = units.objects(of: [units.key(of: id, ownedBy: owner)])
+        guard adds else {
+            session.selection = unit
+            return
+        }
+        let old = session.selection
+        session.selection = unit.isSubset(of: old) ? old.subtracting(unit) : old.union(unit)
     }
 
     /// Selects every entity of the classes that the selected entities have.
@@ -160,22 +168,6 @@ extension EditorTools {
         let selection = session.selection
         return shapes.shapes.values.filter { selection.contains($0.id) || selection.contains($0.owner) }.map(\.box)
             .filter { !$0.isEmpty }
-    }
-
-    /// The world, the layers and the groups, whose brushes are selected one by one.
-    private var looseOwners: Set<MapDocument.ObjectID> {
-        let document = session.document
-        return Set(document.entities.lazy.filter { $0.id == document.world?.id || $0.isContainer }.map(\.id))
-    }
-}
-
-extension MapShapes.Shape {
-    /// Returns what a click on the shape selects: the brush itself when it is loose, else its entity.
-    ///
-    /// - Parameter looseOwners: The world, the layers and the groups.
-    /// - Returns: The object.
-    fileprivate func unit(_ looseOwners: Set<MapDocument.ObjectID>) -> MapDocument.ObjectID {
-        looseOwners.contains(owner) ? id : owner
     }
 }
 

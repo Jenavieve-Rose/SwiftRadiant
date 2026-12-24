@@ -118,6 +118,27 @@ public struct MapTransform: Equatable, Sendable {
         return MapTransform(columns: columns, about: center)
     }
 
+    /// The smallest turn that takes one direction to another, and a point to its new place.
+    ///
+    /// - Parameters:
+    ///   - old: The direction before, one unit long.
+    ///   - new: The direction after, one unit long.
+    ///   - point: The point before.
+    ///   - place: The point after.
+    /// - Returns: The change. For opposite directions, which have no smallest turn, it is a move.
+    static func turn(
+        from old: SIMD3<Double>, to new: SIMD3<Double>, taking point: MapPoint, to place: MapPoint
+    ) -> MapTransform {
+        let (axis, cosine) = (old.cross(new), old.dot(new))
+        guard cosine > -0.9999 else { return .move(by: place - point) }
+        // Rodrigues' formula, with the sine inside the axis.
+        let columns = identity.columns.map { step in
+            step * cosine + axis.cross(step) + axis * (axis.dot(step) / (1 + cosine))
+        }
+        let turn = MapTransform(columns: columns, offset: .zero)
+        return MapTransform(columns: columns, offset: place - turn(point))
+    }
+
     /// Returns this change followed by another.
     ///
     /// - Parameter next: The other change.

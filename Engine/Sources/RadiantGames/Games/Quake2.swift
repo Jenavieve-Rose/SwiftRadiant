@@ -21,6 +21,7 @@ extension GameProfile {
         textures: .wal,
         textureScale: 1,
         imageFormats: [],
+        sounds: SoundSource(endings: [".wav"], speaker: "target_speaker", namesFolder: false),
         features: [.detailBrushes, .areaPortals, .faceFlags, .faceLightValue],
         models: [.md2],
         surfaceFlags: quake2SurfaceFlags,

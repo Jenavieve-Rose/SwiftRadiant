@@ -45,7 +45,9 @@ struct CapabilityTableTests {
             stages: [.geometry, .visibility, .light, .botAreas]),
         Column(
             game: .fakk2, signature: "FAKK", version: 12, textures: .shaders(.last),
-            features: [.patches, .detailBrushes, .areaPortals, .faceParameters, .faceLighting, .faceSubdivision],
+            features: [
+                .patches, .detailBrushes, .areaPortals, .faceParameters, .faceLighting, .faceSubdivision, .scripts,
+            ],
             models: [.tiki],
             stages: [.geometry, .visibility, .light]),
     ]

@@ -8,9 +8,9 @@ extension ViewportNSView {
         13: .forward, 1: .back, 0: .left, 2: .right, 14: .up, 12: .down,
     ]
 
-    /// The keys that choose a tool: B, C, F, R, T and G.
+    /// The keys that choose a tool: B, C, V, X, F, R, T and G.
     private static let toolKeys: [UInt16: EditorTools.Tool] = [
-        11: .draw, 8: .clip, 3: .faces, 15: .rotate, 17: .scale, 5: .shear,
+        11: .draw, 8: .clip, 9: .vertices, 7: .edges, 3: .faces, 15: .rotate, 17: .scale, 5: .shear,
     ]
 
     /// The keys that do something at once: Escape goes back a step, and Delete and Forward Delete remove.
@@ -62,12 +62,13 @@ extension ViewportNSView {
         case Self.sideKey where tools.canClip: tools.switchClipSide()
         case _ where Self.cutKeys.contains(key) && tools.canClip: tools.finishClip(keepsBoth: hasShift)
         case Self.escapeKey:
-            if tools.isDragging || tools.isConnecting || press != nil || !tools.clipPoints.isEmpty {
-                press = nil
-                cancelTool()
+            if tools.isActing || press != nil {
+                endAction()
+            } else if !tools.chosenHandles.isEmpty {
+                tools.chosenHandles = []
             } else if tools.tool != .select {
                 tools.tool = .select
-            } else {
+            } else if !tools.leaveGroup() {
                 session.selection = []
             }
         case _ where Self.deleteKeys.contains(key): delete(nil)
@@ -76,6 +77,13 @@ extension ViewportNSView {
         }
         wake()
         return true
+    }
+
+    /// Ends what the pointer is doing with a tool, without a change.
+    func endAction() {
+        press = nil
+        cancelTool()
+        wake()
     }
 
     /// Puts back what a tool's drag has changed.

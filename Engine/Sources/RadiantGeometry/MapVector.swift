@@ -95,6 +95,14 @@ public struct MapBox: Equatable, Sendable {
     /// - Returns: The moved box.
     public func moved(by offset: MapPoint) -> MapBox { MapBox(minimum: minimum + offset, maximum: maximum + offset) }
 
+    /// Returns `true` if two boxes share some space; otherwise, `false`.
+    ///
+    /// - Parameter other: The other box.
+    /// - Returns: `true` if they do more than touch.
+    func sharesSpace(with other: MapBox) -> Bool {
+        all(minimum .< other.maximum) && all(maximum .> other.minimum)
+    }
+
     /// The box's eight corners.
     ///
     /// Bit 0 of a corner's position chooses the larger x, bit 1 the larger y and bit 2 the larger z.

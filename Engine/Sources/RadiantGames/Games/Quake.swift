@@ -21,6 +21,7 @@ extension GameProfile {
         textures: .wad,
         textureScale: 1,
         imageFormats: [],
+        sounds: SoundSource(endings: [".wav"], speaker: nil, namesFolder: true),
         features: [],
         models: [.mdl, .bsp],
         surfaceFlags: [],

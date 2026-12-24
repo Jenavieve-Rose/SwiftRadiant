@@ -9,6 +9,9 @@ compares the results. Their source stays outside the repository and is only read
   is found in a program. `prefix.h` gives them the 32-bit `long` they were written for.
 - `patches/<game>/*.patch` are the changes id's source needs to run on a 64-bit Mac, applied in name order to the
   copy that is built. Each says what it corrects.
+- `entities.py` writes the entity definitions of id's games from their game code, with `entity_models.py`; `symbols.py`
+  builds our own symbols; `script_commands.py` writes the list of F.A.K.K.²'s script commands. With `--check` each says
+  whether its files are what it would write, and `Scripts/verify.sh` runs that.
 - `fakk2.commit` pins the SwiftF.A.K.K.² commit whose `fakktool` is F.A.K.K.²'s reference.
 - `parity.py` compares, one game at a time: `Scripts/parity.sh --game <game>`. What it makes goes to `captures/`,
   which git ignores, like `build/`.

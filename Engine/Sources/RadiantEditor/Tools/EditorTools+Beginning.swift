@@ -17,7 +17,8 @@ extension EditorTools {
     public func beginMove(at place: PointerPlace, grabbed point: MapPoint, grid: Int, copies: Bool = false) {
         cancel()
         guard !session.selection.isEmpty else { return }
-        begin(.move(MoveDrag(at: place, grabbed: point, grid: Double(grid), copies: copies)))
+        let originals = copies ? units.folded(session.selection) : nil
+        begin(.move(MoveDrag(at: place, grabbed: point, grid: Double(grid), originals: originals)))
     }
 
     /// Begins to move a side of what is selected.
@@ -109,8 +110,27 @@ extension EditorTools {
     /// Begins a drag.
     ///
     /// - Parameter drag: The drag.
-    private func begin(_ drag: Drag) {
+    func begin(_ drag: Drag) {
         session.beginPreview()
         self.drag = drag
+    }
+
+    // MARK: What the views show of a drag
+
+    /// How far the ring that is dragged has turned, in degrees, or `nil` when none is.
+    public var turnedDegrees: Double? {
+        guard isDragging else { return nil }
+        return switch drag {
+        case .turn(_, let degrees): degrees
+        case .bend(let bend): bend.degrees
+        case .texture(let texture) where texture.handle == .ring: texture.degrees
+        default: nil
+        }
+    }
+
+    /// Whether a drawn brush is waiting for its height, which the next click sets.
+    public var isPullingHeight: Bool {
+        guard isDragging, case .draw(let draw, _)? = drag else { return false }
+        return draw.phase == .height
     }
 }

@@ -17,7 +17,8 @@ extension MapDocument {
 
     /// Makes a group of some objects.
     ///
-    /// The group is put where the objects are, or in the first one's layer when they are in different places.
+    /// The group is put where the objects are, or in the first one's layer when they are in different places. Other
+    /// groups that are left with nothing are removed.
     ///
     /// - Parameters:
     ///   - name: The group's name.
@@ -35,6 +36,7 @@ extension MapDocument {
         do {
             try place([group], in: parent)
             try place(ids, in: group)
+            removeEmptyGroups()
         } catch {
             self = before
             throw error
@@ -202,7 +204,7 @@ extension MapDocument {
     ///   - ids: The objects. A brush of an entity stands for the whole entity.
     ///   - container: The layer or the group.
     /// - Throws: ``MapEditError/noEntity`` when the map doesn't have `container`.
-    mutating func put(_ ids: Set<ObjectID>, in container: ObjectID) throws(MapEditError) {
+    public mutating func put(_ ids: Set<ObjectID>, in container: ObjectID) throws(MapEditError) {
         try place(ids, in: container)
     }
 

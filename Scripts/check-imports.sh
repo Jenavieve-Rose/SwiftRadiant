@@ -16,6 +16,7 @@ apple_modules=(
     Swift Foundation Synchronization Observation Testing PackageDescription
     SwiftUI AppKit UniformTypeIdentifiers
     Metal MetalKit QuartzCore CoreGraphics ImageIO simd
+    AVFAudio
     Compression CryptoKit OSLog os
 )
 

@@ -22,7 +22,7 @@ struct EditorToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             Picker("Tool", selection: $tools.tool) {
-                ForEach(EditorTools.Tool.allCases, id: \.self) { tool in
+                ForEach(EditorTools.Tool.mainTools, id: \.self) { tool in
                     tool.label.help(tool.help).tag(tool)
                 }
             }
@@ -100,10 +100,13 @@ extension EditorTools.Tool {
             case .select: Image(systemName: "cursorarrow")
             case .draw: Image(ownImage: "brush.draw")
             case .clip: Image(ownImage: "brush.clip")
+            case .vertices: Image(ownImage: "vertex")
+            case .edges: Image(ownImage: "edge")
             case .faces: Image(ownImage: "face")
             case .rotate: Image(systemName: "rotate.3d")
             case .scale: Image(systemName: "scale.3d")
             case .shear: Image(systemName: "skew")
+            case .bend: Image(systemName: "arrow.turn.up.right")
             }
         }
     }
@@ -114,19 +117,24 @@ extension EditorTools.Tool {
         case .select: "Select"
         case .draw: "Draw"
         case .clip: "Clip"
+        case .vertices: "Vertices"
+        case .edges: "Edges"
         case .faces: "Faces"
         case .rotate: "Rotate"
         case .scale: "Scale"
         case .shear: "Shear"
+        case .bend: "Bend"
         }
     }
 
-    /// The key that chooses the tool, or `nil` for Select, which Escape goes back to.
+    /// The key that chooses the tool, or `nil` for Select, which Escape goes back to, and Bend, which is in a menu.
     var key: KeyEquivalent? {
         switch self {
-        case .select: nil
+        case .select, .bend: nil
         case .draw: "b"
         case .clip: "c"
+        case .vertices: "v"
+        case .edges: "x"
         case .faces: "f"
         case .rotate: "r"
         case .scale: "t"
@@ -140,10 +148,13 @@ extension EditorTools.Tool {
         case .select: "Select: click an object, drag it to move it, or drag a handle to resize it"
         case .draw: "Draw a brush (B): drag a rectangle, then pull it to its height"
         case .clip: "Clip (C): put down two points, Space switches the side, Return cuts"
+        case .vertices: "Vertices (V): drag a corner of a selected brush. Shift-click chooses several"
+        case .edges: "Edges (X): drag an edge of a selected brush. Shift-click chooses several"
         case .faces: "Faces (F): click a face to texture it, or drag its wall. Option-click copies the texture"
         case .rotate: "Rotate (R): drag a ring, in steps of 15°. Command turns freely"
         case .scale: "Scale (T): drag a side or a corner. Shift keeps a corner’s proportions"
         case .shear: "Shear (G): drag a side along itself"
+        case .bend: "Bend: drag a ring from near the end that is to turn, in steps of 15°. Command turns freely"
         }
     }
 }

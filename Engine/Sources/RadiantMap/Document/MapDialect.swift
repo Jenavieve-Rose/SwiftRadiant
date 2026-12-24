@@ -78,6 +78,13 @@ public struct MapDialect: Equatable, Sendable {
         self.hasWholePoints = hasWholePoints
     }
 
+    /// The same dialect for a compiler that leaves every face exactly where its points put it.
+    public var exact: MapDialect {
+        MapDialect(
+            formats: formats, comments: comments, hasWholeShifts: hasWholeShifts, hasWholeRotation: hasWholeRotation,
+            hasFaceFlags: hasFaceFlags, snapsPlanes: false, hasWholePoints: false)
+    }
+
     /// A dialect that reads every format and changes no number, for looking into a map of an unknown game.
     public static let everything = MapDialect(formats: MapFormat.allCases, comments: .script)
 }

@@ -22,6 +22,7 @@ extension GameProfile {
         textures: .shaders(.first),
         textureScale: 0.5,
         imageFormats: [.tga, .jpg],
+        sounds: SoundSource(endings: [".wav"], speaker: "target_speaker", namesFolder: true),
         features: [.patches, .detailBrushes, .areaPortals],
         models: [.md3],
         surfaceFlags: quake3SurfaceFlags,

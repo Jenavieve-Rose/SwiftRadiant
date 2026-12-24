@@ -10,11 +10,17 @@ struct MapPanel: View {
     /// The window's model.
     let model: MapWindowModel
 
-    /// The map.
-    let session: EditorSession
+    /// The map as it is drawn.
+    let scene: MapScene
 
     /// Which rows are open.
     @Bindable var panels: PanelState
+
+    /// The map.
+    private var session: EditorSession { scene.session }
+
+    /// The map's tools.
+    private var tools: EditorTools { scene.tools }
 
     /// What has the keys, or `nil` when it is something outside the panel.
     @FocusState private var focus: Part?
@@ -25,8 +31,23 @@ struct MapPanel: View {
     var body: some View {
         GlassPanel(title: "Map", width: Self.width) {
             panels.showsMap = false
+        } accessory: {
+            NewLayerButton(tools: tools, panels: panels)
+                .labelStyle(.iconOnly)
+                .buttonStyle(PanelButtonStyle())
+                .help("Add a layer")
         } content: {
-            content
+            Picker("Contents", selection: $panels.mapSubject) {
+                Text("Objects").tag(MapSubject.objects)
+                Text(scene.issues.count == 0 ? "Issues" : "Issues (\(scene.issues.count))").tag(MapSubject.issues)
+            }
+            .pickerStyle(.segmented)
+            .buttonSizing(.flexible)
+            .labelsHidden()
+            switch panels.mapSubject {
+            case .objects: content
+            case .issues: IssueRows(model: model, scene: scene, panels: panels)
+            }
         }
         // A task runs once the panel is in the window; before that the field can't get the keys.
         .task(id: panels.wantsFilter) {
@@ -48,7 +69,7 @@ struct MapPanel: View {
                 LazyVStack(spacing: 0) {
                     ForEach(rows) { row in
                         MapRow(
-                            row: row, model: model, session: session, panels: panels,
+                            row: row, model: model, session: session, tools: tools, panels: panels,
                             hasKeys: focus == .rows && row.id == panels.currentRow)
                     }
                 }
@@ -97,6 +118,8 @@ struct MapPanel: View {
     /// - Parameter press: The key.
     /// - Returns: Whether it meant something here.
     private func press(_ press: KeyPress) -> KeyPress.Result {
+        // The rows hear a key before the field in one of them does.
+        guard panels.renaming == nil else { return .ignored }
         let adds = press.modifiers.contains(.shift)
         switch press.key {
         case .downArrow: panels.move(by: 1, in: session, adds: adds)
@@ -108,105 +131,5 @@ struct MapPanel: View {
         default: return .ignored
         }
         return .handled
-    }
-}
-
-/// A row of the Map panel.
-private struct MapRow: View {
-    /// Every row's height.
-    static let height: CGFloat = 28
-
-    /// What the row shows.
-    let row: MapTree.Row
-
-    /// The window's model.
-    let model: MapWindowModel
-
-    /// The map.
-    let session: EditorSession
-
-    /// Which rows are open.
-    let panels: PanelState
-
-    /// Whether the arrow keys start from this row now.
-    let hasKeys: Bool
-
-    /// Whether the pointer is over the row.
-    @State private var isUnderPointer = false
-
-    /// Whether the row's object is selected.
-    private var isSelected: Bool { !row.id.isBrushes && session.selection.contains(row.id.object) }
-
-    var body: some View {
-        HStack(spacing: 6) {
-            disclosure
-            Image(systemName: row.symbol).frame(width: 18).accessibilityHidden(true)
-            Text(row.title).lineLimit(1).truncationMode(.middle).layoutPriority(1)
-            if !row.detail.isEmpty { Text(row.detail).font(.caption).lineLimit(1) }
-            Spacer(minLength: 4)
-            if let count = row.count { Text(count, format: .number).font(.callout).monospacedDigit() }
-            if case .layer(let isHidden, let isLocked) = row.kind {
-                LayerButtons(
-                    session: session, layer: row.id.object, isHidden: isHidden, isLocked: isLocked,
-                    isUnderPointer: isUnderPointer)
-            }
-        }
-        .padding(.leading, CGFloat(row.depth) * 14)
-        .padding(.horizontal, 6)
-        .frame(height: Self.height)
-        .background(
-            Color.primary.opacity(isSelected ? 0.24 : isUnderPointer ? 0.1 : 0),
-            in: .rect(cornerRadius: GlassMetrics.rowCorner)
-        )
-        .overlay {
-            if hasKeys {
-                RoundedRectangle(cornerRadius: GlassMetrics.rowCorner).strokeBorder(Color.accentColor, lineWidth: 2)
-            }
-        }
-        .contentShape(.rect)
-        .onHover { isUnderPointer = $0 }
-        .onTapGesture(count: 2) {
-            choose(adds: false)
-            model.zoomToSelection()
-        }
-        .simultaneousGesture(TapGesture().onEnded { choose(adds: false) })
-        .simultaneousGesture(TapGesture().modifiers(.shift).onEnded { choose(adds: true) })
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(row.detail.isEmpty ? row.title : "\(row.title), \(row.detail)")
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { choose(adds: false) }
-        .accessibilityActions {
-            if case .layer(let isHidden, let isLocked) = row.kind {
-                Button(isHidden ? "Show Layer" : "Hide Layer") { session.setHidden(!isHidden, layer: row.id.object) }
-                Button(isLocked ? "Unlock Layer" : "Lock Layer") { session.setLocked(!isLocked, layer: row.id.object) }
-            }
-        }
-    }
-
-    /// The arrow that opens the row.
-    @ViewBuilder private var disclosure: some View {
-        if let isOpen = row.isOpen {
-            Button(isOpen ? "Close" : "Open", systemImage: "chevron.right") {
-                panels.openRows.formSymmetricDifference([row.id])
-            }
-            .labelStyle(.iconOnly)
-            .accessibilityLabel(isOpen ? "Close \(row.title)" : "Open \(row.title)")
-            .buttonStyle(.plain)
-            .font(.system(size: 10, weight: .semibold))
-            .rotationEffect(.degrees(isOpen ? 90 : 0))
-            .frame(width: 14, height: 24)
-            .contentShape(.rect)
-            .disabled(!panels.filter.isEmpty)
-        } else {
-            Color.clear.frame(width: 14, height: 1)
-        }
-    }
-
-    /// Selects what the row stands for, and gives the keys back to the views, so that they fly.
-    ///
-    /// - Parameter adds: Whether the rest stays selected.
-    private func choose(adds: Bool) {
-        panels.choose(row, in: session, adds: adds)
-        model.focusMap()
     }
 }

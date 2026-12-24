@@ -44,4 +44,7 @@ struct LeftPress {
 
     /// The face under the pointer, when the Faces tool is in use.
     var face: MapFaceID?
+
+    /// The corners or edges under the pointer, when their tool is in use.
+    var corners: Set<CornerHandle> = []
 }

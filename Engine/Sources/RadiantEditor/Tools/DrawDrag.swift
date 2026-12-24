@@ -31,13 +31,16 @@ struct DrawDrag {
     private let depth: ClosedRange<Double>?
 
     /// The grid's step.
-    private let grid: Double
+    let grid: Double
 
     /// What the pointer does.
     private(set) var phase = Phase.rectangle
 
     /// The box so far, or `nil` before the pointer moved.
     private(set) var box: MapBox?
+
+    /// The axis that a flat view looks along, or `nil` in the 3D view.
+    var viewAxis: MapAxis? { depth == nil ? nil : axis }
 
     /// Begins a rectangle, or returns `nil` when the pointer is over nothing.
     ///

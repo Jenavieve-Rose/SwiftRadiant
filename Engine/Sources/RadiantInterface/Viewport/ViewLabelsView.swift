@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+import RadiantEditor
 import RadiantGeometry
 import SwiftUI
 
@@ -13,6 +14,9 @@ struct ViewLabelsView: View {
             rings
             cutLines
             clipNumbers
+            netLines
+            cornerDots(chosen: false)
+            cornerDots(chosen: true)
             ForEach(labels.handles) { handle in
                 Circle()
                     .fill(.white)
@@ -74,6 +78,33 @@ struct ViewLabelsView: View {
                 .background(.yellow, in: .circle)
                 .position(point.place)
         }
+    }
+
+    /// The lines between the points of curves, as one outline.
+    private var netLines: some View {
+        let path = Path { path in
+            for line in labels.nets { path.addLines(line) }
+        }
+        return path.stroke(.black.opacity(0.5), lineWidth: 2.5).overlay {
+            path.stroke(.white.opacity(0.8), lineWidth: 1)
+        }
+    }
+
+    /// The dots on corners, and the squares on edges.
+    ///
+    /// They are one outline, as there can be thousands.
+    ///
+    /// - Parameter isChosen: Whether those that were chosen are drawn, or the others.
+    /// - Returns: The dots.
+    private func cornerDots(chosen isChosen: Bool) -> some View {
+        let dots = labels.corners.filter { $0.isChosen == isChosen }
+        let path = Path { path in
+            for dot in dots {
+                let box = CGRect(x: dot.place.x - 4, y: dot.place.y - 4, width: 8, height: 8)
+                if dot.handle.second == nil { path.addEllipse(in: box) } else { path.addRect(box) }
+            }
+        }
+        return path.fill(isChosen ? .yellow : .white).stroke(.black.opacity(0.7), lineWidth: 1)
     }
 
     /// Returns the colour of an axis, as editors have long shown them.

@@ -17,6 +17,14 @@ extension MapDocument {
         "target", "target2", "target3", "target4", "killtarget", "pathtarget", "deathtarget", "combattarget",
     ]
 
+    /// Returns `true` if a key names an entity to act on; otherwise, `false`.
+    ///
+    /// - Parameter key: The key, in any case.
+    /// - Returns: `true` for `target` and the like.
+    static func namesTarget(_ key: String) -> Bool {
+        (6...12).contains(key.utf8.count) && targetKeys.contains(key.lowercased())
+    }
+
     /// Returns the links that leave some entities, and those that arrive at them.
     ///
     /// Names are compared without regard to case, as the games do it.

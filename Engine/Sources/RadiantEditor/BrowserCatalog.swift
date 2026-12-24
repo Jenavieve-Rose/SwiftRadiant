@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 public import RadiantMap
 
-/// A game's textures, entities or models as the browser lists them: by group, by a search, or by where they were used.
+/// A game's textures, entities, models or sounds as the browser lists them: by group, by a search, or by where they were used.
 ///
 /// ```swift
-/// let catalog = BrowserCatalog(textures: library.names)
+/// let catalog = BrowserCatalog(files: library.names)
 /// catalog.names(in: .group("temple"))
 /// catalog.names(in: .all, search: "wall moss")
 /// ```
@@ -44,10 +44,10 @@ public struct BrowserCatalog: Sendable {
     /// What a search looks through for each name, in small letters.
     private let texts: [String]
 
-    /// Sorts a game's textures by their folders.
+    /// Sorts a game's textures or sounds by their folders.
     ///
     /// - Parameter names: The names in small letters and in order.
-    public init(textures names: [String]) {
+    public init(files names: [String]) {
         self.init(names, texts: names) { name in
             guard let slash = name.firstIndex(of: "/"), slash != name.startIndex else { return nil }
             return String(name[..<slash])

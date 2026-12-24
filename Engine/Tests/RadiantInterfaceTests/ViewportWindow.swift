@@ -47,9 +47,10 @@ extension ViewportInputTests {
                 defer: false)
             window.isReleasedWhenClosed = false
             weak var owner: Window?
-            view = ViewportNSView(scene: scene, state: model.state, labels: model.labels) { target, _ in
-                owner?.target = target
-                owner?.scene.session.selection = target.map { [$0.id] } ?? []
+            view = ViewportNSView(scene: scene, state: model.state, labels: model.labels) { target, adds in
+                guard let owner else { return }
+                owner.target = target
+                owner.scene.tools.select(target?.id, in: owner.scene.shapes, adds: adds)
             }
             view.frame = NSRect(x: 0, y: 0, width: 800, height: 600)
             window.contentView = view
@@ -58,6 +59,11 @@ extension ViewportInputTests {
             try workspace.write(Data(), to: "base/maps/a.map")
             let files = try GameFiles(
                 folders: GameFolders(roots: [workspace.root], games: ["base"], archives: .tenPacks))
+            // Opening a map moves the viewer, and these tests count on where it is at first.
+            let camera = model.state.camera
+            model.show(scene, files: files)
+            model.state.camera = camera
+            model.viewport = view
             following = Task { [scene] in await scene.follow(files: files, addOn: nil) }
             while !scene.hasShapes { try await Task.sleep(for: .milliseconds(2)) }
         }
@@ -114,14 +120,17 @@ extension ViewportInputTests {
         ///   - x: How far from the left.
         ///   - y: How far from the top.
         ///   - modifiers: The keys that are held.
+        ///   - clicks: Which click in a row it is.
         /// - Throws: An error when this Mac can't do it.
         func mouse(
-            _ type: NSEvent.EventType, _ x: Double, _ y: Double, _ modifiers: NSEvent.ModifierFlags = []
+            _ type: NSEvent.EventType, _ x: Double, _ y: Double, _ modifiers: NSEvent.ModifierFlags = [],
+            clicks: Int = 1
         ) throws {
             let event = try #require(
                 NSEvent.mouseEvent(
                     with: type, location: NSPoint(x: x, y: 600 - y), modifierFlags: modifiers, timestamp: 0,
-                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: clicks,
+                    pressure: 1))
             switch type {
             case .leftMouseDown: view.mouseDown(with: event)
             case .leftMouseDragged: view.mouseDragged(with: event)

@@ -79,13 +79,16 @@ extension ViewportNSView {
             pressFace(at: pointer, point: point, in: index, modifiers: event.modifierFlags)
             return
         }
+        if pressCorner(at: pointer, point: point, in: index, modifiers: event.modifierFlags) { return }
         if pressHandle(at: pointer, point: point, in: index) { return }
         let picks = picks(under: pointer, in: index)
         let adds = event.modifierFlags.contains(.shift)
+        if event.clickCount == 2, !adds, enterGroup(picks, at: pointer, point: point, in: index) { return }
         let selected = picks.first { isSelected($0.id) }
         // Pressing something selected may begin a drag, so what is selected changes only when the button comes up.
         let waits = selected != nil && !adds
         if !waits { select(picks, at: point, adds: adds) }
+        firstClicked = selected?.id ?? lastClick?.id
         guard !adds, let grabbed = selected ?? picks.first else { return }
         press = LeftPress(
             view: index, point: point, place: pointer, grabbed: self.point(of: grabbed, under: pointer),
@@ -165,7 +168,11 @@ extension ViewportNSView {
         let (tools, box, grid) = (scene.tools, scene.selectionBox, state.gridStep)
         if let ring = labels.ring(at: point), ring.view == index {
             ringBox = box
-            tools.beginTurn(ring.axis, of: box, at: pointer)
+            if tools.tool == .bend {
+                tools.beginBend(ring.axis, at: pointer)
+            } else {
+                tools.beginTurn(ring.axis, of: box, at: pointer)
+            }
         } else if let handle = labels.handle(at: point), handle.view == index {
             switch tools.tool {
             case .scale: tools.beginScale(toward: handle.toward, of: box, at: pointer, grid: grid)
@@ -192,6 +199,8 @@ extension ViewportNSView {
             toolView = press.view
             if let face = press.face {
                 scene.tools.beginFaceMove(face, at: press.place, grid: state.gridStep)
+            } else if let corner = press.corners.first {
+                scene.tools.beginCornerMove(corner, at: press.place, grid: state.gridStep)
             } else {
                 scene.tools.beginMove(
                     at: press.place, grabbed: press.grabbed, grid: state.gridStep,
@@ -208,6 +217,8 @@ extension ViewportNSView {
             self.press = nil
             if let picks = press.waitingPicks { select(picks, at: press.point, adds: false) }
             if let face = press.face { scene.session.faces = [face] }
+            if !press.corners.isEmpty { scene.tools.chosenHandles = press.corners }
+            wake()
             return
         }
         if clipDrag != nil {
@@ -242,6 +253,14 @@ extension ViewportNSView {
         if event.modifierFlags.contains(.shift) { modifiers.insert(.straight) }
         if event.modifierFlags.contains(.command) { modifiers.formUnion([.vertical, .free]) }
         waitingStep = { [tools = scene.tools, modifiers] in tools.drag(to: place, modifiers: modifiers) }
+        wake()
+    }
+
+    /// Follows a drag in another view, such as the UV editor.
+    ///
+    /// - Parameter step: Does what the drag came to. Only the latest is done, once the views show the one before.
+    func follow(_ step: @escaping () -> Void) {
+        waitingStep = step
         wake()
     }
 

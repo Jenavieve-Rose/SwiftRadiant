@@ -36,7 +36,7 @@ extension EditorTools {
     /// - Returns: The text, or `nil` when nothing is selected that can be copied.
     public func copiedText() -> String? {
         let document = session.document
-        let bodies = document.bodies(of: session.selection)
+        let bodies = document.bodies(of: units.folded(session.selection))
         guard !bodies.primitives.isEmpty || !bodies.entities.isEmpty,
             let excerpt = try? document.excerpt(primitives: bodies.primitives, entities: bodies.entities)
         else { return nil }
@@ -76,8 +76,7 @@ extension EditorTools {
         var added: Set<MapDocument.ObjectID> = []
         session.beginPreview()
         session.preview { document, selection throws(MapEditError) in
-            try document.openDefaultLayer()
-            added = try document.add(contentsOf: copied)
+            added = try document.add(contentsOf: copied, into: groupForNew(in: &document))
             selection = added
             return true
         }
@@ -94,8 +93,7 @@ extension EditorTools {
                 let move = MapTransform.move(by: goal - box.minimum)
                 let locks = locksTextures
                 session.preview { document, selection throws(MapEditError) in
-                    try document.openDefaultLayer()
-                    selection = try document.add(contentsOf: copied)
+                    selection = try document.add(contentsOf: copied, into: groupForNew(in: &document))
                     return try document.transform(selection, by: move, locksTextures: locks)
                 }
             }
@@ -108,18 +106,22 @@ extension EditorTools {
     /// - Parameter offset: How far from the originals.
     public func duplicate(by offset: MapPoint) { apply(.move(by: offset), named: "Duplicate", copies: true) }
 
-    /// Moves what is selected a step.
+    /// Moves what is selected a step, or the corners that are chosen.
     ///
     /// - Parameter offset: How far.
-    public func nudge(by offset: MapPoint) { apply(.move(by: offset), named: "Move") }
+    public func nudge(by offset: MapPoint) {
+        if chosenHandles.isEmpty { apply(.move(by: offset), named: "Move") } else { moveChosenCorners(by: offset) }
+    }
 
     /// Removes what is selected.
     ///
-    /// - Returns: `false` when it can't be removed, as the world can't. Nothing changes then.
+    /// - Returns: `false` when it can't be removed, as the world can't, or while corners of it are chosen, which would
+    ///   be meant then. Nothing changes.
     @discardableResult
     public func deleteSelection() -> Bool {
         let selection = session.selection
         guard !selection.isEmpty else { return true }
+        guard chosenHandles.isEmpty else { return false }
         do {
             try session.edit("Delete") { document throws(MapEditError) in try document.remove(selection) }
             return true
@@ -130,6 +132,8 @@ extension EditorTools {
 
     /// Moves what is selected so that its box begins at a number.
     ///
+    /// The number is that of the whole selection, so all of it moves, also while corners are chosen.
+    ///
     /// - Parameters:
     ///   - axis: The number's axis.
     ///   - value: The number.
@@ -138,7 +142,7 @@ extension EditorTools {
         guard !box.isEmpty else { return }
         var offset = MapPoint.zero
         offset[axis.rawValue] = value - box.minimum[axis.rawValue]
-        if offset != .zero { nudge(by: offset) }
+        if offset != .zero { apply(.move(by: offset), named: "Move") }
     }
 
     /// Stretches what is selected to a size.
@@ -207,8 +211,7 @@ extension MapDocument {
     fileprivate mutating func transform(
         _ selection: Set<ObjectID>, by change: MapTransform, locksTextures: Bool
     ) throws(MapEditError) -> Bool {
-        var selection = selection
         var walls: [EditorTools.SlidingWall] = []
-        return try transform(&selection, by: change, copies: false, locksTextures: locksTextures, sliding: &walls)
+        return try transform(selection, by: change, locksTextures: locksTextures, sliding: &walls)
     }
 }

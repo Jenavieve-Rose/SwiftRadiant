@@ -79,6 +79,17 @@ public struct EntityLooks: Sendable {
         return models.contains { (try? $0.get()) != nil }
     }
 
+    /// Returns the model that an entity should show and that the game doesn't have, or can't read.
+    ///
+    /// - Parameter entity: The entity, whose model ``loadModels(of:)`` has looked for.
+    /// - Returns: The model as the map or the game's description names it, or `nil` when nothing is wrong.
+    public func missingModel(of entity: MapDocument.Entity) -> String? {
+        guard entity.primitives.isEmpty, let key = model(of: entity)?.key, let mesh = meshes[key], mesh == nil else {
+            return nil
+        }
+        return entity.value(forKey: "model") ?? key.path
+    }
+
     /// Returns a picture that a model brings along.
     ///
     /// - Parameter name: The name its surface gives.

@@ -28,6 +28,17 @@ struct GameAssets: Sendable {
         names.map { name in library.flatMap { try? $0.texture(named: name) } }
     }
 
+    /// Looks for what is wrong in the shaders of some textures.
+    ///
+    /// - Parameter names: The names.
+    /// - Returns: The problems of those that have any, by the texture's name in small letters.
+    @concurrent
+    func shaderProblems(of names: [String]) async -> [String: [String]] {
+        guard let library else { return [:] }
+        let found = names.map { ($0.lowercased().replacing("\\", with: "/"), library.shaderProblems(of: $0)) }
+        return Dictionary(found.filter { !$0.1.isEmpty }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// Reads a game's kinds of entities, and the models of those in a map.
     ///
     /// - Parameters:

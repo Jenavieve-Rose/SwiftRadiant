@@ -214,6 +214,6 @@ struct ShapingToolsTests {
         tools.session.undo()
         #expect(!tools.canClip && tools.clipPoints.isEmpty)
         tools.finishClip(keepsBoth: false)
-        #expect(shapes(tools).isEmpty)
+        #expect(shapes(tools).count == 1 && tools.session.undoName == "Add")
     }
 }

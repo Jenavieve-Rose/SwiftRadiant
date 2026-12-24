@@ -115,6 +115,9 @@ final class ViewState {
         set { arrangement = newValue ? .four : .one }
     }
 
+    /// The axis that the view that was used last looks along, or `nil` for the 3D view.
+    var viewAxis: MapAxis? { kinds[active].axis.flatMap { MapAxis(rawValue: $0.rawValue) } }
+
     /// Returns the axis that a flip turns around, as the view that was used last shows it.
     ///
     /// - Parameter isVertical: Whether up and down change places, and not left and right.
@@ -133,4 +136,10 @@ final class ViewState {
         guard let index = Self.gridSteps.firstIndex(of: gridStep) else { return }
         gridStep = Self.gridSteps[min(Self.gridSteps.count - 1, max(0, index + change))]
     }
+
+    /// Whether the grid can be made finer.
+    var hasSmallerGrid: Bool { gridStep != Self.gridSteps.first }
+
+    /// Whether the grid can be made coarser.
+    var hasLargerGrid: Bool { gridStep != Self.gridSteps.last }
 }

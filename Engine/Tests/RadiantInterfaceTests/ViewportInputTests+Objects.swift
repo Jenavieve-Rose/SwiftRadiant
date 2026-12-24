@@ -41,6 +41,20 @@ extension ViewportInputTests {
         #expect(window.model.panels.chosen == [.entities: "light", .models: "models/lamp.md3"])
     }
 
+    @Test("A sound dropped into the map becomes the game's own speaker with that sound")
+    func droppingSound() async throws {
+        let window = try await Window()
+        while window.scene.catalogs[.entities] == nil { try await Task.sleep(for: .milliseconds(2)) }
+        #expect(window.view.drop(.sound("world/wind.wav"), at: CGPoint(x: 400, y: 300)))
+        let count = window.scene.session.document.entities.count
+        while window.scene.session.document.entities.count == count { try await Task.sleep(for: .milliseconds(2)) }
+        let speaker = try #require(window.scene.session.document.entities.last)
+        #expect(speaker.className == "target_speaker" && speaker.value(forKey: "noise") == "sound/world/wind.wav")
+        #expect(speaker.value(forKey: "origin") != nil && window.scene.session.selection == [speaker.id])
+        window.model.panels.choose(.sound("world/wind.wav"))
+        #expect(window.model.panels.chosen == [.sounds: "world/wind.wav"])
+    }
+
     @Test("While a target is picked, a click connects to an entity, and Escape ends it")
     func connecting() async throws {
         let window = try await Window()

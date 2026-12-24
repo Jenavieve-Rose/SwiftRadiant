@@ -175,6 +175,25 @@ struct TextureLibraryTests {
         }
     }
 
+    @Test("A shader can ask an editor never to cut brushes with it")
+    func carving() throws {
+        let library = try library(
+            .quake3,
+            [
+                "scripts/test.shader": Data(
+                    """
+                    textures/test/fog
+                    {
+                        qer_editorimage textures/test/wall.tga
+                        QER_NoCarve
+                    }
+                    """.utf8),
+                "textures/test/wall.tga": targa(width: 8, height: 8, red: 10),
+            ])
+        #expect(try library.texture(named: "test/fog")?.forbidsCarving == true)
+        #expect(try library.texture(named: "test/wall")?.forbidsCarving == false)
+    }
+
     @Test("Water, triggers and a face's own flags let see through, by the game's rules")
     func transparencyByNameAndFlag() {
         #expect(TextureTransparency(ofName: "*water1", hasAlpha: false) == .blended(0.5))
@@ -191,6 +210,42 @@ struct TextureLibraryTests {
         let library = try library(.quake3, ["textures/a/lamp.glow.tga": targa(width: 4, height: 4, red: 30)])
         #expect(library.names == ["a/lamp.glow"])
         #expect(try library.texture(named: "a/lamp.glow")?.image.pixels[0] == 30)
+    }
+
+    @Test("What is wrong in a shader is named with its file and line, words only where all are known")
+    func shaderProblems() throws {
+        let shader = """
+            textures/a/good
+            {
+                { 
+                    map $lightmap
+                }
+                {
+                    map textures/a/there.tga
+                }
+            }
+            textures/a/bad
+            {
+                surfaceparm nodrow
+                {
+                    clampmap textures/a/gone.tga
+                    blendfun add
+                }
+            }
+            """
+        for (game, words) in [(GameID.fakk2, true), (.quake3, false)] {
+            let files = [
+                "scripts/a.shader": Data(shader.utf8), "textures/a/there.tga": targa(width: 4, height: 4, red: 1),
+            ]
+            let library = try library(game, files)
+            #expect(library.shaderProblems(of: "a/good") == [] && library.shaderProblems(of: "a/there") == [])
+            let all = [
+                "a.shader, line 12: Unknown surfaceparm value “nodrow”",
+                "a.shader, line 14: The game has no picture “textures/a/gone.tga”",
+                "a.shader, line 15: Unknown stage keyword “blendfun”",
+            ]
+            #expect(library.shaderProblems(of: "A\\Bad") == (words ? all : [all[1]]))
+        }
     }
 
     @Test("A damaged file is named, and the others still load")

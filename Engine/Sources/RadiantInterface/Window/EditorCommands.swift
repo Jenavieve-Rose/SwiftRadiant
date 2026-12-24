@@ -37,6 +37,7 @@ public struct EditorCommands: Commands {
             Button("Find Objects…", systemImage: "magnifyingglass") { model?.panels.findObjects() }
                 .keyboardShortcut("f")
                 .disabled(model?.map == nil)
+            IssueCommands(model: model)
         }
         CommandGroup(after: .pasteboard) { CopyCommands(model: model) }
         CommandGroup(before: .toolbar) {
@@ -52,11 +53,11 @@ public struct EditorCommands: Commands {
         }
         CommandMenu("Entity") { EntityCommands(model: model).disabled(model?.map == nil) }
         CommandMenu("Brush") {
-            ToolCommands(tools: model?.map?.scene.tools)
-            Divider()
-            FlipButtons(scene: model?.map?.scene, state: model?.state ?? idle)
-            Divider()
-            DetailButtons(tools: model?.map?.scene.tools)
+            BrushCommands(
+                scene: model?.map?.scene, state: model?.state ?? idle, panels: model?.panels ?? idlePanels)
+        }
+        if let model, let scene = model.map?.scene, scene.session.profile.features.contains(.patches) {
+            CommandMenu("Patch") { PatchCommands(scene: scene, state: model.state, panels: model.panels) }
         }
     }
 }
@@ -67,7 +68,7 @@ private struct TextureCommands: View {
     let tools: EditorTools?
 
     /// What the panels show.
-    let panels: PanelState
+    @Bindable var panels: PanelState
 
     var body: some View {
         Button("Find Textures…", systemImage: "magnifyingglass") { panels.browse(.textures) }
@@ -82,12 +83,15 @@ private struct TextureCommands: View {
             Divider()
             Button("Fit") { tools?.fitTexture() }
             Menu("Align") { AlignButtons(tools: tools) }
+            Button("Rotate 90°") { tools?.turnTexture() }
+            Menu("Flip") { TextureFlipButtons(tools: tools) }
             Button("Reset") { tools?.resetTexture() }
         }
         .disabled(tools?.session.settledSelection.isEmpty != false && tools?.session.settledFaces.isEmpty != false)
         Divider()
-        Button("Replace…") { panels.isReplacingTexture = true }
+        Button("Replace…") { panels.isReplacingTexture = true }.disabled(tools?.session.hasObjects != true)
         Toggle("Texture Lock", isOn: locksTextures)
+        Toggle("UV Editor", isOn: $panels.showsUV).keyboardShortcut("u", modifiers: [.command, .option])
     }
 
     /// Whether textures stay in place when what has them moves.
@@ -110,6 +114,7 @@ private struct EntityCommands: View {
         Button("Find Entities…", systemImage: "magnifyingglass") { model?.panels.browse(.entities) }
             .keyboardShortcut("e", modifiers: [.command, .option])
         Button("Find Models…") { model?.panels.browse(.models) }.disabled(scene?.catalogs[.models] == nil)
+        Button("Find Sounds…") { model?.panels.browse(.sounds) }.disabled(scene?.catalogs[.sounds] == nil)
         Divider()
         let chosen = model?.panels.chosen[.entities].map(BrowserItem.entity)
         Button(chosen.map { "Add \($0.name)" } ?? "Add Entity") { if let chosen { model?.add(chosen) } }
@@ -127,32 +132,6 @@ private struct EntityCommands: View {
     }
 }
 
-/// The Brush menu's tools of the toolbar, which can be hidden.
-private struct ToolCommands: View {
-    /// The tools of the map in front, or `nil` when there is none.
-    let tools: EditorTools?
-
-    var body: some View {
-        ForEach(EditorTools.Tool.allCases, id: \.self) { tool in
-            Toggle(isOn: isChosen(tool)) { tool.label }
-                .keyboardShortcut(tool.key.map { KeyboardShortcut($0, modifiers: []) })
-        }
-        .disabled(tools == nil)
-    }
-
-    /// Whether a tool is the chosen one.
-    ///
-    /// - Parameter tool: The tool.
-    /// - Returns: Whether it is chosen, which can be turned on.
-    private func isChosen(_ tool: EditorTools.Tool) -> Binding<Bool> {
-        Binding {
-            tools?.tool == tool
-        } set: { _ in
-            tools?.tool = tool
-        }
-    }
-}
-
 /// The Selection menu's commands.
 private struct SelectionCommands: View {
     /// The model of the window in front.
@@ -164,10 +143,12 @@ private struct SelectionCommands: View {
     var body: some View {
         let session = model?.map?.session
         Button("Select All Objects") { change { $0.session.selectAll() } }
+            .disabled(session?.hasObjects != true)
         Button("Deselect All") { change { $0.session.selection = [] } }
             .keyboardShortcut("a", modifiers: [.command, .shift])
             .disabled(hasNothing)
         Button("Invert Selection") { change { $0.session.invertSelection() } }
+            .disabled(session?.hasObjects != true)
         Divider()
         if let scene = model?.map?.scene {
             Button("Select Touching") { change { $0.tools.selectTouching(in: $0.shapes) } }
@@ -187,6 +168,10 @@ private struct SelectionCommands: View {
         }
         .disabled(session?.settledSelection.isEmpty != false)
         Divider()
+        if let model, let tools = model.map?.scene.tools {
+            GroupCommands(tools: tools, panels: model.panels)
+            Divider()
+        }
         Button("Hide") { change { $0.session.hideSelection() } }
             .keyboardShortcut("h", modifiers: [])
             .disabled(hasNothing)
@@ -246,7 +231,9 @@ private struct ViewCommands: View {
             ForEach(ViewState.gridSteps, id: \.self) { Text($0, format: .number).tag($0) }
         }
         Button("Smaller Grid") { state.changeGrid(by: -1) }.keyboardShortcut("[", modifiers: [])
+            .disabled(!state.hasSmallerGrid)
         Button("Larger Grid") { state.changeGrid(by: 1) }.keyboardShortcut("]", modifiers: [])
+            .disabled(!state.hasLargerGrid)
         Divider()
         Toggle("Map", isOn: $panels.showsMap).keyboardShortcut("1", modifiers: [.command, .option])
         Toggle("Inspector", isOn: $panels.showsInspector).keyboardShortcut("2", modifiers: [.command, .option])
@@ -254,6 +241,7 @@ private struct ViewCommands: View {
         Button(panels.hasPanels ? "Hide All Panels" : "Show Panels") { panels.toggleAll() }
         Divider()
         Button("Zoom to Selection") { model?.zoomToSelection() }.keyboardShortcut("z", modifiers: [])
+            .disabled(model?.map?.session.hasObjects != true)
         Divider()
     }
 

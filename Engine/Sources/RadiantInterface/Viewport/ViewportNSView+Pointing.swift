@@ -137,6 +137,7 @@ extension ViewportNSView {
     func select(_ picks: [Pick], at point: CGPoint, adds: Bool) {
         var ids: [MapDocument.ObjectID] = []
         for pick in picks where !ids.contains(pick.id) { ids.append(pick.id) }
+        ids = scene.tools.clickable(ids, in: scene.shapes)
         var depth = 0
         // Once something else was done with the selection, a click begins with the nearest again.
         if !adds, let last = lastClick, isSelected(last.id), abs(last.point.x - point.x) < 3,

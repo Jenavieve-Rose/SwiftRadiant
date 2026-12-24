@@ -75,15 +75,34 @@ public struct SelectionFacts: Equatable, Sendable {
             }
         }
         title = Self.title(entities: entities, primitives: loose)
+        if let group = Self.group(document, selection: selection) { title = "\(group.name) (\(title))" }
         if entities.count == 1, loose.isEmpty { entity = entities.first }
         if entities.isEmpty, owners.count == 1, let first = owners.first {
-            owner = first.id == document.world?.id ? "World" : first.isContainer ? "Group" : first.className
+            owner =
+                first.id == document.world?.id
+                ? "World"
+                : first.isContainer
+                    ? document.groups.first { $0.id == first.id }?.name : first.className
         }
         let layers = document.layers(holding: Set((entities + owners).map(\.id)))
         if layers.count == 1 { layer = layers.first?.name }
         let primitives = loose + entities.flatMap(\.primitives)
         textures = Self.textures(of: primitives)
         brushKind = Self.kind(of: primitives, profile: profile)
+    }
+
+    /// Returns the group that is selected as a whole, with nothing beside it.
+    ///
+    /// - Parameters:
+    ///   - document: The map.
+    ///   - selection: The objects.
+    /// - Returns: The outermost such group, or `nil`.
+    private static func group(
+        _ document: MapDocument, selection: Set<MapDocument.ObjectID>
+    ) -> MapDocument.Group? {
+        let groups = SelectionUnits(document, openGroup: nil).folded(selection)
+        guard groups.count == 1 else { return nil }
+        return document.groups.first { $0.id == groups.first }
     }
 
     /// Says what is selected.

@@ -10,7 +10,7 @@ import Testing
 @Suite("The browser's lists")
 struct BrowserCatalogTests {
     /// The textures of a small game, in the library's order.
-    private let catalog = BrowserCatalog(textures: [
+    private let catalog = BrowserCatalog(files: [
         "+0button", "common/caulk", "liquids/lava", "temple/deep/moss", "temple/trim_jade", "temple/wall_moss",
     ])
 

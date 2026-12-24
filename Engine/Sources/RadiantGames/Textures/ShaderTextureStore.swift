@@ -26,6 +26,9 @@ struct ShaderTextureStore: TextureStore {
     /// The content flag of each `surfaceparm` keyword.
     private let contentFlags: [String: UInt32]
 
+    /// Whether every word of the game's shaders is known.
+    private let knowsWords: Bool
+
     let names: [String]
 
     let problems: [MalformedDataError]
@@ -47,6 +50,7 @@ struct ShaderTextureStore: TextureStore {
         problems = scripts.compactMap { if case .failure(let error) = $0 { error } else { nil } }
         self.files = files
         formats = profile.imageFormats
+        knowsWords = profile.knowsShaderWords
         surfaceFlags = Dictionary(uniqueKeysWithValues: profile.surfaceFlags.map { ($0.name, $0.bits) })
         contentFlags = Dictionary(uniqueKeysWithValues: profile.contentFlags.map { ($0.name, $0.bits) })
         let images = files.records(under: Self.folder, endingIn: formats.map { ".\($0.rawValue)" })
@@ -72,9 +76,43 @@ struct ShaderTextureStore: TextureStore {
                 contentFlags: flags.reduce(0) { $0 | contentFlags[$1, default: 0] },
                 transparency: transparency,
                 // A solid texture that isn't drawn is a wall's hidden side, which holds the map together.
-                isHelper: transparency != .none && flags.contains("nodraw"))
+                isHelper: transparency != .none && flags.contains("nodraw"),
+                forbidsCarving: shader?.forbidsCarving ?? false)
         }
         return nil
+    }
+
+    func shaderProblems(of name: String) -> [String] {
+        guard let shader = shaders.find(Self.folder + name) else { return [] }
+        var problems: [(line: Int, text: String)] = []
+        if knowsWords {
+            let start = "\(shader.name): "
+            for problem in shaders.unknown
+            where problem.file == shader.file && problem.line >= shader.line && problem.message.hasPrefix(start) {
+                // The reader's words, such as: unknown stage keyword 'blendfun'
+                let parts = problem.message.dropFirst(start.count).split(separator: "'", maxSplits: 2)
+                let word = parts.count > 1 ? "“\(parts[1])”" : ""
+                problems.append((problem.line, parts[0].prefix(1).uppercased() + parts[0].dropFirst() + word))
+            }
+        }
+        for stage in shader.stages {
+            for picture in stage.textures where !hasImage(at: picture) {
+                let line = stage.lines.first { $0.arguments.contains(picture) }?.line ?? stage.line
+                problems.append((line, "The game has no picture “\(picture)”"))
+            }
+        }
+        let file = shader.file.split(separator: "/").last.map(String.init) ?? shader.file
+        return problems.sorted { $0.line < $1.line }.map { "\(file), line \($0.line): \($0.text)" }
+    }
+
+    /// Returns whether there is a file for a picture that a shader names, or the game makes the picture itself.
+    ///
+    /// - Parameter reference: The path, with or without an extension.
+    /// - Returns: `true` if there is a picture; otherwise, `false`.
+    private func hasImage(at reference: String) -> Bool {
+        guard let first = reference.first, first != "$", first != "*" else { return true }
+        let stem = Self.stem(of: GamePath.withSlashes(reference).lowercasedASCII)
+        return formats.contains { files.fileExists(at: "\(stem).\($0.rawValue)") }
     }
 
     /// Reads the picture a shader names.

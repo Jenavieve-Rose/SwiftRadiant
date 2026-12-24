@@ -27,21 +27,19 @@ extension MapDocument {
         return found
     }
 
-    /// Moves, turns or stretches objects, or copies of them.
+    /// Moves, turns or stretches objects.
     ///
     /// - Parameters:
-    ///   - selection: The objects, which become the copies.
+    ///   - selection: The objects.
     ///   - change: The change.
-    ///   - copies: Whether copies are changed.
     ///   - locksTextures: Whether textures stay in place.
     ///   - sliding: Gets the walls whose texture can't stay in place.
     /// - Returns: `false` when an object can't be changed that way.
     /// - Throws: ``MapEditError`` for an object that the map can't hold.
     mutating func transform(
-        _ selection: inout Set<ObjectID>, by change: MapTransform, copies: Bool, locksTextures: Bool,
+        _ selection: Set<ObjectID>, by change: MapTransform, locksTextures: Bool,
         sliding: inout [EditorTools.SlidingWall]
     ) throws(MapEditError) -> Bool {
-        if copies { selection = try copy(selection) }
         let bodies = bodies(of: selection)
         let dialect = dialect
         var isPossible = true
@@ -152,14 +150,16 @@ extension MapDocument {
         return true
     }
 
-    /// Adds copies of objects: a brush or patch to its own entity, and an entity with all it owns.
+    /// Adds copies of objects: a brush or patch to its own entity, and an entity or a group with all in it.
     ///
-    /// - Parameter selection: The objects.
-    /// - Returns: The copies.
+    /// - Parameter originals: The objects.
+    /// - Returns: The copies, with what is in the new groups in place of these.
     /// - Throws: ``MapEditError`` for an object that the map can't hold.
-    private mutating func copy(_ selection: Set<ObjectID>) throws(MapEditError) -> Set<ObjectID> {
+    mutating func copy(_ originals: Set<ObjectID>) throws(MapEditError) -> Set<ObjectID> {
         var copies: Set<ObjectID> = []
-        let bodies = bodies(of: selection)
+        let chosen = Set(groups.map(\.id)).intersection(originals)
+        let bodies = bodies(of: originals.subtracting(chosen))
+        for group in chosen { copies.formUnion(try copyGroup(group)) }
         for entity in Array(entities) {
             if bodies.entities.contains(entity.id), !entity.isContainer {
                 copies.insert(try addEntity(entity))

@@ -42,7 +42,22 @@ final class MapScene {
     private(set) var hasShapes = false
 
     /// How the game's entities look, or `nil` until that is known.
-    private(set) var looks: EntityLooks?
+    private(set) var looks: EntityLooks? { didSet { looksNumber += 1 } }
+
+    /// How often ``looks`` changed.
+    private(set) var looksNumber = 0
+
+    /// What is wrong in the map.
+    let issues = IssueList()
+
+    /// The textures of the map that the game doesn't have, in small letters.
+    var missingTextures: Set<String> = []
+
+    /// What is wrong in the shaders of the map's textures, by the texture's name in small letters.
+    var shaderProblems: [String: [String]] = [:]
+
+    /// A number that is another one when the game's scripts may have changed.
+    var scriptRevision = 0
 
     /// The box around what is selected, or an empty one.
     private(set) var selectionBox = MapBox.empty
@@ -157,6 +172,7 @@ final class MapScene {
         progress = Progress()
         let profile = session.profile
         async let assets = GameAssets(profile: profile, files: files)
+        async let sounds = Self.sounds(of: profile, in: files)
         async let firstLooks = GameAssets.looks(
             profile: profile, addOn: addOn, files: files, document: session.document)
         let versions = Observations { [session] in (number: session.version, document: session.document) }
@@ -168,7 +184,8 @@ final class MapScene {
             if self.assets == nil {
                 let assets = await assets
                 self.assets = assets
-                catalogs[.textures] = BrowserCatalog(textures: assets.library?.names ?? [])
+                catalogs[.textures] = BrowserCatalog(files: assets.library?.names ?? [])
+                catalogs[.sounds] = await sounds
             }
             await load(await show(document), from: await assets)
             var newer = looks

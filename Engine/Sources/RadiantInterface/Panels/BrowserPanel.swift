@@ -2,9 +2,10 @@
 import RadiantEditor
 import SwiftUI
 
-/// The panel at the window's bottom with the game's textures, entities and models.
+/// The panel at the window's bottom with the game's textures, entities, models and sounds.
 ///
-/// A click puts a texture on what is selected. Entities and models are dragged into the map, or added with a button.
+/// A click puts a texture on what is selected, or plays a sound. Entities, models and sounds are dragged into the map,
+/// or added with a button.
 struct BrowserPanel: View {
     /// The panel's height.
     static let height: CGFloat = 236
@@ -24,6 +25,9 @@ struct BrowserPanel: View {
     /// The names that the map uses, which are only looked up when the map has come to rest.
     @State private var used: [String] = []
 
+    /// Plays the sounds.
+    @State private var player = SoundPlayer()
+
     /// Whether the search field has the keys.
     @FocusState private var isSearching: Bool
 
@@ -36,6 +40,7 @@ struct BrowserPanel: View {
                 Text("Textures").tag(BrowserTab.textures)
                 Text("Entities").tag(BrowserTab.entities)
                 if scene.catalogs[.models] != nil { Text("Models").tag(BrowserTab.models) }
+                Text("Sounds").tag(BrowserTab.sounds)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -52,7 +57,7 @@ struct BrowserPanel: View {
                 } else {
                     grid(names)
                 }
-                if let item = chosenItem { ItemDetails(item: item, model: model, scene: scene) }
+                if let item = chosenItem { ItemDetails(item: item, model: model, scene: scene, player: player) }
             }
         }
         .frame(height: Self.height)
@@ -66,6 +71,8 @@ struct BrowserPanel: View {
             isSearching = true
             panels.wantsSearch = false
         }
+        .onChange(of: tab) { player.stop() }
+        .onDisappear { player.stop() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Browser")
     }
@@ -91,6 +98,7 @@ struct BrowserPanel: View {
         case .textures: "Search textures"
         case .entities: "Search entities"
         case .models: "Search models"
+        case .sounds: "Search sounds"
         }
     }
 
@@ -105,7 +113,7 @@ struct BrowserPanel: View {
         switch tab {
         case .textures: scene.session.document.textureNames
         case .entities: scene.session.document.classNames
-        case .models: []
+        case .models, .sounds: []
         }
     }
 
@@ -121,7 +129,7 @@ struct BrowserPanel: View {
     private var sections: some View {
         ScrollView {
             LazyVStack(spacing: 2) {
-                if tab != .models {
+                if tab == .textures || tab == .entities {
                     section(.recent, title: "Recent", systemImage: "clock")
                     section(.map, title: "In This Map", systemImage: "map")
                 }
@@ -170,6 +178,7 @@ struct BrowserPanel: View {
                         TextureCell(name: name, scene: scene, isChosen: name == currentTexture) { choose(name) }
                     case .entities: itemCell(.entity(name))
                     case .models: itemCell(.model(name))
+                    case .sounds: itemCell(.sound(name))
                     }
                 }
             }
@@ -182,12 +191,14 @@ struct BrowserPanel: View {
         .id([AnyHashable(tab), AnyHashable(list.section), AnyHashable(list.search)])
     }
 
-    /// Makes the cell of an entity or a model, which can be dragged into the map.
+    /// Makes the cell of an entity, a model or a sound, which can be dragged into the map.
     ///
-    /// - Parameter item: The entity or the model.
+    /// - Parameter item: The entity, the model or the sound.
     /// - Returns: The cell.
     private func itemCell(_ item: BrowserItem) -> some View {
-        ItemCell(item: item, title: title(of: item), scene: scene, isChosen: panels.chosen[tab] == item.name) {
+        ItemCell(
+            item: item, title: title(of: item), scene: scene, isChosen: panels.chosen[tab] == item.name, player: player
+        ) {
             choose(item.name)
         }
         // Beside the button's own click, so that a second one adds it.
@@ -199,12 +210,17 @@ struct BrowserPanel: View {
         }
     }
 
-    /// Returns the short name of an entity or a model.
+    /// Returns the short name of an entity, a model or a sound.
     ///
-    /// - Parameter item: The entity or the model.
-    /// - Returns: An entity's name without the word that the open group shares, or a model's without its folder.
+    /// - Parameter item: The entity, the model or the sound.
+    /// - Returns: An entity's name without the word that the open group shares, or a file's without its folder and a sound's ending.
     private func title(of item: BrowserItem) -> String {
-        if case .model(let name) = item { return name.split(separator: "/").last.map(String.init) ?? name }
+        guard case .entity = item else {
+            let file = item.name.split(separator: "/").last ?? ""
+            // Every sound ends alike, and there is little room.
+            guard case .sound = item, let dot = file.lastIndex(of: ".") else { return String(file) }
+            return String(file[..<dot])
+        }
         guard list.search.isEmpty, case .group(let group) = list.section, group != BrowserCatalog.otherGroup,
             item.name.count > group.count + 1
         else { return item.name }
@@ -216,87 +232,29 @@ struct BrowserPanel: View {
         scene.tools.currentTexture?.lowercased().replacing("\\", with: "/")
     }
 
-    /// The entity or the model that is chosen, whatever list is open.
+    /// The entity, the model or the sound that is chosen, whatever list is open.
     private var chosenItem: BrowserItem? {
         guard let name = panels.chosen[tab] else { return nil }
-        return tab == .models ? .model(name) : .entity(name)
+        switch tab {
+        case .textures: return nil
+        case .entities: return .entity(name)
+        case .models: return .model(name)
+        case .sounds: return .sound(name)
+        }
     }
 
-    /// Chooses an entity or a model, or puts a texture on what is selected and gives the keys back to the map.
+    /// Chooses an entity or a model, plays a sound, or puts a texture on what is selected.
+    ///
+    /// After a texture the map has the keys again.
     ///
     /// - Parameter name: Its name.
     private func choose(_ name: String) {
         guard tab == .textures else {
             panels.chosen[tab] = name
+            if tab == .sounds, let files = model.map?.files { Task { await player.toggle(name, in: files) } }
             return
         }
         Task { await scene.apply(texture: name) }
         model.focusMap()
-    }
-}
-
-/// A texture in the browser: its picture over its name.
-private struct TextureCell: View {
-    /// The picture's width and height.
-    private static let size: CGFloat = 60
-
-    /// The texture's name.
-    let name: String
-
-    /// The map as it is drawn, which has the picture.
-    let scene: MapScene
-
-    /// Whether new brushes get this texture.
-    let isChosen: Bool
-
-    /// Puts the texture on what is selected.
-    let action: () -> Void
-
-    /// The picture or why there is none, once it is known.
-    @State private var thumbnail: TextureThumbnail?
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                picture
-                    .frame(width: Self.size, height: Self.size)
-                    .background(Color.primary.opacity(0.12))
-                    .clipShape(.rect(cornerRadius: 6))
-                    .overlay {
-                        if isChosen {
-                            RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 3)
-                        }
-                    }
-                Text(name.split(separator: "/").last.map(String.init) ?? name)
-                    .font(.system(size: 11))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(PanelRowStyle(isChosen: isChosen, padding: 4, height: nil))
-        .help(help)
-        .accessibilityLabel(name)
-        .accessibilityAddTraits(isChosen ? .isSelected : [])
-        .task(id: scene.assets == nil ? "" : name) { thumbnail = await scene.thumbnail(ofTexture: name) }
-    }
-
-    /// The picture, or a sign that there is none.
-    @ViewBuilder private var picture: some View {
-        switch thumbnail {
-        case .picture(let image, _, _):
-            Image(decorative: image, scale: 1).resizable().interpolation(.medium).scaledToFit()
-        case .problem: Image(systemName: "photo.badge.exclamationmark").font(.title2)
-        case nil: Color.clear
-        }
-    }
-
-    /// The whole name with the picture's size, or with the reason why there is none.
-    private var help: String {
-        switch thumbnail {
-        case .picture(_, let width, let height): "\(name)\n\(width) × \(height)"
-        case .problem(let reason): "\(name)\n\(reason)"
-        case nil: name
-        }
     }
 }

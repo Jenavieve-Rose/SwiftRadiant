@@ -26,6 +26,14 @@ SCALE, MIDDLE, MARGIN = 4.0, -35.23, 9.77
 # The weights a template holds, with the width of their strokes in the template's units (as Apple's `cube` has them).
 WEIGHTS = {"Black-S": 13.2, "Regular-S": 7.2, "Ultralight-S": 2.0}
 
+
+def curve(start, first, second, end, part):
+    """Returns the point that a curve with two control points has reached after a part of its way."""
+    rest = 1 - part
+    return tuple(rest ** 3 * a + 3 * rest * rest * part * b + 3 * rest * part * part * c + part ** 3 * d
+                 for a, b, c, d in zip(start, first, second, end))
+
+
 # Layers from the back to the front: level of the hierarchy, filled shapes, and strokes. All on the 24-point grid.
 SYMBOLS = {
     # A box with a plus, as `plans/symbols/brush.draw.svg` sketches it.
@@ -47,6 +55,22 @@ SYMBOLS = {
             [(3, 21.5), (21.5, 3)],
         ]),
     ],
+    # A square with a dot on each corner, as `plans/symbols/vertex.svg` sketches it.
+    "vertex": [
+        ("primary", [
+            [(x + 2.4 * math.cos(math.pi * i / 8), y + 2.4 * math.sin(math.pi * i / 8)) for i in range(16)]
+            for x, y in [(5, 5), (19, 5), (5, 19), (19, 19)]
+        ], [
+            [(7.5, 5), (16.5, 5)],
+            [(19, 7.5), (19, 16.5)],
+            [(16.5, 19), (7.5, 19)],
+            [(5, 16.5), (5, 7.5)],
+        ])
+    ],
+    # A square whose upper edge is thick, as `plans/symbols/edge.svg` sketches it.
+    "edge": [
+        ("primary", [[(3.2, 3.2), (20.8, 3.2), (20.8, 6.6), (3.2, 6.6)]], [[(5, 5), (5, 19), (19, 19), (19, 5)]])
+    ],
     # A box whose top is filled, as `plans/symbols/face.svg` sketches it.
     "face": [
         ("primary", [[(12, 3), (20.5, 7.5), (12, 12), (3.5, 7.5)]], [
@@ -54,6 +78,43 @@ SYMBOLS = {
             [(12, 12), (12, 21)],
             [(12, 12), (20.5, 7.5)],
             [(12, 12), (3.5, 7.5)],
+        ])
+    ],
+    # A bent sheet, as `plans/symbols/patch.svg` sketches it.
+    "patch": [
+        ("primary", [], [
+            [curve((3.5, y), (8, y - 6.5), (16, y - 6.5), (20.5, y), i / 12) for i in range(13)]
+            for y in (9.5, 14.5, 20)
+        ] + [
+            [(3.5, 9.5), (3.5, 20)],
+            [(20.5, 9.5), (20.5, 20)],
+            [(12, 4.7), (12, 15.2)],
+        ])
+    ],
+    # A square in a square, as `plans/symbols/brush.hollow.svg` sketches it.
+    "brush.hollow": [
+        ("primary", [], [
+            [(4, 4), (20, 4), (20, 20), (4, 20), (4, 4)],
+            [(8.5, 8.5), (15.5, 8.5), (15.5, 15.5), (8.5, 15.5), (8.5, 8.5)],
+        ])
+    ],
+    # Two squares with one outline, as `plans/symbols/brush.merge.svg` sketches them.
+    "brush.merge": [
+        ("secondary", [[(4, 4), (15, 4), (15, 9), (20, 9), (20, 20), (9, 20), (9, 15), (4, 15)]], []),
+        ("primary", [], [[(4, 4), (15, 4), (15, 9), (20, 9), (20, 20), (9, 20), (9, 15), (4, 15), (4, 4)]]),
+    ],
+    # A square with another one cut out of it, as `plans/symbols/brush.subtract.svg` sketches them.
+    "brush.subtract": [
+        ("primary", [], [
+            [(15, 9), (15, 4), (4, 4), (4, 15), (9, 15)],
+            [(9, 9), (20, 9), (20, 20), (9, 20), (9, 9)],
+        ])
+    ],
+    # Two squares whose common part is filled, as `plans/symbols/brush.intersect.svg` sketches them.
+    "brush.intersect": [
+        ("primary", [[(9, 9), (15, 9), (15, 15), (9, 15)]], [
+            [(4, 4), (15, 4), (15, 15), (4, 15), (4, 4)],
+            [(9, 9), (20, 9), (20, 20), (9, 20), (9, 9)],
         ])
     ],
     # Tiles with a lock, as `plans/symbols/texture.lock.svg` sketches it.

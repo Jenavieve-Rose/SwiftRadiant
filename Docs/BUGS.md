@@ -99,3 +99,43 @@ module split was done. Fixes are decided and recorded there. It already had two 
 | --- | --- | --- | --- |
 | The fraction of a wall's corner points is dropped, so a wall that was cut or turned to a place between whole numbers ends up elsewhere: about 0.65 units off as a rule, and up to 2.6 for tilted walls | `ParseBrush`, id's `qbsp/map.c` for Quake and `qbsp3/map.c` for Quake II, which read the points with `atoi`. Quake III's and F.A.K.K.²'s compilers keep the fraction | Yes: 83 of 249 Quake maps and all 62 Quake II maps at hand have such walls | Owner, 23 December 2026: for these two games the editor gives every wall it makes or changes the best whole corners, so it shows what the compiler builds. Walls that aren't touched stay as they are, and the issue list of Phase 5 warns about them. The compilers of Phases 9 and 10 read the points as id's do |
 | Fit takes two fixed corners of the wall's box as the outermost ones of the texture, so a texture that is turned by more than a right angle gets a wrong scale and place. It also measures the box and not the wall, so a turned texture, or one on a sloping wall, is fitted too loosely | `Face_FitTexture`, id's `q3radiant/Brush.cpp` | No: a command of the editor only. No game, compiler or retail map reaches it | Owner, 23 December 2026: keep ours, recorded only. Our Fit looks at every corner of the wall (`TextureEditingTests`) |
+
+## Found in Phase 5
+
+These are commands of id's editor only. No game, compiler or shipped map reaches them.
+
+| Bug | Where | Decision |
+| --- | --- | --- |
+| Hollow cuts each wall from the whole brush and not from what is left of it, so the walls overlap at every edge | `CSG_MakeHollow`, id's `q3radiant/CSG.CPP` | Owner, 23 December 2026: fixed in ours. The walls meet without overlapping |
+| New curves count their steps in whole numbers, so a sheet of 9 columns from a brush 100 units wide is 96 wide, and a bevel or end cap can stop short of the top | `Patch_BrushToMesh` and `Patch_GenericMesh`, id's `q3radiant/PMESH.CPP` | Owner, 23 December 2026: fixed in ours. A curve fills its brush |
+| Subtract looks at the first face only to see whether a brush asks not to be cut (`qer_nocarve`), so an ordinary wall whose first face has a texture such as `common/nodraw` is never cut | `CSG_Subtract`, id's `q3radiant/CSG.CPP` | Owner, 23 December 2026: ours leaves a brush whole only when all its faces ask for it (`CombiningToolsTests.sparing`) |
+| A new sheet lies at height 0 and not at the brush it was made from | `Patch_GenericMesh`, id's `q3radiant/PMESH.CPP` | Owner, 23 December 2026: fixed in ours. It lies in the middle of the brush |
+| The picture's size along a curve is divided by the length of its first row or column. Where that is a single point, as at the tip of a cone or on the edges that Thicken adds there, 0 is divided by 0 and the map gets texture coordinates that aren't numbers | `Patch_Naturalize`, id's `q3radiant/PMESH.CPP` | Owner, 23 December 2026: fixed in ours: measured along the whole curve (`PatchTexturingTests`) |
+| Pictures are upside down on new curves, and after Fit and Natural | `Patch_Naturalize` and `Patch_FitTexturing`, the same file | Owner, 23 December 2026: fixed in ours: upright, and never mirrored |
+| The cap of a bevel ends in the wrong corner unless its brush is square, as that corner is worked out as a mirror image. The cap also faces into the curve | `CapSpecial`, the same file | Owner, 23 December 2026: fixed in ours (`PatchCapTests`) |
+| Thicken moves a curve's points by the thickness, so where it bends the wall comes out up to 15% too thin. It also closes edges that already meet | `Patch_Thicken`, the same file | Owner, 23 December 2026: fixed in ours: the surface itself is moved by the thickness, and a seam gets no wall (`PatchEditingTests`, `PatchCapTests`) |
+| Inserting a row or a column changes the curve's shape and smears its picture. Turning a curve inside out leaves the picture mirrored | `Patch_InsertColumn`, `Patch_InsertRow` and `patchInvert`, the same file | Owner, 23 December 2026: fixed in ours: the shape stays as it was, and the picture reads the right way (`PatchEditingTests`) |
+| A cone bulges like the tip of a bullet, as its middle row is as wide as its foot | `Patch_BrushToMesh`, the same file | Owner, 23 December 2026: ours has straight sides (`PatchMakingTests`) |
+| A cap for a round end of more than 17 points would be written past the end of a table. id's editor has at most 15, so it doesn't happen there | `Cap`, the same file | Ours has curves of up to 31 points and a cap for each (`PatchCapTests`) |
+
+Quake's compiler can't build some shapes that the Draw tool makes. Found on 23 December 2026 with posts of 6 to 32 sides
+in a small room. Owner, 23 December 2026: fixed in our compiler for Quake, which Phase 10 writes: no such limits. Shipped
+maps still come out the same.
+
+| Bug | Where | Reached |
+| --- | --- | --- |
+| A brush that needs more than 16 walls for the players' and monsters' clipping hulls stops the compile with "numbrushfaces == MAX_FACES", though the list has room for 128. A post of 14 sides does it | `AddBrushPlane`, id's `qutils/QBSP/BRUSH.C` | No shipped map: they all compiled |
+| The limit of 32 corners is checked after the 33rd was written past the ends of `hull_points` and `hull_corners`. A post of 20 sides or more ends the compiler without a message | `AddHullPoint`, the same file | No shipped map |
+
+Slips in Ritual's own scripts, which our script checker found in the shipped game on 23 December 2026
+(`ScriptCorpusTests` pins the list). They are in the game's data: our editor only reports them. Owner, 23 December 2026:
+the first five were passed on to SwiftF.A.K.K.², where a fix for players belongs.
+
+| Bug | Where | What the player gets |
+| --- | --- | --- |
+| A thread starts `Trainer_Forgot_Guns`, a label that no script has | `maps/fakkhouse.scr`, line 53, and `fakkhouse_demo.scr`, line 53 | Nothing happens where the trainer's scene about the forgotten guns would play |
+| A thread starts `VMAMA_AMBUSH3_THREAD`, a label that no script has | `maps/fog.scr`, line 338 | The third ambush never happens |
+| A thread starts `horde_group1_thread` without naming the script `swamp3.scr`, which has it | `maps/swamp3_cinemas.scr`, line 65 | That group isn't started from there |
+| `goto` is missing after `ifgreater 4` | `maps/towncenter_evil.scr`, line 563 | The limit of four attackers at once isn't kept |
+| `$wait .2` has a dollar sign too many, so it names an entity | `maps/cal902_cinemas.scr`, line 303 | No pause of 0.2 seconds |
+| A camera or a door is named without a command, a comment lacks its slashes, or a condition has nothing after it: 61 lines | `maf207` to `maf211`, `training`, `fakkhouse`, `fog`, `shield`, `under` and their demos | Nothing, but a warning in the console |

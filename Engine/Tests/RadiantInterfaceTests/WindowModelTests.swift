@@ -156,6 +156,44 @@ struct WindowModelTests {
         #expect(panels.currentRow == layer.id)
     }
 
+    @Test("Choosing a row in a group opens the group, and Rename is for what is selected")
+    func groupRows() throws {
+        let session = EditorSession(profile: .profile(for: .quake3))
+        var (group, layer, lights) = (MapDocument.ObjectID?.none, MapDocument.ObjectID?.none, [MapDocument.ObjectID]())
+        try session.edit("Add") { document throws(MapEditError) in
+            for _ in 0..<3 {
+                lights.append(try document.addEntity(.init(pairs: [.init(key: "classname", value: "light")])))
+            }
+            let roof = try document.addLayer(named: "Roof")
+            let lamp = try document.addGroup(named: "Lamp", of: [lights[0], lights[1]])
+            try document.move([lamp], toLayer: roof)
+            (layer, group) = (roof, lamp)
+        }
+        let (roof, lamp) = (try #require(layer), try #require(group))
+        let model = MapWindowModel(library: GameLibrary(defaults: UserDefaults()))
+        let tools = EditorTools(session: session)
+        let panels = model.panels
+        #expect(panels.container(of: tools) == nil)
+
+        panels.startRenaming(lamp, in: session)
+        #expect(panels.showsMap && panels.renaming == lamp && panels.currentRow == MapTree.RowID(lamp))
+        let rows = panels.rows(of: session)
+        #expect(rows.map(\.title) == ["Default Layer", "Roof", "Lamp"], "The rows above it are open")
+        panels.choose(rows[2], in: session, adds: false)
+        #expect(session.selection == Set(lights[0...1]) && session.openGroup == nil)
+        #expect(panels.container(of: tools) == .init(id: lamp, name: "Lamp", isLayer: false))
+        panels.choose(rows[1], in: session, adds: false)
+        #expect(panels.container(of: tools) == .init(id: roof, name: "Roof", isLayer: true))
+
+        panels.openRows.insert(MapTree.RowID(lamp))
+        let light = try #require(panels.rows(of: session).first { $0.id.object == lights[0] })
+        panels.choose(light, in: session, adds: false)
+        #expect(session.selection == [lights[0]] && session.openGroup == lamp)
+        #expect(panels.container(of: tools)?.id == roof, "The layer that the selection is in")
+        session.selection = [lights[2]]
+        #expect(panels.container(of: tools) == nil, "The default layer keeps its name")
+    }
+
     @Test("Quitting asks again about a map that was edited while another one was asked about")
     func quitting() async throws {
         let models = [try Self.newMap(), try Self.newMap()]

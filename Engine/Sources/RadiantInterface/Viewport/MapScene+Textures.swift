@@ -29,7 +29,8 @@ extension MapScene {
     private func learn(_ texture: GameTexture) {
         textureFacts[texture.name] = TextureFacts(
             size: [Double(texture.width), Double(texture.height)], surfaceFlags: texture.surfaceFlags,
-            contentFlags: texture.contentFlags, value: texture.value)
+            contentFlags: texture.contentFlags, value: texture.value,
+            forbidsCarving: texture.forbidsCarving)
     }
 
     /// Finds the objects that only have textures such as clip and trigger.
@@ -70,13 +71,21 @@ extension MapScene {
             }
             for await (start, textures) in group {
                 for (index, found) in textures.enumerated() {
-                    guard let texture = found ?? looks?.picture(named: names[start + index]) else { continue }
+                    let name = names[start + index]
+                    guard let texture = found ?? looks?.picture(named: name) else {
+                        if assets.library?.hasTexture(named: name) == false {
+                            missingTextures.insert(name.lowercased())
+                        }
+                        continue
+                    }
                     show(texture, at: first + start + index, kinds: &kinds)
                 }
                 progress?.done += textures.count
                 onChange()
             }
         }
+        let problems = await assets.shaderProblems(of: names)
+        if !problems.isEmpty { shaderProblems.merge(problems) { _, new in new } }
         renderer.apply(await builder.setKinds(kinds))
         helperTextures.formUnion(kinds.filter { $0.value == .helper }.keys)
         findHelpers()

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import Foundation
+import RadiantEntities
 import RadiantFoundation
 import RadiantGames
 import RadiantMap
@@ -10,7 +11,7 @@ import Testing
 
 /// Editing real maps: undo to the same bytes (T2.2), and speed on the largest (T2.7).
 @MainActor
-@Suite("Editing real maps", .tags(.retailData))
+@Suite("Editing real maps", .serialized, .tags(.retailData))
 struct EditorSessionCorpusTests {
     /// The folder for the test's files.
     private let workspace: TemporaryWorkspace
@@ -108,5 +109,25 @@ struct EditorSessionCorpusTests {
         )
         #expect(opening < .seconds(1))
         #expect(edits[25] < .milliseconds(5))
+    }
+
+    @Test(
+        "All issues of a map as large as cemetery are found in under a second, and after an edit sooner (T5.10)",
+        .enabled(if: SpeedTests.areMeaningful, "Speed is measured in an optimised build"),
+        .enabled(if: MapSources.directory != nil, "Needs Ritual's map sources"))
+    func issues() async throws {
+        let map = try #require(try MapCorpus.fakk2.maps().first { $0.name.hasSuffix("cemetery.map") })
+        let session = try await open(map, from: .fakk2)
+        let facts = IssueFacts(catalog: EntityCatalog([try BundledEntities.file(named: "fakk2")]))
+        let clock = ContinuousClock()
+        var checker = IssueChecker()
+        var count = 0
+        let whole = await clock.measure { count = await checker.check(session.document, facts: facts).count }
+        let brush = try #require(session.document.world?.brushes.first)
+        try move(brush.id, in: session)
+        let again = await clock.measure { count = await checker.check(session.document, facts: facts).count }
+        print("cemetery: \(count) issues in \(whole), and after an edit in \(again)")
+        #expect(whole < .seconds(1) && again < .milliseconds(100))
+        #expect(checker.checkedCount == 1)
     }
 }

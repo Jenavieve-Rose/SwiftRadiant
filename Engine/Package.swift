@@ -55,6 +55,7 @@ let engineModules: [EngineModule] = [
     EngineModule(name: "RadiantMap", dependencies: ["RadiantFoundation"]),
     EngineModule(name: "RadiantGeometry", dependencies: ["RadiantMap", "RadiantFoundation"]),
     EngineModule(name: "RadiantEntities", dependencies: ["RadiantFoundation"], hasResources: true),
+    EngineModule(name: "RadiantScripts", dependencies: ["RadiantFoundation"], hasResources: true),
     // Games
     EngineModule(
         name: "RadiantGames",
@@ -65,7 +66,9 @@ let engineModules: [EngineModule] = [
     // Editing
     EngineModule(
         name: "RadiantEditor",
-        dependencies: ["RadiantGames", "RadiantGeometry", "RadiantEntities", "RadiantMap", "RadiantFoundation"]),
+        dependencies: [
+            "RadiantGames", "RadiantGeometry", "RadiantEntities", "RadiantMap", "RadiantScripts", "RadiantFoundation",
+        ]),
     EngineModule(
         name: "RadiantRenderer",
         dependencies: ["RadiantGeometry", "RadiantImages", "RadiantMap", "RadiantFoundation"]),
@@ -74,8 +77,7 @@ let engineModules: [EngineModule] = [
         name: "RadiantInterface",
         dependencies: [
             "RadiantEditor", "RadiantRenderer", "RadiantGames", "RadiantGeometry", "RadiantEntities",
-            "RadiantFileSystem",
-            "RadiantImages", "RadiantMap", "RadiantFoundation",
+            "RadiantFileSystem", "RadiantImages", "RadiantMap", "RadiantScripts", "RadiantFoundation",
         ], hasSymbols: true),
     // Compilers
     EngineModule(
@@ -89,6 +91,7 @@ let engineModules: [EngineModule] = [
 /// What a module's tests import besides the module, its own dependencies and `RadiantTestSupport`.
 let extraTestDependencies: [String: [String]] = [
     "RadiantImages": ["RadiantFileSystem"],
+    "RadiantScripts": ["RadiantFileSystem"],
     "RadiantShaders": ["RadiantBSP", "RadiantFileSystem"],
     "RadiantModels": ["RadiantFileSystem"],
     "RadiantBSP": ["RadiantFileSystem"],

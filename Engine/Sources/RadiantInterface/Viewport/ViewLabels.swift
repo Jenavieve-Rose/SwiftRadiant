@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import Observation
+import RadiantEditor
 import RadiantGeometry
 import RadiantMap
 import RadiantRenderer
@@ -99,6 +100,12 @@ final class ViewLabels {
     /// The points of the cut to show.
     private(set) var clipPoints: [ClipPoint] = []
 
+    /// The corners or edges to show, which can be taken hold of.
+    var corners: [CornerDot] = []
+
+    /// The lines between the points of curves, from the window's top left.
+    var nets: [[CGPoint]] = []
+
     /// The numbers to show.
     private(set) var labels: [Label] = []
 
@@ -125,11 +132,18 @@ final class ViewLabels {
     ///   - size: The window's size in points.
     ///   - kind: What can be dragged on the box.
     ///   - ringBox: The box that rings go around: the one before the drag while a ring turns.
-    func update(box: MapBox, state: ViewState, size: CGSize, kind: HandleKind, ringBox: MapBox? = nil) {
+    ///   - ringAxes: The axes that rings can go around.
+    func update(
+        box: MapBox, state: ViewState, size: CGSize, kind: HandleKind, ringBox: MapBox? = nil,
+        ringAxes: [MapAxis] = MapAxis.allCases
+    ) {
         let hasSides = (kind == .sides || kind == .corners) && !box.isEmpty
         let handles = hasSides ? Self.handles(of: box, state: state, size: size, hasCorners: kind == .corners) : []
         let around = ringBox ?? box
-        let rings = kind == .rings && !around.isEmpty ? Self.rings(around: around, state: state, size: size) : []
+        let hasRings = kind == .rings && !around.isEmpty
+        let rings =
+            hasRings
+            ? Self.rings(around: around, state: state, size: size).filter { ringAxes.contains($0.axis) } : []
         if self.rings != rings { self.rings = rings }
         if self.handles != handles { self.handles = handles }
         var found: [Label] = []

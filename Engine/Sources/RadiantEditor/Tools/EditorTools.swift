@@ -5,7 +5,7 @@ public import Observation
 import RadiantFoundation
 import RadiantGames
 public import RadiantGeometry
-public import RadiantMap
+import RadiantMap
 
 /// The tools that change a map with the pointer, without any interface.
 ///
@@ -20,82 +20,55 @@ public import RadiantMap
 @MainActor
 @Observable
 public final class EditorTools {
-    /// What a press of the button does.
-    public enum Tool: CaseIterable, Sendable {
-        /// Selects, moves and resizes.
-        case select
-
-        /// Draws a brush.
-        case draw
-
-        /// Cuts what is selected.
-        case clip
-
-        /// Selects single faces, and moves a wall.
-        case faces
-
-        /// Turns what is selected.
-        case rotate
-
-        /// Stretches what is selected.
-        case scale
-
-        /// Slants what is selected.
-        case shear
-    }
-
-    /// A wall whose texture slid, because the map's format can't hold it in place.
-    public struct SlidingWall: Equatable, Sendable {
-        /// The brush.
-        public let brush: MapDocument.ObjectID
-
-        /// The wall's position in the brush.
-        public let face: Int
-
-        /// The texture's name.
-        public let texture: String
-    }
-
-    /// A drag.
-    enum Drag {
-        /// Of objects.
-        case move(MoveDrag)
-
-        /// Of a side.
-        case resize(ResizeDrag)
-
-        /// Of a face.
-        case face(FaceDrag)
-
-        /// Of a new brush.
-        case draw(DrawDrag, like: MapDocument.Face)
-
-        /// Of a ring, with how far it has turned in degrees.
-        case turn(TurnDrag, degrees: Double)
-
-        /// Of a side or a corner that stretches.
-        case scale(ScaleDrag)
-
-        /// Of a side that slants.
-        case shear(ShearDrag)
-    }
-
     /// The map.
     public let session: EditorSession
 
     /// The tool in use.
     ///
     /// Choosing another ends a drag without a change.
-    public var tool = Tool.select { didSet { if tool != oldValue { cancel() } } }
+    public var tool = Tool.select {
+        didSet {
+            guard tool != oldValue else { return }
+            cancel()
+            chosenCorners = nil
+        }
+    }
 
     /// Whether textures stay in place on walls that move.
     public var locksTextures = true
 
     /// The walls whose texture slid in the last change, with the map's version and the selection right after it.
-    private var slid: (walls: [SlidingWall], version: Int, selection: Set<MapDocument.ObjectID>)?
+    private(set) var slid: (walls: [SlidingWall], version: Int, selection: Set<MapDocument.ObjectID>)?
+
+    /// Why the last command did nothing, with the map's version and the selection at that time.
+    var refused: (reason: Refusal, version: Int, selection: Set<MapDocument.ObjectID>)?
+
+    /// The shape that the Draw tool makes.
+    public var form = BrushForm.box
+
+    /// The number of sides of a round shape, which ``form`` brings into its own range.
+    public var formSides = 8
 
     /// The drag under way.
     var drag: Drag?
+
+    /// The handles that were chosen, with the selection they belong to.
+    var chosenCorners: (handles: Set<CornerHandle>, selection: Set<MapDocument.ObjectID>)?
+
+    /// The handles of the selected brushes, with the version they were worked out for.
+    @ObservationIgnored var knownCorners: (key: CornerKey, corners: SelectedCorners)?
+
+    /// The axes that the selected curves can be bent around, with the version they were worked out for.
+    @ObservationIgnored var knownBend: (key: CornerKey, axes: [MapAxis])?
+
+    /// The chosen faces and curves for the UV editor, with what they were worked out for.
+    @ObservationIgnored var knownSurfaces: (key: SurfaceKey, surfaces: TexturedSurfaces?)?
+
+    /// The walls whose texture slid while the map was open.
+    @ObservationIgnored var slidMemory = SlidWallMemory()
+
+    /// The groups that are selected as wholes, and what they were worked out from.
+    @ObservationIgnored var knownGroups: (key: GroupKey, groups: [MapDocument.Group])?
 
     /// The cut that is being laid out.
     var clip: ClipPlan?
@@ -129,6 +102,12 @@ public final class EditorTools {
     /// A Boolean value that indicates whether a drag is under way, or a drawn brush is waiting for its height.
     public var isDragging: Bool { drag != nil && session.isPreviewing }
 
+    /// A Boolean value that indicates whether a drag, a cut or the choice of a target is under way.
+    ///
+    /// ``cancel()`` ends it without a change, and so do Undo and Redo, which leave the changes before it alone. It
+    /// stays the same while a drag goes on, so a menu can follow it.
+    public var isActing: Bool { session.isPreviewing || isConnecting }
+
     /// The walls whose texture slid in the last change although textures are locked.
     ///
     /// They are named until the map or the selection changes again.
@@ -148,8 +127,9 @@ public final class EditorTools {
     public func apply(_ change: MapTransform, named name: String, copies: Bool = false) {
         cancel()
         guard !session.selection.isEmpty else { return }
+        let originals = copies ? units.folded(session.selection) : nil
         session.beginPreview()
-        transform(by: change, copies: copies)
+        transform(by: change, copying: originals)
         session.endPreview(name)
     }
 
@@ -157,13 +137,22 @@ public final class EditorTools {
     ///
     /// - Parameters:
     ///   - change: The change.
-    ///   - copies: Whether copies are changed.
-    private func transform(by change: MapTransform, copies: Bool) {
+    ///   - originals: What copies are made of, which are changed then, or `nil` to change what is selected.
+    private func transform(by change: MapTransform, copying originals: Set<MapDocument.ObjectID>? = nil) {
         var walls: [SlidingWall] = []
         let locks = locksTextures
         session.preview { document, selection throws(MapEditError) in
-            try document.transform(&selection, by: change, copies: copies, locksTextures: locks, sliding: &walls)
+            if let originals { selection = try document.copy(originals) }
+            return try document.transform(selection, by: change, locksTextures: locks, sliding: &walls)
         }
+        pointOut(walls)
+    }
+
+    /// Notes the walls whose texture slid in the change that is shown.
+    ///
+    /// - Parameter walls: The walls.
+    func pointOut(_ walls: [SlidingWall]) {
+        keepSlidWalls()
         slid = walls.isEmpty ? nil : (walls, session.version, session.selection)
     }
 
@@ -184,7 +173,7 @@ public final class EditorTools {
             let offset = move.offset(to: place, modifiers: modifiers)
             drag = .move(move)
             guard offset != .zero else { return session.resetPreview() }
-            transform(by: .move(by: offset), copies: move.copies)
+            transform(by: .move(by: offset), copying: move.originals)
         case .turn(var turn, _):
             let degrees = turn.degrees(at: place, isFree: modifiers.contains(.free))
             drag = .turn(turn, degrees: degrees)
@@ -207,15 +196,21 @@ public final class EditorTools {
             session.preview { [locksTextures] document, _ throws(MapEditError) in
                 try document.move(face.face, by: offset, locksTextures: locksTextures)
             }
+        case .corners(let corners): follow(corners, to: place, modifiers: modifiers)
+        case .bend(let bend): follow(bend, to: place, modifiers: modifiers)
+        // It follows the pointer in the UV editor only.
+        case .texture: break
         case .draw(var draw, let face):
             draw.move(to: place)
             drag = .draw(draw, like: face)
             guard let box = draw.box else { return }
-            session.preview { document, selection throws(MapEditError) in
-                guard let world = document.world else { return false }
-                try document.openDefaultLayer()
-                let brush = MapDocument.Brush.filling(box, like: face, format: document.format)
-                selection = Set(try document.add([.brush(brush)], to: world.id))
+            session.preview { [self, form, formSides] document, selection throws(MapEditError) in
+                guard let world = document.world?.id else { return false }
+                let group = try groupForNew(in: &document)
+                let brushes = form.brushes(
+                    filling: box, along: draw.viewAxis, sides: formSides, thickness: draw.grid, like: face,
+                    format: document.format, dialect: document.dialect)
+                selection = Set(try document.add(brushes.map { .brush($0) }, to: group ?? world))
                 return true
             }
         }
@@ -228,12 +223,15 @@ public final class EditorTools {
         defer { if !session.isPreviewing { drag = nil } }
         guard isDragging, let current = drag else { return }
         switch current {
-        case .move(let move): session.endPreview(move.copies ? "Duplicate" : "Move")
+        case .move(let move): session.endPreview(move.originals != nil ? "Duplicate" : "Move")
         case .resize: session.endPreview("Resize")
         case .face: session.endPreview("Move Face")
+        case .corners(let corners): finish(corners)
         case .turn: session.endPreview("Rotate")
         case .scale: session.endPreview("Scale")
         case .shear: session.endPreview("Shear")
+        case .bend: session.endPreview("Bend")
+        case .texture(let texture): session.endPreview(texture.name)
         case .draw(var draw, let face):
             if draw.finishRectangle() {
                 drag = .draw(draw, like: face)
@@ -264,23 +262,11 @@ public final class EditorTools {
         apply(.flip(axis, about: box.center), named: "Flip")
     }
 
-    /// How far the ring that is dragged has turned, in degrees, or `nil` when none is.
-    public var turnedDegrees: Double? {
-        guard isDragging, case .turn(_, let degrees)? = drag else { return nil }
-        return degrees
-    }
-
-    /// Whether a drawn brush is waiting for its height, which the next click sets.
-    public var isPullingHeight: Bool {
-        guard isDragging, case .draw(let draw, _)? = drag else { return false }
-        return draw.phase == .height
-    }
-
     /// Shows a change to what is selected, or the map as it was when it changes nothing.
     ///
     /// - Parameter change: The change.
     private func show(_ change: MapTransform) {
-        if change == .identity { session.resetPreview() } else { transform(by: change, copies: false) }
+        if change == .identity { session.resetPreview() } else { transform(by: change) }
     }
 
     /// Returns the face whose texture a new brush gets: the one that was chosen last, or that of the selected brush, or

@@ -38,8 +38,8 @@ struct MapWindowTests {
 
     @Test("The Tools menu has the keys that the views use")
     func toolKeys() {
-        let keys = EditorTools.Tool.allCases.map { $0.key?.character }
-        #expect(keys == [nil, "b", "c", "f", "r", "t", "g"])
+        let keys = EditorTools.Tool.mainTools.map { $0.key?.character }
+        #expect(keys == [nil, "b", "c", "v", "x", "f", "r", "t", "g"])
     }
 
     @Test(

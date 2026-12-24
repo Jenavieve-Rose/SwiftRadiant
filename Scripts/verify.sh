@@ -63,6 +63,10 @@ check_imports() { Scripts/check-imports.sh --self-test && Scripts/check-imports.
 check_upstream() { Scripts/check-upstream.sh --self-test && Scripts/check-upstream.sh }
 check_gating() { Scripts/check-game-gating.sh --self-test && Scripts/check-game-gating.sh }
 check_targets() { Scripts/check-test-targets.sh && Scripts/phase-tests.sh --self-test }
+check_generated() {
+    local script
+    for script in entities symbols script_commands; do python3 "Reference/$script.py" --check || return 1; done
+}
 check_project() {
     # XcodeGen writes paths relative to the project, so regenerate in place against a saved copy.
     local committed="$build_root/committed-project"
@@ -80,6 +84,7 @@ typeset -A checks=(
     upstream "Copied files match Docs/UPSTREAM.md"
     gating "No view or tool names a game"
     targets "No target skips tests"
+    generated "Generated files are as their scripts write them"
     project "Xcode project matches project.yml"
 )
 typeset -A running
@@ -139,7 +144,7 @@ skip=()
 for name in $left_out; do skip+=(--skip "\\.$name/"); done
 package_log="$build_root/package-tests.log"
 # The tests that fail when something takes too long.
-timed="EditorSessionCorpusTests/speed|DragSpeedTests/"
+timed="EditorSessionCorpusTests/(speed|issues)|DragSpeedTests/"
 if [[ $scope == all || ${#filter} -gt 0 ]]; then
     if (( optimised_run )); then
         step "Engine package tests, optimised, with Metal API and shader validation"

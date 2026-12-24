@@ -20,8 +20,8 @@ struct MoveDrag {
     /// Whether the drag goes up and down.
     private var isVertical = false
 
-    /// Whether it moves copies.
-    let copies: Bool
+    /// What it moves copies of, or `nil` when it moves the objects themselves.
+    let originals: Set<MapDocument.ObjectID>?
 
     /// The grid's step.
     let grid: Double
@@ -32,10 +32,10 @@ struct MoveDrag {
     ///   - place: The pointer.
     ///   - point: The point of the object that was grabbed.
     ///   - grid: The grid's step.
-    ///   - copies: Whether it moves copies.
-    init(at place: PointerPlace, grabbed point: MapPoint, grid: Double, copies: Bool) {
+    ///   - originals: What it moves copies of, or `nil` when it moves the objects themselves.
+    init(at place: PointerPlace, grabbed point: MapPoint, grid: Double, originals: Set<MapDocument.ObjectID>?) {
         self.grid = grid
-        self.copies = copies
+        self.originals = originals
         anchor = point
         if case .flat(let view, let place) = place {
             anchor[view.across] = place.x
@@ -50,6 +50,16 @@ struct MoveDrag {
     ///   - modifiers: The keys that are held.
     /// - Returns: How far the objects move, in whole steps of the grid.
     mutating func offset(to place: PointerPlace, modifiers: DragModifiers) -> MapPoint {
+        (way(to: place, modifiers: modifiers) / grid).rounded(.toNearestOrAwayFromZero) * grid
+    }
+
+    /// Follows the pointer without the grid.
+    ///
+    /// - Parameters:
+    ///   - place: The pointer.
+    ///   - modifiers: The keys that are held.
+    /// - Returns: How far the pointer has come.
+    mutating func way(to place: PointerPlace, modifiers: DragModifiers) -> MapPoint {
         switch place {
         case .flat(let view, let place):
             distance[view.across] = place.x - anchor[view.across]
@@ -70,7 +80,7 @@ struct MoveDrag {
             let largest = (0..<3).max { abs(offset[$0]) < abs(offset[$1]) } ?? 0
             for axis in 0..<3 where axis != largest { offset[axis] = 0 }
         }
-        return (offset / grid).rounded(.toNearestOrAwayFromZero) * grid
+        return offset
     }
 
     /// Returns the pointer's place on the plane the drag runs along.

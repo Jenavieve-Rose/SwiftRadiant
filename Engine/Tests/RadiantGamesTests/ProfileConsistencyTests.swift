@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import Foundation
+import RadiantEntities
 import RadiantFileSystem
 import RadiantFoundation
 import RadiantMap
@@ -19,6 +20,23 @@ struct ProfileConsistencyTests {
         #expect(GameProfile.all.filter { !$0.map.hasWholeRotation }.map(\.id) == [.fakk2])
         #expect(GameProfile.all.filter { !$0.map.hasWholeShifts }.isEmpty)
         #expect(GameProfile.all.filter { !$0.map.hasFaceFlags }.map(\.id) == [.quake])
+    }
+
+    @Test("An entity that plays any sound names the file as its game reads it")
+    func sounds() throws {
+        let values = GameProfile.all.map { $0.sounds.value(for: "world/wind.wav") }
+        let expected: [GameID: String] = [.quake2: "world/wind.wav"]
+        #expect(values == GameProfile.all.map { expected[$0.id] ?? "sound/world/wind.wav" })
+        for profile in GameProfile.all {
+            guard case .bundled(let name)? = profile.entities.last(where: { $0 != .tikiFiles }) else { continue }
+            let catalog = EntityCatalog([try BundledEntities.file(named: name)])
+            // Quake's maps can only place its own few sounds, each with a class of its own.
+            guard let speaker = profile.sounds.speaker else {
+                #expect(profile.id == .quake)
+                continue
+            }
+            #expect(catalog[speaker]?.keys.contains { $0.name == SoundSource.key } == true, "\(profile.name)")
+        }
     }
 
     @Test("Surface and content flags have one bit and one name each", arguments: GameProfile.all)

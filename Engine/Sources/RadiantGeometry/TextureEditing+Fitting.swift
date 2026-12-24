@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Follows: Face_FitTexture, id's q3radiant/Brush.cpp; Select_ShiftTexture, Select_ScaleTexture and
-// Select_RotateTexture, id's q3radiant/SELECT.CPP; TexMatToFakeTexCoords, id's q3radiant/brush_primit.cpp;
-// Patch_FitTexturing, id's q3radiant/PMESH.CPP
+// Select_RotateTexture, id's q3radiant/SELECT.CPP; TexMatToFakeTexCoords, id's q3radiant/brush_primit.cpp
 public import RadiantMap
 
 extension MapFaceProjection {
@@ -112,22 +111,5 @@ extension MapFaceProjection {
             high = pointwiseMax(high, place)
         }
         return face.corners.isEmpty ? (.zero, .zero) : (low, high)
-    }
-}
-
-extension MapPatch {
-    /// Returns the patch with its texture a number of times across it (`Patch_FitTexturing`, `q3radiant/PMESH.CPP`).
-    ///
-    /// - Parameter times: How many times the picture shows along the columns and the rows.
-    /// - Returns: The new patch.
-    public func fitted(times: SIMD2<Double>) -> MapPatch {
-        var new = self
-        let last = SIMD2(Double(max(1, width - 1)), Double(max(1, height - 1)))
-        for (column, points) in columns.enumerated() {
-            for row in points.indices {
-                new.columns[column][row].textureCoordinate = SIMD2(Double(column), Double(row)) / last * times
-            }
-        }
-        return new
     }
 }

@@ -125,4 +125,9 @@ public enum EditingFeature: CaseIterable, Hashable, Sendable {
 
     /// How finely a lit face or patch is divided, set on the face.
     case faceSubdivision
+
+    /// Scripts that run while a map is played, which its entities can start.
+    ///
+    /// The list of their commands has the game's ``GameID`` for a name.
+    case scripts
 }

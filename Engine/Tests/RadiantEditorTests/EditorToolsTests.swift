@@ -191,16 +191,22 @@ struct EditorToolsTests {
         #expect(boxes(tools.session)[0].maximum.z == 128)
     }
 
-    @Test("Undo during a drag ends it first")
+    @Test("Undo during a drag only ends it")
     func undoDuringDrag() throws {
         let (tools, _, _) = try open()
         tools.beginMove(at: .flat(.top, .zero), grabbed: .zero, grid: 8)
         tools.drag(to: .flat(.top, [40, 0]))
+        let steps = tools.session.undoName
+        #expect(tools.isActing)
         tools.session.undo()
-        #expect(boxes(tools.session).isEmpty && tools.session.undoName == nil)
+        #expect(boxes(tools.session)[0].minimum == .zero && tools.session.undoName == steps && !tools.isActing)
         tools.drag(to: .flat(.top, [80, 0]))
         tools.release()
-        #expect(boxes(tools.session).isEmpty && tools.session.redoName == "Add")
+        #expect(boxes(tools.session)[0].minimum == .zero && tools.session.redoName == nil)
+        tools.session.undo()
+        #expect(boxes(tools.session).isEmpty && !tools.session.hasObjects && tools.session.redoName == "Add")
+        tools.session.redo()
+        #expect(tools.session.hasObjects)
     }
 
     @Test(

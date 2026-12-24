@@ -18,6 +18,9 @@ public struct TextureFacts: Equatable, Sendable {
     /// The amount of light it says a face gives off.
     public var value: Int32
 
+    /// Whether Subtract leaves brushes with it whole.
+    public var forbidsCarving: Bool
+
     /// Creates the facts, or without anything those of a texture that nobody knows.
     ///
     /// - Parameters:
@@ -25,13 +28,16 @@ public struct TextureFacts: Equatable, Sendable {
     ///   - surfaceFlags: The surface flags it gives.
     ///   - contentFlags: The content flags it gives.
     ///   - value: The amount of light it says a face gives off.
+    ///   - forbidsCarving: Whether Subtract leaves brushes with it whole.
     public init(
-        size: SIMD2<Double> = [64, 64], surfaceFlags: UInt32 = 0, contentFlags: UInt32 = 0, value: Int32 = 0
+        size: SIMD2<Double> = [64, 64], surfaceFlags: UInt32 = 0, contentFlags: UInt32 = 0, value: Int32 = 0,
+        forbidsCarving: Bool = false
     ) {
         self.size = size
         self.surfaceFlags = surfaceFlags
         self.contentFlags = contentFlags
         self.value = value
+        self.forbidsCarving = forbidsCarving
     }
 }
 

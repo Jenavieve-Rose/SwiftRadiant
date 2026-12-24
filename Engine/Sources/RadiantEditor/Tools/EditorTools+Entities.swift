@@ -164,9 +164,10 @@ extension EditorTools {
     ///   - box: The entity's box around its place.
     ///   - grid: The grid's step.
     ///   - model: The model it shows, or `nil` for the one that belongs to the class.
+    ///   - keys: More keys that it begins with.
     public func addEntity(
         _ kind: EntityClass, at place: MapPoint, against normal: SIMD3<Double>? = nil, box: MapBox = .empty,
-        grid: Int, model: String? = nil
+        grid: Int, model: String? = nil, keys: [MapDocument.Pair] = []
     ) {
         cancel()
         let step = Double(max(1, grid))
@@ -178,11 +179,13 @@ extension EditorTools {
                 ? (place[axis] - box.minimum[axis]).rounded(.up) : (place[axis] - box.maximum[axis]).rounded(.down)
         }
         let words = (0..<3).map { "\(Int(origin[$0].clamped(to: -1e9...1e9)))" }
-        var pairs = kind.firstPairs(model: model)
+        var pairs = kind.firstPairs(model: model) + keys
         pairs.append(.init(key: "origin", value: words.joined(separator: " ")))
         add("Add \(kind.name)", kind) { document throws(MapEditError) in
-            try document.openDefaultLayer()
-            return try document.addEntity(.init(pairs: pairs))
+            let group = try groupForNew(in: &document)
+            let entity = try document.addEntity(.init(pairs: pairs))
+            if let group { try document.put([entity], in: group) }
+            return entity
         }
     }
 
@@ -252,7 +255,7 @@ extension Double {
     ///
     /// - Parameter range: The range.
     /// - Returns: The number in the range.
-    fileprivate func clamped(to range: ClosedRange<Double>) -> Double {
+    func clamped(to range: ClosedRange<Double>) -> Double {
         isNaN ? 0 : min(max(self, range.lowerBound), range.upperBound)
     }
 }

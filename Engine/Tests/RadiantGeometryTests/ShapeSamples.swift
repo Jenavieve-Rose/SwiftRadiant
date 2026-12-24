@@ -76,4 +76,35 @@ enum ShapeSamples {
             texture: "sample", width: width, height: height,
             flags: MapSurfaceFlags(contents: 0, surfaceFlags: 0, value: 0), settings: [], columns: columns)
     }
+
+    /// Works out points of a curve's surface, exactly and not by way of triangles.
+    ///
+    /// - Parameters:
+    ///   - patch: The curve.
+    ///   - steps: How many points to take along each span of three control points.
+    /// - Returns: The points, column by column.
+    static func surface(_ patch: MapPatch, steps: Int = 4) -> [[MapPatchVertex]] {
+        let places = { (count: Int) in
+            (0...((count - 1) / 2 * steps)).map { step -> (first: Int, weights: SIMD3<Double>) in
+                let span = min(step / steps, (count - 1) / 2 - 1)
+                let part = Double(step - span * steps) / Double(steps)
+                return (span * 2, [(1 - part) * (1 - part), 2 * part * (1 - part), part * part])
+            }
+        }
+        let rows = places(patch.height)
+        return places(patch.width).map { across in
+            rows.map { along in
+                var (position, coordinate) = (MapPoint.zero, SIMD2<Double>.zero)
+                for column in 0..<3 {
+                    for row in 0..<3 {
+                        let vertex = patch.columns[across.first + column][along.first + row]
+                        let weight = across.weights[column] * along.weights[row]
+                        position += vertex.position * weight
+                        coordinate += vertex.textureCoordinate * weight
+                    }
+                }
+                return MapPatchVertex(position: position, textureCoordinate: coordinate)
+            }
+        }
+    }
 }

@@ -41,8 +41,14 @@ public struct GameProfile: Equatable, Identifiable, Sendable {
     /// It is empty for games without shaders.
     public let imageFormats: [ImageFormat]
 
+    /// The game's sounds, and the entity that plays one.
+    public let sounds: SoundSource
+
     /// What the game lets a mapper do beyond plain brushes and entities.
     public let features: Set<EditingFeature>
+
+    /// Whether SwiftRadiant knows every word that the game's shaders can have, and so can tell a wrong one.
+    public internal(set) var knowsShaderWords = false
 
     /// The kinds of model a map can place.
     public let models: Set<ModelFormat>

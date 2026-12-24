@@ -54,11 +54,11 @@ struct ViewStateTests {
     func grid() {
         let state = ViewState()
         state.changeGrid(by: 1)
-        #expect(state.gridStep == 32)
+        #expect(state.gridStep == 32 && state.hasSmallerGrid && state.hasLargerGrid)
         state.changeGrid(by: 100)
-        #expect(state.gridStep == 256)
+        #expect(state.gridStep == 256 && !state.hasLargerGrid)
         state.changeGrid(by: -100)
-        #expect(state.gridStep == 1)
+        #expect(state.gridStep == 1 && !state.hasSmallerGrid)
     }
 
     @Test("Flying covers the same way at 60 and at 120 frames a second")
