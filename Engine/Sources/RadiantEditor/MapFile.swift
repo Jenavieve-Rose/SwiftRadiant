@@ -29,7 +29,7 @@ public enum MapFileError: Error, Equatable, Sendable, CustomStringConvertible {
 }
 
 /// What tells one state of a file from another without reading it.
-struct FileStamp: Equatable, Sendable {
+struct FileStamp: Codable, Equatable, Sendable {
     /// When the file was last changed.
     let date: Date?
 

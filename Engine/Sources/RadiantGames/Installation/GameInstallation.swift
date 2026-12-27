@@ -59,6 +59,14 @@ public struct GameInstallation: Equatable, Sendable {
         addOns = Self.addOns(of: profile, beside: place)
     }
 
+    /// Returns the folder that holds the loose files of the game, or of a mission pack or mod.
+    ///
+    /// - Parameter addOn: The mission pack or mod, or `nil` for the game itself.
+    /// - Returns: The folder.
+    public func folder(of addOn: AddOn?) -> URL {
+        folder.appending(path: addOn?.folder ?? baseFolder, directoryHint: .isDirectory)
+    }
+
     /// Mounts the game's files.
     ///
     /// - Parameter addOn: The mission pack or mod to search first, or `nil` for the base game alone.

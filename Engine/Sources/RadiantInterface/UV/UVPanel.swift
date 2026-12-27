@@ -9,7 +9,7 @@ import SwiftUI
 /// The map changes with each step of a drag. The same numbers are in the Inspector's Face tab, for the keyboard.
 struct UVPanel: View {
     /// The panel's width.
-    static let width: CGFloat = 296
+    nonisolated static let width: CGFloat = 296
 
     /// What the picture is looked up for.
     private struct PictureKey: Equatable {
@@ -52,7 +52,7 @@ struct UVPanel: View {
 
     var body: some View {
         let outline = scene.tools.textureOutline
-        GlassPanel(title: "UV Editor", width: Self.width) {
+        GlassPanel(kind: .uv) {
             panels.showsUV = false
         } content: {
             if let outline {

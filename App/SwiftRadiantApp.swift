@@ -10,7 +10,10 @@ struct SwiftRadiantApp: App {
     @NSApplicationDelegateAdaptor private var delegate: EditorAppDelegate
 
     /// The games that are set up on this Mac.
-    @State private var library = GameLibrary(defaults: .standard)
+    @State private var library = GameLibrary(
+        defaults: .standard,
+        recoveryFolder: .applicationSupportDirectory.appending(
+            path: "\(Bundle.main.bundleIdentifier ?? "SwiftRadiant")/Unsaved Maps", directoryHint: .isDirectory))
 
     /// The map to open at the start, from `-OpenMap PATH` when the app is started from a shell.
     private let firstMap = UserDefaults.standard.string(forKey: "OpenMap").map { URL(filePath: $0) }

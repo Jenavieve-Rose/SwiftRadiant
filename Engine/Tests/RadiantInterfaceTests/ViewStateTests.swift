@@ -84,4 +84,17 @@ struct ViewStateTests {
         motion.move(&camera, seconds: 0.1)
         #expect(camera.position == .zero)
     }
+
+    @Test("Standing at a place turns the viewer along a direction, straight up too")
+    func standing() {
+        let state = ViewState()
+        state.stand(at: [8, 16, 24], facing: [0, 5, 5])
+        #expect(state.camera.position == [8, 16, 24])
+        #expect(abs(state.camera.yaw - 90) < 0.001 && abs(state.camera.pitch - 45) < 0.001)
+        #expect(state[.top].center == [8, 16])
+        state.stand(at: .zero, facing: [0, 0, 3])
+        #expect(abs(state.camera.yaw - 90) < 0.001 && state.camera.pitch == 90)
+        state.stand(at: .zero, facing: .zero)
+        #expect(state.camera.pitch == 90, "Without a direction nothing turns")
+    }
 }

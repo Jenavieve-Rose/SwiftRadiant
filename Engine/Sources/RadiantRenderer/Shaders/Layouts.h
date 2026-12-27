@@ -12,6 +12,7 @@ constant uint isHidden = 1;
 constant uint isSelected = 2;
 constant uint isLocked = 4;
 constant uint isColored = 8;
+constant uint isGuide = 16;
 
 /// A corner of a face.
 struct SceneVertex {

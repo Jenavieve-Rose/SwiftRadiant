@@ -5,7 +5,7 @@ import SwiftUI
 /// The panel with everything in the map: its layers, groups, entities and brushes.
 struct MapPanel: View {
     /// The panel's width.
-    static let width: CGFloat = 268
+    nonisolated static let width: CGFloat = 268
 
     /// The window's model.
     let model: MapWindowModel
@@ -29,7 +29,7 @@ struct MapPanel: View {
     private enum Part { case filter, rows }
 
     var body: some View {
-        GlassPanel(title: "Map", width: Self.width) {
+        GlassPanel(kind: .map) {
             panels.showsMap = false
         } accessory: {
             NewLayerButton(tools: tools, panels: panels)

@@ -76,7 +76,9 @@ public final class ViewportRenderer {
             guard states != oldValue else { return }
             hasSelection = states.contains { $0.flags.contains(.selected) }
             writeStates()
-            if states.count != oldValue.count, !markedFaces.isEmpty || !links.isEmpty { writeMarks() }
+            if states.count != oldValue.count, !markedFaces.isEmpty || !links.isEmpty || !guides.isEmpty {
+                writeMarks()
+            }
         }
     }
 
@@ -88,7 +90,22 @@ public final class ViewportRenderer {
     /// The lines from entities to those they act on.
     public var links: [SceneLink] = [] { didSet { if links != oldValue { writeMarks() } } }
 
-    /// How many corners ``markedFaces`` has, and how many lines go with them and with ``links``.
+    /// The lines that belong to no object.
+    public var guides: [SceneGuide] = [] {
+        didSet {
+            guard guides != oldValue else { return }
+            guideLines = nil
+            writeStates()
+            writeMarks()
+        }
+    }
+
+    /// The lines of ``guides`` with the number of the first one's state, or `nil` when they have to be made again.
+    ///
+    /// There can be thousands, which a drag of a face or of a linked entity leaves as they are.
+    private var guideLines: (object: UInt32, lines: [SceneLine])?
+
+    /// How many corners ``markedFaces`` has, and how many lines go with them, with ``links`` and with ``guides``.
     private(set) var markCounts = (corners: 0, lines: 0)
 
     /// Returns the Mac's GPU.
@@ -173,11 +190,12 @@ public final class ViewportRenderer {
 
     /// Hands the objects' states to the frames that come.
     private func writeStates() {
-        // The last state is that of the marked faces and the links, which belong to no object.
-        for index in slots.indices { slots[index].states.replace(with: states + [ObjectState(flags: .selected)]) }
+        // After the objects come what belongs to none: the marked faces with the links, and then each guide.
+        let marks = [ObjectState(flags: .selected)] + guides.map { ObjectState(guide: $0) }
+        for index in slots.indices { slots[index].states.replace(with: states + marks) }
     }
 
-    /// Hands the marked faces and the links to the frames that come.
+    /// Hands the marked faces, the links and the guides to the frames that come.
     private func writeMarks() {
         let object = UInt32(states.count)
         let corners = markedFaces.flatMap { face in
@@ -189,7 +207,13 @@ public final class ViewportRenderer {
         let edges = markedFaces.lazy.flatMap { face in
             face.indices.map { SceneLine(face[$0], face[($0 + 1) % face.count], object: object) }
         }
-        let lines = edges + links.flatMap { $0.lines.map { SceneLine($0.start, $0.end, object: object) } }
+        if guideLines?.object != object + 1 {
+            let made = guides.enumerated().flatMap { $1.lines(object: object + 1 + UInt32($0)) }
+            guideLines = (object + 1, made)
+        }
+        let lines =
+            edges + links.flatMap { $0.lines.map { SceneLine($0.start, $0.end, object: object) } }
+            + (guideLines?.lines ?? [])
         markCounts = (vertices.count, lines.count)
         for index in slots.indices {
             slots[index].marks.replace(with: vertices)

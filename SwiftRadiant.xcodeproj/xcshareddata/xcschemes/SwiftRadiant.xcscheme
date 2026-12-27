@@ -227,6 +227,17 @@
                ReferencedContainer = "container:Engine">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "RadiantCompileTests"
+               BuildableName = "RadiantCompileTests"
+               BlueprintName = "RadiantCompileTests"
+               ReferencedContainer = "container:Engine">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

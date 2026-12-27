@@ -2,7 +2,7 @@
 import RadiantEditor
 import SwiftUI
 
-/// The window's toolbar: the tools, the flips, and the panels.
+/// The window's toolbar: the tools, the flips, Play, and the panels.
 ///
 /// It is the system's own, which brings the glass, the drop that flows to the chosen tool, and the menu for what doesn't
 /// fit in a narrow window. Every item is a command in the menu bar too.
@@ -18,6 +18,9 @@ struct EditorToolbar: ToolbarContent {
 
     /// Which panels are open.
     @Bindable var panels: PanelState
+
+    /// Plays the map, or `nil` when it can't be compiled yet.
+    let play: (() -> Void)?
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .principal) {
@@ -46,6 +49,12 @@ struct EditorToolbar: ToolbarContent {
             .help("Texture Lock: textures stay in place on what is moved or turned")
         }
         .visibilityPriority(.low)
+        ToolbarItem(placement: .primaryAction) {
+            Button("Play", systemImage: "play.fill") { play?() }
+                .help("Play (⌘R): compile the map if it changed, and start the game in it")
+                .disabled(play == nil)
+        }
+        .visibilityPriority(.high)
         ToolbarItemGroup(placement: .primaryAction) {
             Toggle("Map", systemImage: "square.3.layers.3d", isOn: $panels.showsMap)
                 .help("Show or hide the Map panel")

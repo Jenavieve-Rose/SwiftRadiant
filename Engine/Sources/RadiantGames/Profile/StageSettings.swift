@@ -10,9 +10,9 @@
 /// settings["-bounce"] = .number(4)
 /// let words = settings.arguments(for: lightStage)  // ["-bounce", "4"]
 /// ```
-public struct StageSettings: Equatable, Sendable {
+public struct StageSettings: Codable, Equatable, Sendable {
     /// A choice for one option.
-    public enum Value: Equatable, Sendable {
+    public enum Value: Codable, Equatable, Sendable {
         /// The option is given.
         case on
 

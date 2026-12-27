@@ -10,6 +10,24 @@ public import RadiantMap
 /// let facts = IssueFacts(catalog: looks.catalog, missingTextures: scene.missingTextures)
 /// ```
 public struct IssueFacts: Sendable {
+    /// Where a compile found the map open.
+    public struct Leak: Equatable, Sendable {
+        /// The entity that the outside reaches, or `nil` when it isn't known.
+        public let entity: MapDocument.ObjectID?
+
+        /// Whether the map was changed since.
+        public let isOutdated: Bool
+
+        /// Creates a leak.
+        ///
+        /// - Parameters:
+        ///   - entity: The entity that the outside reaches, or `nil` when it isn't known.
+        ///   - isOutdated: Whether the map was changed since.
+        public init(entity: MapDocument.ObjectID?, isOutdated: Bool) {
+            (self.entity, self.isOutdated) = (entity, isOutdated)
+        }
+    }
+
     /// The game's kinds of entities, or `nil` before they are read.
     public var catalog: EntityCatalog?
 
@@ -27,6 +45,9 @@ public struct IssueFacts: Sendable {
     /// One that has changed since then doesn't count any more.
     public var slidWalls: [MapFaceID: MapDocument.Face]
 
+    /// The leak that the last compile found, or `nil`.
+    public var leak: Leak?
+
     /// Returns the path of the model that an entity shows and the game doesn't have, or `nil`.
     public var missingModel: @Sendable (MapDocument.Entity) -> String?
 
@@ -38,11 +59,12 @@ public struct IssueFacts: Sendable {
     ///   - shaderProblems: What is wrong in textures' shaders, by the texture's name in small letters.
     ///   - scripts: The game's scripts, or `nil` for a game without any.
     ///   - slidWalls: The walls whose texture slid, as they were right after that.
+    ///   - leak: The leak that the last compile found, or `nil`.
     ///   - missingModel: Returns the path of the model that an entity shows and the game doesn't have, or `nil`.
     public init(
         catalog: EntityCatalog? = nil, missingTextures: Set<String> = [],
         shaderProblems: [String: [String]] = [:], scripts: ScriptFacts? = nil,
-        slidWalls: [MapFaceID: MapDocument.Face] = [:],
+        slidWalls: [MapFaceID: MapDocument.Face] = [:], leak: Leak? = nil,
         missingModel: @escaping @Sendable (MapDocument.Entity) -> String? = { _ in nil }
     ) {
         self.catalog = catalog
@@ -50,6 +72,7 @@ public struct IssueFacts: Sendable {
         self.shaderProblems = shaderProblems
         self.scripts = scripts
         self.slidWalls = slidWalls
+        self.leak = leak
         self.missingModel = missingModel
     }
 }

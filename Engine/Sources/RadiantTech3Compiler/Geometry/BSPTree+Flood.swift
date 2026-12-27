@@ -115,9 +115,10 @@ extension BSPTree {
     /// The trail of points from the outside leaf back to the entity that reached it (`LeakFile`).
     ///
     /// - Parameter origins: Each entity's origin by entity number.
-    /// - Returns: The portal centres then the entity's origin; empty when the map is sealed.
-    func leakTrail(origins: [Vec3]) -> [Vec3] {
-        guard nodes[outside].occupied != 0 else { return [] }
+    /// - Returns: The portal centres then the entity's origin, and the entity's number; no points when the map is
+    ///   sealed.
+    func leakTrail(origins: [Vec3]) -> (points: [Vec3], entity: Int?) {
+        guard nodes[outside].occupied != 0 else { return ([], nil) }
         var trail: [Vec3] = []
         var node = outside
         while nodes[node].occupied > 1 {
@@ -134,7 +135,7 @@ extension BSPTree {
             node = step.node
             if let winding = portals[step.portal].winding { trail.append(winding.center) }
         }
-        if let occupant = nodes[node].occupant, occupant < origins.count { trail.append(origins[occupant]) }
-        return trail
+        guard let occupant = nodes[node].occupant, occupant < origins.count else { return (trail, nil) }
+        return (trail + [origins[occupant]], occupant)
     }
 }

@@ -59,6 +59,18 @@ final class MapScene {
     /// A number that is another one when the game's scripts may have changed.
     var scriptRevision = 0
 
+    /// The leak that the last compile found, or `nil`.
+    var leak: LeakTrail?
+
+    /// The position of the leak's point that the viewer was put at last, or `nil`.
+    var leakPoint: Int?
+
+    /// The outlines of the portals of the last compile.
+    var portals: [[MapPoint]] = []
+
+    /// Whether the views show the portals.
+    var showsPortals = false
+
     /// The box around what is selected, or an empty one.
     private(set) var selectionBox = MapBox.empty
 

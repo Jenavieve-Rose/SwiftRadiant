@@ -19,13 +19,14 @@ entities, models and compile stages.
 You can build a map for the first four games. The window is the map itself: textured in 3D, or as lines from the top,
 front and side, in one view or four. You draw brushes, move, resize, turn, flip and cut them, and put textures on their
 faces. You add entities and models from a browser with pictures, and set their keys, options and targets. Copied objects
-paste into other editors as text, and every change can be undone. Vertex editing, hollowing and new curved patches come
-next.
+paste into other editors as text, and every change can be undone. You also edit corners and edges, hollow and combine
+brushes, shape curved patches, and keep order with layers, groups and a list of problems.
 
-The app can't compile yet. The F.A.K.K.² map compiler works from the command line and writes the same bytes as
-SwiftF.A.K.K.²'s, which reproduces the geometry and light of two of the game's own maps bit for bit.
+F.A.K.K.² maps can be compiled and played from the app; the other games' compilers come later. The F.A.K.K.² compiler
+writes the same bytes as SwiftF.A.K.K.²'s, which reproduces the geometry and light of two of the game's own maps bit
+for bit.
 
-[Docs/DesignDoc.html](Docs/DesignDoc.html) holds the plan. Version 0.1 will make and play F.A.K.K.² maps, 0.9
+[Docs/DesignDoc.html](Docs/DesignDoc.html) holds the plan. Version 0.1 makes and plays F.A.K.K.² maps, 0.9
 covers the first four games, and 1.0 covers all six.
 
 ## Look at a map
@@ -41,9 +42,14 @@ the arrow keys go through what it finds, Return zooms to one, and Escape goes ba
 
 The Brush menu lists every tool with its key.
 
-## Compile a map
+## Compile and play a map
 
-You need macOS 27, Swift 6.4 and your own copy of the game.
+In the app, Command-B compiles the open map and Command-R plays it, compiling first when something changed. The first
+time you play, it asks for the game's app, which you can change in the Games window. The compiled map goes into the
+game's `maps` folder; SwiftRadiant asks before it replaces one that it didn't make. If the map leaks, Command-L goes to
+the leak.
+
+You can also compile from the command line. You need macOS 27, Swift 6.4 and your own copy of the game.
 
 ```bash
 swift run --package-path Engine -c release radianttool compile --game fakk2 mymap.map -data "/path/to/FAKK2/fakk"

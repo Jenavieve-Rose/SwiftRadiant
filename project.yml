@@ -95,6 +95,7 @@ schemes:
         - package: SwiftRadiantEngine/RadiantEditorTests
         - package: SwiftRadiantEngine/RadiantInterfaceTests
         - package: SwiftRadiantEngine/RadiantTech3CompilerTests
+        - package: SwiftRadiantEngine/RadiantCompileTests
     archive:
       config: Release
   # radianttool is the package's executable product; Xcode lists it as a scheme of the package, and

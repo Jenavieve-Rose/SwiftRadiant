@@ -9,7 +9,7 @@ import SwiftUI
 /// The panel with what is known about the selection, or about the whole map.
 struct InspectorPanel: View {
     /// The panel's width.
-    static let width: CGFloat = 296
+    nonisolated static let width: CGFloat = 296
 
     /// What the panel is about.
     private enum Subject: String, CaseIterable {
@@ -36,7 +36,7 @@ struct InspectorPanel: View {
     @State private var subject = Subject.object
 
     var body: some View {
-        GlassPanel(title: "Inspector", width: Self.width) {
+        GlassPanel(kind: .inspector) {
             panels.showsInspector = false
         } content: {
             Picker("Subject", selection: $subject) {

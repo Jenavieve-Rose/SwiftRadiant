@@ -88,9 +88,9 @@ struct MapCompilerTests {
 
     @Test("A leak stops the compile before vis, naming the trail")
     func leak() async throws {
-        let error = await #expect(throws: MalformedDataError.self) { try await Self.compile(Self.leaky) }
-        #expect(error?.reason.contains("map leaks") == true)
-        #expect(error?.reason.contains("trail") == true)
+        let error = await #expect(throws: MapCompileError.self) { try await Self.compile(Self.leaky) }
+        #expect(error?.description.contains("map leaks") == true)
+        #expect(error?.description.contains("trail") == true)
     }
 
     @Test("The same bytes come from compiling twice and from one core and all")

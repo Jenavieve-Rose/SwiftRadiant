@@ -18,6 +18,7 @@ extension MapWindowModel {
     func show(_ row: IssueList.Row) {
         panels.currentIssue = row.id
         guard let issue = row.issue, let scene = map?.scene else { return }
+        if issue.kind == .leak { return goToLeak() }
         panels.finishEditing()
         scene.tools.show(issue)
         // What is in a hidden layer can't be selected, but its place can be looked at.

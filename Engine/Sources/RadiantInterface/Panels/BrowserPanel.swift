@@ -2,13 +2,16 @@
 import RadiantEditor
 import SwiftUI
 
-/// The panel at the window's bottom with the game's textures, entities, models and sounds.
+/// The panel with the game's textures, entities, models and sounds.
 ///
 /// A click puts a texture on what is selected, or plays a sound. Entities, models and sounds are dragged into the map,
 /// or added with a button.
 struct BrowserPanel: View {
     /// The panel's height.
-    static let height: CGFloat = 236
+    nonisolated static let height: CGFloat = 236
+
+    /// The panel's width, which leaves room for the Map panel in the smallest window.
+    nonisolated static let width: CGFloat = 660
 
     /// The width of the list of groups.
     private static let listWidth: CGFloat = 148
@@ -33,7 +36,7 @@ struct BrowserPanel: View {
 
     var body: some View {
         let names = names
-        GlassPanel(title: "Browser", width: nil) {
+        GlassPanel(kind: .browser) {
             panels.showsBrowser = false
         } accessory: {
             Picker("Show", selection: $panels.browserTab) {

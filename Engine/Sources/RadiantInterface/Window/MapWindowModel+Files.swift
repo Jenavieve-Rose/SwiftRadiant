@@ -81,6 +81,7 @@ extension MapWindowModel {
             saveProblem = error == .changedOnDisk ? .changedOnDisk(file) : .other(error.description)
             return false
         }
+        if !map.session.hasUnsavedChanges { map.autosave?.delete() }
         let game = map.session.profile.id
         library.remember(game, for: file)
         library.recents.add(file, game: game)

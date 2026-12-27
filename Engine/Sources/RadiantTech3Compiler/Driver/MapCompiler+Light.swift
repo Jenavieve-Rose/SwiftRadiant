@@ -4,6 +4,7 @@
 
 import RadiantBSP
 import RadiantFoundation
+import RadiantMap
 
 extension MapCompiler {
     /// Lights the map and writes the result into the file.
@@ -16,13 +17,17 @@ extension MapCompiler {
     ///     entity lights.
     ///   - options: The switches.
     ///   - file: The map's file name, for errors.
+    ///   - monitor: What follows the work and stops it.
     /// - Returns: The number of patches the light stage left dark.
-    /// - Throws: ``MalformedDataError`` when the file doesn't load.
+    /// - Throws: ``MapCompileError`` when the file doesn't load, or when stopped.
     static func light(
-        _ bsp: inout BSPFile, options: MapCompileOptions, file: String
-    ) async throws(MalformedDataError) -> Int {
-        let map = try BSPMap(bytes: bsp.bytes(), name: file)
-        let result = await MapLighter.light(try LightInput(map: map), options: lightOptions(options))
+        _ bsp: inout BSPFile, options: MapCompileOptions, file: String, monitor: WorkMonitor
+    ) async throws(MapCompileError) -> Int {
+        let bytes = bsp.bytes()
+        let input = try MapCompileError.reading { () throws(MalformedDataError) in
+            try LightInput(map: try BSPMap(bytes: bytes, name: file))
+        }
+        let result = try await MapLighter.light(input, options: lightOptions(options), monitor: monitor)
         bsp.lightmaps = result.lightmaps
         for index in bsp.drawVerts.indices where index < result.vertexColors.count {
             bsp.drawVerts[index].color = result.vertexColors[index]

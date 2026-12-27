@@ -40,7 +40,8 @@ extension GameProfile {
                 folder: "rogue", name: "Mission Pack 2: Dissolution of Eternity", entities: [.bundled("quake-rogue")],
                 launchFlag: "-rogue"),
         ],
-        launch: LaunchSettings(folderWords: ["-basedir"], addOnWords: ["-game"], fixedWords: [], mapWord: "+map")
+        launch: LaunchSettings(
+            folderWords: ["-basedir"], addOnWords: ["-game"], fixedWords: [], mapWord: "+map", joinsWords: false)
     )
 
     /// The bits that keep an entity out of a game, which Quake, Quake II and F.A.K.K.² share.

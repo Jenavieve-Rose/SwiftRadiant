@@ -18,6 +18,9 @@ public struct GameFileLayout: Equatable, Sendable {
     ///
     /// They tell a right folder from one of another game, or from a folder whose archives are missing.
     public let signatureFiles: [String]
+
+    /// The extensions of files that a map can have beside it under its own name, and that the game wants with it.
+    public internal(set) var mapCompanions: [String] = []
 }
 
 /// The kind of compiled map a game loads.

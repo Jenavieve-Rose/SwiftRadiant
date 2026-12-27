@@ -40,20 +40,32 @@ extension MapLoader {
         brush.entity = entity
         brush.sourceIndex = sourceIndex
         for side in source.sides { brush.sides.append(makeSide(side)) }
-        guard Self.removeDuplicatePlanes(&brush.sides) else { return }
+        /// Says why the brush isn't in the compiled map.
+        func leaveOut(_ reason: String) {
+            messages.append(CompileMessage(reason, entity: sourceEntity, primitive: sourceIndex))
+        }
+        guard Self.removeDuplicatePlanes(&brush.sides) else {
+            return leaveOut("Two sides of a brush lie back to back on one plane. The brush is left out.")
+        }
         setContents(&brush)
         if options.noDetail && brush.contents & Contents.detail != 0 { return }
         if options.noWater && brush.contents & Contents.liquid != 0 { return }
-        guard brush.createWindings(planes: planes) else { return }
+        guard brush.createWindings(planes: planes) else {
+            return leaveOut("The sides of a brush don't enclose a space. The brush is left out.")
+        }
         if brush.contents & Contents.origin != 0 {
-            guard entity != 0 else { return }
+            guard entity != 0 else {
+                return leaveOut("An origin brush belongs to the world, where it does nothing.")
+            }
             let center = (brush.bounds.mins + brush.bounds.maxs) * 0.5
             let whole = Self.originKey(brush.bounds)
             entities[entity].setValue("\(whole.x) \(whole.y) \(whole.z)", forKey: "origin")
             entities[entity].origin = center
             return
         }
-        if brush.contents & Contents.areaPortal != 0 && entity != 0 { return }
+        if brush.contents & Contents.areaPortal != 0 && entity != 0 {
+            return leaveOut("An area portal belongs to an entity. Only the world can have area portals.")
+        }
         addBevels(&brush)
         entities[entity].brushes.insert(brush, at: 0)
     }

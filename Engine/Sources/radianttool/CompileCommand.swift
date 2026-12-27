@@ -3,6 +3,7 @@
 // Follows: main's switch parsing, id's q3map/bsp.c
 
 import Foundation
+import RadiantCompile
 import RadiantGames
 import RadiantMap
 import RadiantTech3Compiler
@@ -24,7 +25,7 @@ enum CompileCommand {
         """
 
     /// The games there is a compiler for.
-    private static let games: [GameID] = [.fakk2]
+    private static let games = GameID.allCases.filter(MapCompile.isAvailable)
 
     /// What the command line asked for.
     struct Request {
@@ -48,7 +49,7 @@ enum CompileCommand {
         var output: URL?
         var data: URL?
         var game: GameID?
-        var options = MapCompileOptions()
+        var switches: [String] = []
         var index = 0
         func value(for flag: String) throws(UsageError) -> String {
             index += 1
@@ -64,15 +65,9 @@ enum CompileCommand {
                 let name = try value(for: argument)
                 game = GameID(rawValue: name)
                 guard let game, games.contains(game) else { throw UsageError("no compiler for the game \(name)") }
-            case "-window": options.visWindow = try count(argument, try value(for: argument))
-            case "-threads": options.concurrency = try count(argument, try value(for: argument))
-            case "-farplane":
-                guard let distance = Float(try value(for: argument)), distance >= 0 else {
-                    throw UsageError("-farplane needs a distance of 0 or more")
-                }
-                options.farplane = distance
-            case _ where apply(argument, to: &options): break
-            case _ where argument.hasPrefix("-"): throw UsageError("unknown switch \(argument)")
+            case _ where MapCompileOptions.takesNumber(argument):
+                switches += [argument, try value(for: argument)]
+            case _ where argument.hasPrefix("-"): switches.append(argument)
             default:
                 guard request == nil else { throw UsageError("more than one map: \(argument)") }
                 request = Request(map: URL(filePath: argument), output: URL(filePath: argument))
@@ -83,43 +78,8 @@ enum CompileCommand {
         guard var request else { throw UsageError("no map given") }
         request.output = output ?? request.map.deletingPathExtension().appendingPathExtension("bsp")
         request.data = data
-        request.options = options
+        do { try request.options.apply(switches) } catch { throw UsageError(error.message) }
         return request
-    }
-
-    /// Applies a switch that takes no value.
-    ///
-    /// - Parameters:
-    ///   - flag: The word.
-    ///   - options: The options, changed.
-    /// - Returns: Whether the word is such a switch.
-    private static func apply(_ flag: String, to options: inout MapCompileOptions) -> Bool {
-        switch flag {
-        case "-fastvis": options.vis = .fast
-        case "-novis": options.vis = .none
-        case "-oldvis": options.visMethod = .portals
-        case "-nofarplane": options.noFarplane = true
-        case "-nolight": options.lights = false
-        case "-noextra": options.extraSampling = false
-        case "-fixbugs": options.fixesKnownBugs = true
-        case "-nodetail": options.geometry.noDetail = true
-        case "-nowater": options.geometry.noWater = true
-        case "-fulldetail": options.geometry.fullDetail = true
-        default: return false
-        }
-        return true
-    }
-
-    /// Reads a switch's whole number.
-    ///
-    /// - Parameters:
-    ///   - flag: The switch.
-    ///   - text: Its value.
-    /// - Returns: The number.
-    /// - Throws: ``UsageError`` when it isn't 1 or more.
-    private static func count(_ flag: String, _ text: String) throws(UsageError) -> Int {
-        guard let number = Int(text), number >= 1 else { throw UsageError("\(flag) needs a number of 1 or more") }
-        return number
     }
 
     /// Finds the game folder above a map: the nearest parent that holds a `scripts` folder.

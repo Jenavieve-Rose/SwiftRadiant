@@ -127,11 +127,16 @@ struct PortalFlow {
 
     /// Runs the flow and returns the portals the base portal can see (`portalvis`).
     ///
+    /// - Parameter monitor: Says when to stop; the row is then unfinished.
     /// - Returns: The row.
     /// - Throws: ``MalformedDataError`` when a separator cache overflows (`MAX_SEPERATORS`).
-    mutating func run() throws(MalformedDataError) -> [UInt64] {
+    mutating func run(monitor: WorkMonitor) throws(MalformedDataError) -> [UInt64] {
+        var steps = 0
         enter(cluster: input.graph.portals[base].leaf, through: base)
         while let depth = frames.indices.last {
+            // One flow can take seconds.
+            steps &+= 1
+            if steps & 0xFF == 0, monitor.isStopped { return vis }
             let cluster = frames[depth].cluster
             let position = frames[depth].next
             let list = input.graph.clusterPortals[cluster]

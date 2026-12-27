@@ -107,6 +107,9 @@ public struct ObjectState: Equatable, BitwiseCopyable, Sendable {
 
         /// The object has a colour of its own.
         public static let colored = Flags(rawValue: 8)
+
+        /// It is a guide, whose lines keep their own colour and strength.
+        static let guide = Flags(rawValue: 16)
     }
 
     /// What is true of the object.
@@ -126,6 +129,14 @@ public struct ObjectState: Equatable, BitwiseCopyable, Sendable {
         self.flags.insert(.colored)
         let bytes = SIMD3<UInt32>(color.clamped(lowerBound: .zero, upperBound: .one) * 255)
         packedColor = bytes.x | bytes.y << 8 | bytes.z << 16 | 0xFF00_0000
+    }
+
+    /// Creates the state of a guide.
+    ///
+    /// - Parameter guide: The guide.
+    init(guide: SceneGuide) {
+        self.init(flags: [.selected, .guide], color: guide.color)
+        packedColor = packedColor & 0xFF_FFFF | UInt32(min(1, max(0, guide.strength)) * 255) << 24
     }
 }
 

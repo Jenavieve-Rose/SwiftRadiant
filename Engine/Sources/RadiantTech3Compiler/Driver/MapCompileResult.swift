@@ -2,6 +2,8 @@
 //
 // Follows: the timings main prints after each stage, id's q3map/bsp.c
 
+public import RadiantMap
+
 /// How long one stage of a compile took.
 public struct StageTiming: Equatable, Sendable {
     /// The stage's name: `geometry`, `vis` or `light`.
@@ -37,6 +39,15 @@ public struct MapCompileResult: Equatable, Sendable {
 
     /// The number of patches whose lightmap the light stage left dark for a size mismatch.
     public var mismatchedPatches: Int
+
+    /// The outlines of the portals between the clusters.
+    public var portals: [[SIMD3<Float>]] = []
+
+    /// What there is to say about the map.
+    public var messages: [CompileMessage] = []
+
+    /// The entities as they are written into the BSP file, in its order.
+    public var entities: [CompiledEntity] = []
 
     /// The time of a stage, or nil when it did not run.
     ///

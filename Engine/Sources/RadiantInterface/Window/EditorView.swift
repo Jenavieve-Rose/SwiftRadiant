@@ -28,9 +28,13 @@ struct EditorView: View {
                     }
             }
             .ignoresSafeArea()
-            GlassEffectContainer(spacing: 4) { floating }
+            floating
         }
-        .toolbar { EditorToolbar(scene: map.scene, tools: map.scene.tools, state: model.state, panels: panels) }
+        .toolbar {
+            EditorToolbar(
+                scene: map.scene, tools: map.scene.tools, state: model.state, panels: panels,
+                play: map.compile.isAvailable && !map.compile.isPlaying ? { Task { await model.play() } } : nil)
+        }
         .navigationSubtitle(map.session.profile.name)
         .sheet(isPresented: Bindable(panels).isReplacingTexture) { ReplaceTextureSheet(tools: map.scene.tools) }
         .sheet(isPresented: Bindable(panels).isHollowing) {
@@ -46,10 +50,17 @@ struct EditorView: View {
         .sheet(isPresented: Bindable(panels).isMakingSheet) {
             PatchGridSheet(tools: map.scene.tools, view: model.state.viewAxis)
         }
+        .modifier(CompileQuestion(compile: map.compile))
+        .alert("The Map Can’t Be Played", isPresented: hasPlayProblem, presenting: model.playProblem) { _ in
+        } message: {
+            Text($0)
+        }
         .modifier(DocumentTitle(url: map.session.fileURL))
         .task { await map.scene.follow(files: map.files, addOn: map.addOn) }
         .task { await map.scene.followSelection() }
         .task { await map.scene.followIssues(files: map.files) }
+        .task { await map.scene.followGuides() }
+        .task { await map.autosave?.follow() }
         // Scripts are written in another app, so they may be new when this one is in front again.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             map.scene.scriptRevision += 1
@@ -62,28 +73,29 @@ struct EditorView: View {
     private var floating: some View {
         ZStack {
             // One view has controls in the left corner only, four have them in both.
-            HStack(spacing: GlassMetrics.spacing) {
-                if map.scene.tools.tool == .draw { ShapeControl(tools: map.scene.tools) }
-                StatusText(map: map, state: model.state, panels: panels)
+            GlassEffectContainer(spacing: 4) {
+                HStack(spacing: GlassMetrics.spacing) {
+                    if map.scene.tools.tool == .draw { ShapeControl(tools: map.scene.tools) }
+                    StatusText(model: model, map: map, state: model.state, panels: panels)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: hasFourViews ? .bottom : .bottomTrailing)
-            HStack(alignment: .top, spacing: GlassMetrics.spacing) {
-                VStack(alignment: .leading, spacing: GlassMetrics.spacing) {
-                    HStack(alignment: .top, spacing: 0) {
-                        if panels.showsMap {
-                            MapPanel(model: model, scene: map.scene, panels: panels)
-                        }
-                        Spacer(minLength: GlassMetrics.spacing)
-                        if panels.showsUV { UVPanel(model: model, scene: map.scene, panels: panels) }
-                    }
-                    .layoutPriority(1)
-                    Spacer(minLength: 0)
-                    if panels.showsBrowser { BrowserPanel(model: model, scene: map.scene, panels: panels) }
+            // Without a container, as that would melt panels together where the user puts one over another.
+            PanelLayout(places: panels.places.all, drag: panels.drag) {
+                if panels.showsMap { panel(.map) { MapPanel(model: model, scene: map.scene, panels: panels) } }
+                if panels.showsUV { panel(.uv) { UVPanel(model: model, scene: map.scene, panels: panels) } }
+                if panels.showsCompile {
+                    panel(.compile) { CompilePanel(model: model, map: map, panels: panels) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if panels.showsInspector { InspectorPanel(model: model, map: map, panels: panels) }
+                if panels.showsInspector {
+                    panel(.inspector) { InspectorPanel(model: model, map: map, panels: panels) }
+                }
+                if panels.showsBrowser {
+                    panel(.browser) { BrowserPanel(model: model, scene: map.scene, panels: panels) }
+                }
             }
-            .frame(maxHeight: .infinity, alignment: .top)
+            .coordinateSpace(PanelLayout.space)
+            .onGeometryChange(for: CGSize.self, of: \.size) { panels.area = $0 }
             // The panels end above the controls in the lower corners.
             .padding(.bottom, GlassMetrics.controlHeight + GlassMetrics.spacing)
         }
@@ -92,8 +104,29 @@ struct EditorView: View {
         // However a panel is opened: with the toolbar, a menu or a key.
         .animation(
             reducesMotion ? nil : .default,
-            value: [panels.showsMap, panels.showsInspector, panels.showsBrowser, panels.showsUV]
+            value: [panels.showsMap, panels.showsInspector, panels.showsBrowser, panels.showsUV, panels.showsCompile]
         )
+        .animation(reducesMotion ? nil : .default, value: panels.places.hasMoved)
+    }
+
+    /// Returns a panel for the layout, which has to know which one it is.
+    ///
+    /// - Parameters:
+    ///   - kind: Which panel it is.
+    ///   - content: The panel.
+    /// - Returns: The panel, over those that were used before it.
+    private func panel(_ kind: PanelKind, @ViewBuilder content: () -> some View) -> some View {
+        content().layoutValue(key: PanelLayout.Kind.self, value: kind).zIndex(
+            Double(panels.order.firstIndex(of: kind) ?? 0))
+    }
+
+    /// Whether the alert about playing is open.
+    private var hasPlayProblem: Binding<Bool> {
+        Binding {
+            model.playProblem != nil
+        } set: {
+            if !$0 { model.playProblem = nil }
+        }
     }
 
     /// Whether there are four views, and not one.
@@ -138,9 +171,13 @@ struct EditorView: View {
     /// - Returns: The distance. It is 0 in the window's lower corners, above which the panels end.
     private func shift(ofControlsIn frame: CGRect, size: CGSize) -> CGFloat {
         guard frame.maxY < size.height else { return 0 }
-        let isCovered = frame.minX == 0 ? panels.showsMap : panels.showsInspector
-        let width = frame.minX == 0 ? MapPanel.width : InspectorPanel.width
-        return isCovered ? width + GlassMetrics.spacing : 0
+        let widths =
+            (frame.minX == 0
+            ? [panels.showsMap ? PanelKind.map : nil]
+            : [panels.showsInspector ? .inspector : nil, panels.showsCompile ? .compile : nil])
+            // A panel that was moved isn't in the corner any more.
+            .compactMap(\.self).filter { panels.places.all[$0] == nil }.map(\.width)
+        return widths.max().map { $0 + GlassMetrics.spacing } ?? 0
     }
 
     /// Flies through the map and prints how smoothly it was drawn, when the app was started with

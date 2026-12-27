@@ -21,6 +21,9 @@ struct MapPatchSurface: Sendable {
 /// Its lists keep q3map's order: q3map puts each new brush, patch and key at the head of a linked list, so
 /// the first in the file comes last.
 struct GeometryEntity: Sendable {
+    /// The entity's place in the map's file, for messages; the numbers of a compile leave groups out.
+    var sourceIndex = 0
+
     /// The keys and values, the last in the file first (`epairs`).
     var pairs: [MapKeyValue] = []
 

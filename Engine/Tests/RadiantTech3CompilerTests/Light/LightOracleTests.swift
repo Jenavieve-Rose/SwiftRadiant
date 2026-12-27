@@ -31,7 +31,7 @@ struct LightOracleTests {
         let bytes = try #require(MapSources.bytes(at: "\(name).bsp"))
         let map = try BSPMap(bytes: bytes, name: name)
         let start = ContinuousClock.now
-        let result = await MapLighter.light(try LightInput(map: map), options: options(name))
+        let result = try await MapLighter.light(try LightInput(map: map), options: options(name))
         print("\(name): relit in \(ContinuousClock.now - start)")
         if let folder = ProcessInfo.processInfo.environment["SWIFTRADIANT_LIGHT_DUMP"] {
             // Diagnostics only: the relit lumps, for comparing with retail outside the tests.
@@ -90,8 +90,8 @@ struct LightOracleTests {
         let input = try LightInput(map: try BSPMap(bytes: bytes, name: "swamp1"))
         var serial = Self.options("swamp1")
         serial.workerCount = 1
-        let one = await MapLighter.light(input, options: serial)
-        let many = await MapLighter.light(input, options: Self.options("swamp1"))
+        let one = try await MapLighter.light(input, options: serial)
+        let many = try await MapLighter.light(input, options: Self.options("swamp1"))
         #expect(one == many)
     }
 

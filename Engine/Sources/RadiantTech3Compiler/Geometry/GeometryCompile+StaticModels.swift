@@ -3,6 +3,7 @@
 // Follows: AddTriangleModels and InsertMD3Model, id's q3map/misc_model.c, as Ritual's compiler bakes TIKI models
 
 import RadiantFoundation
+import RadiantMap
 import RadiantModels
 
 extension GeometryCompile {
@@ -14,16 +15,26 @@ extension GeometryCompile {
     /// a `model` key, or whose model is not a `.tik` file, is passed over with a warning, as Ritual's is.
     ///
     /// - Returns: One triangle soup for each mesh surface of each baked model.
-    /// - Throws: ``MalformedDataError`` when a model's `.tik` file can't be read or the model is skeletal, both of
+    /// - Throws: ``MapCompileError`` when a model's `.tik` file can't be read or the model is skeletal, both of
     ///   which stop Ritual's compile.
-    mutating func staticModelSurfaces() throws(MalformedDataError) -> [DrawSurface] {
+    mutating func staticModelSurfaces() throws(MapCompileError) -> [DrawSurface] {
         guard let reader = shaders.source.files else { return [] }
         var table = shaders
         var surfaces: [DrawSurface] = []
         for entity in entities.dropFirst() where Self.bakes(entity) {
             let name = entity.value(forKey: "model")
-            guard !name.isEmpty, name.lowercased().contains(".tik") else { continue }
-            surfaces += modelSurfaces(entity, model: try staticModel(name, reader: reader), table: &table)
+            guard !name.isEmpty, name.lowercased().contains(".tik") else {
+                messages.append(
+                    CompileMessage(
+                        "A static model has no .tik file in its model key. It is left out.", entity: entity.sourceIndex)
+                )
+                continue
+            }
+            let model: TikiModel
+            do { model = try staticModel(name, reader: reader) } catch {
+                throw .broken(error, entity: entity.sourceIndex)
+            }
+            surfaces += modelSurfaces(entity, model: model, table: &table)
         }
         shaders = table
         return surfaces

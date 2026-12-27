@@ -67,6 +67,17 @@ public struct SharedList<Element: Sendable>: RandomAccessCollection, Sendable {
         return chunks[low][position - starts[low]]
     }
 
+    /// Returns whether two lists are the same without a look at the elements.
+    ///
+    /// - Parameter other: The other list.
+    /// - Returns: `true` if every chunk is shared, as in a copy that wasn't changed. `false` says nothing about the
+    ///   elements: they may still be equal.
+    /// - Complexity: O(*c*) in the number of chunks.
+    public func sharesStorage(with other: SharedList) -> Bool {
+        chunks.count == other.chunks.count
+            && zip(chunks, other.chunks).allSatisfy { $0.isTriviallyIdentical(to: $1) }
+    }
+
     /// Returns an iterator over the elements in order.
     public func makeIterator() -> FlattenSequence<[[Element]]>.Iterator { chunks.joined().makeIterator() }
 

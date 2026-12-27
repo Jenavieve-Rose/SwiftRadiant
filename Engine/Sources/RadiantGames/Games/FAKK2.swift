@@ -13,7 +13,7 @@ extension GameProfile {
         shortName: "F.A.K.K.²",
         files: GameFileLayout(
             baseFolder: "fakk", archives: .zipsByNumber,
-            signatureFiles: ["ai/gasyerass.st", "models/julie.tik"]),
+            signatureFiles: ["ai/gasyerass.st", "models/julie.tik"], mapCompanions: ["scr"]),
         // Ritual's compiler keeps the fraction of a rotation, where id's drops it.
         map: MapDialect(formats: [.standard], comments: .script, hasWholeShifts: true, hasFaceFlags: true),
         bsp: BSPFormat(signature: "FAKK", version: 12),
@@ -31,14 +31,23 @@ extension GameProfile {
         ],
         entities: [.bundled("fakk2"), .tikiFiles],
         stages: [
-            CompileStage(.geometry, fakk2Geometry), CompileStage(.visibility, fakk2Visibility),
-            CompileStage(.light, fakk2Light),
+            CompileStage(.geometry, fakk2Geometry),
+            CompileStage(.visibility, fakk2Visibility, quick: ["-fastvis"]),
+            CompileStage(.light, fakk2Light, quick: ["-noextra"]),
         ],
         addOns: [],
         launch: LaunchSettings(
             folderWords: ["+set", "fs_basepath"], addOnWords: ["+set", "fs_game"],
             fixedWords: ["+set", "sv_pure", "0"],
-            mapWord: "+devmap")
+            mapWord: "+devmap",
+            live: LiveChanges(
+                variable: "sv_editorFile", lightPrefix: "light",
+                // The game links or counts all but the first when a level starts.
+                builtInClasses: [
+                    "misc_model", "info_pathnode", "info_splinepath", "info_grav_pathnode", "normaldoor", "func_door",
+                    "func_rotatingdoor", "script_door", "func_rope_base", "func_rope_piece", "trigger_secret",
+                ],
+                builtInKeys: ["make_static"]))
     )
 
     /// The options of the first stage.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+import RadiantEditor
 import RadiantGames
 public import SwiftUI
 import UniformTypeIdentifiers
@@ -120,6 +121,9 @@ public struct WelcomeWindow: View {
             .controlSize(.large)
             .buttonBorderShape(.capsule)
             .frame(height: 36)
+            if let recovery = library.recovery, !recovery.maps.isEmpty {
+                RecoveredMaps(recovery: recovery, library: library)
+            }
             recentMaps
         }
     }
@@ -134,10 +138,18 @@ public struct WelcomeWindow: View {
         if library.recents.entries.isEmpty {
             Text("Maps you open appear here.").frame(maxWidth: .infinity, minHeight: 160)
         } else {
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 14), count: 3)
-            LazyVGrid(columns: columns, spacing: 14) {
-                ForEach(library.recents.entries.prefix(6)) { entry in
-                    RecentMapButton(entry: entry, recents: library.recents) { openMap(entry.url) }
+            // Not a lazy grid, which only guesses its height, so that the window would cut off the last row.
+            let entries = Array(library.recents.entries.prefix(6))
+            Grid(horizontalSpacing: 14, verticalSpacing: 14) {
+                ForEach(Array(stride(from: 0, to: entries.count, by: 3)), id: \.self) { start in
+                    GridRow {
+                        ForEach(entries[start..<min(start + 3, entries.count)]) { entry in
+                            RecentMapButton(entry: entry, recents: library.recents) { openMap(entry.url) }
+                        }
+                        ForEach(entries.count..<max(start + 3, entries.count), id: \.self) { _ in
+                            Color.clear.gridCellUnsizedAxes(.vertical)
+                        }
+                    }
                 }
             }
         }

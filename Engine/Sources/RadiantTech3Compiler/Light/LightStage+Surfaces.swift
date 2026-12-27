@@ -208,6 +208,8 @@ extension LightStage {
         var colors = [Vector3](repeating: .zero, count: samples.count)
         var occluded = [Bool](repeating: false, count: samples.count)
         for (index, sample) in samples.enumerated() {
+            // Nobody reads the light of a stopped compile, so its colours need not be right.
+            if index.isMultiple(of: 64), scratch.monitor.isStopped { break }
             guard let origin = unoccludedPosition(sample) else {
                 occluded[index] = true
                 continue

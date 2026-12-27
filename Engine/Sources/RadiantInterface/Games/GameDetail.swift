@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import Foundation
+import RadiantCompile
 import RadiantGames
 import SwiftUI
 
@@ -61,6 +62,7 @@ struct GameDetail: View {
                     Button("Change Folder…", action: chooseFolder)
                 }
             }
+            if MapCompile.isAvailable(for: profile.id) { ProgramSection(library: library, profile: profile) }
             if let problem = entry.problem {
                 Section("The other folder wasn’t used") { explanation(of: problem) }
             }

@@ -7,7 +7,7 @@
 /// ```
 public struct CompileStage: Equatable, Sendable {
     /// What a stage works out.
-    public enum Kind: Hashable, Sendable {
+    public enum Kind: String, Hashable, Sendable {
         /// The tree, the surfaces and the entities.
         case geometry
 
@@ -27,6 +27,9 @@ public struct CompileStage: Equatable, Sendable {
     /// The options, in the order they are shown.
     public let options: [CompileOption]
 
+    /// The options of a quick compile, which saves the most time and still shows the map lit.
+    public let quick: StageSettings
+
     /// The stage's name.
     public var title: String {
         switch kind {
@@ -42,9 +45,13 @@ public struct CompileStage: Equatable, Sendable {
     /// - Parameters:
     ///   - kind: What the stage works out.
     ///   - options: The options, in the order they are shown.
-    init(_ kind: Kind, _ options: [CompileOption]) {
+    ///   - quick: The switches of a quick compile.
+    init(_ kind: Kind, _ options: [CompileOption], quick: [String] = []) {
         self.kind = kind
         self.options = options
+        var settings = StageSettings()
+        for flag in quick { settings[flag] = .on }
+        self.quick = settings
     }
 }
 

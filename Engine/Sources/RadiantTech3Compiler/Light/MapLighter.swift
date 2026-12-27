@@ -4,7 +4,8 @@
 // q3map/light.c
 import Foundation
 import RadiantBSP
-import RadiantFoundation
+public import RadiantFoundation
+public import RadiantMap
 
 /// What the light stage writes into a map.
 public struct LightResult: Equatable, Sendable {
@@ -33,7 +34,7 @@ public struct LightResult: Equatable, Sendable {
 /// state read-only; results are gathered by index, so the output doesn't depend on the number of workers.
 ///
 /// ```swift
-/// let result = await MapLighter.light(try LightInput(map: map))
+/// let result = try await MapLighter.light(try LightInput(map: map))
 /// ```
 public enum MapLighter {
     /// Lights a map.
@@ -41,18 +42,24 @@ public enum MapLighter {
     /// - Parameters:
     ///   - input: The map.
     ///   - options: The options.
+    ///   - monitor: What follows the work and stops it.
     /// - Returns: The light.
-    public static func light(_ input: LightInput, options: LightOptions = LightOptions()) async -> LightResult {
+    /// - Throws: ``MapCompileError/stopped``.
+    public static func light(
+        _ input: LightInput, options: LightOptions = LightOptions(), monitor: WorkMonitor = WorkMonitor()
+    ) async throws(MapCompileError) -> LightResult {
         let stage = LightStage(input: input, options: options)
         let workers = options.workerCount > 0 ? options.workerCount : ProcessInfo.processInfo.activeProcessorCount
-        let surfaces = await parallelMap(count: input.surfaces.count, workers: workers, stage: stage) {
-            $0.lightSurface($1, scratch: &$2)
-        }
+        let surfaces = try await parallelMap(
+            count: input.surfaces.count, workers: workers, stage: stage,
+            part: monitor.part(0...0.8, of: input.surfaces.count)
+        ) { $0.lightSurface($1, scratch: &$2) }
         let grid: [[UInt8]]
         if options.lightGrid {
-            grid = await parallelMap(count: stage.grid.pointCount, workers: workers, stage: stage) {
-                $0.lightGridPoint($1, scratch: &$2)
-            }
+            grid = try await parallelMap(
+                count: stage.grid.pointCount, workers: workers, stage: stage,
+                part: monitor.part(0.8...1, of: stage.grid.pointCount)
+            ) { $0.lightGridPoint($1, scratch: &$2) }
         } else {
             grid = []
         }
@@ -99,12 +106,15 @@ public enum MapLighter {
     ///   - count: The number of indexes.
     ///   - workers: The number of processors to plan for.
     ///   - stage: The shared, read-only stage.
+    ///   - part: Counts the finished jobs, and says when to stop.
     ///   - job: The job for one index.
     /// - Returns: The results, one per index.
+    /// - Throws: ``MapCompileError/stopped``.
     static func parallelMap<Result: Sendable>(
-        count: Int, workers: Int, stage: LightStage,
+        count: Int, workers: Int, stage: LightStage, part: WorkPart,
         job: @escaping @Sendable (LightStage, Int, inout LightTraceScratch) -> Result
-    ) async -> [Result] {
+    ) async throws(MapCompileError) -> [Result] {
+        let monitor = part.monitor
         if count == 0 { return [] }
         let chunkCount = min(count, max(workers, 1) * 16)
         let chunkSize = (count + chunkCount - 1) / chunkCount
@@ -115,14 +125,21 @@ public enum MapLighter {
                 if lower >= count { continue }
                 let range = lower..<min(count, lower + chunkSize)
                 group.addTask {
-                    var scratch = LightTraceScratch(surfaceCount: surfaceCount)
-                    return (chunk, range.map { job(stage, $0, &scratch) })
+                    var scratch = LightTraceScratch(surfaceCount: surfaceCount, monitor: monitor)
+                    var results: [Result] = []
+                    results.reserveCapacity(range.count)
+                    for index in range where !monitor.isStopped {
+                        results.append(job(stage, index, &scratch))
+                        part.advance()
+                    }
+                    return (chunk, results)
                 }
             }
             var gathered = [[Result]](repeating: [], count: chunkCount)
             for await (chunk, results) in group { gathered[chunk] = results }
             return gathered
         }
+        try MapCompileError.check(monitor)
         return chunks.flatMap { $0 }
     }
 }

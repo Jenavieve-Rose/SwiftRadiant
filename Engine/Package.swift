@@ -76,7 +76,7 @@ let engineModules: [EngineModule] = [
     EngineModule(
         name: "RadiantInterface",
         dependencies: [
-            "RadiantEditor", "RadiantRenderer", "RadiantGames", "RadiantGeometry", "RadiantEntities",
+            "RadiantCompile", "RadiantEditor", "RadiantRenderer", "RadiantGames", "RadiantGeometry", "RadiantEntities",
             "RadiantFileSystem", "RadiantImages", "RadiantMap", "RadiantScripts", "RadiantFoundation",
         ], hasSymbols: true),
     // Compilers
@@ -85,6 +85,11 @@ let engineModules: [EngineModule] = [
         dependencies: [
             "RadiantMap", "RadiantBSP", "RadiantModels", "RadiantShaders", "RadiantImages", "RadiantFileSystem",
             "RadiantFoundation",
+        ]),
+    EngineModule(
+        name: "RadiantCompile",
+        dependencies: [
+            "RadiantTech3Compiler", "RadiantGames", "RadiantFileSystem", "RadiantMap", "RadiantFoundation",
         ]),
 ]
 
@@ -130,8 +135,8 @@ let package = Package(
         .executableTarget(
             name: "radianttool",
             dependencies: [
-                "RadiantTech3Compiler", "RadiantEditor", "RadiantGames", "RadiantEntities", "RadiantFileSystem",
-                "RadiantGeometry", "RadiantImages", "RadiantMap", "RadiantFoundation",
+                "RadiantCompile", "RadiantTech3Compiler", "RadiantEditor", "RadiantGames", "RadiantEntities",
+                "RadiantFileSystem", "RadiantGeometry", "RadiantImages", "RadiantMap", "RadiantFoundation",
             ],
             swiftSettings: strictSwiftSettings),
         .target(

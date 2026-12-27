@@ -59,6 +59,7 @@ public struct EditorCommands: Commands {
         if let model, let scene = model.map?.scene, scene.session.profile.features.contains(.patches) {
             CommandMenu("Patch") { PatchCommands(scene: scene, state: model.state, panels: model.panels) }
         }
+        CommandMenu("Map") { MapCommands(model: model) }
     }
 }
 
@@ -224,7 +225,10 @@ private struct ViewCommands: View {
         Picker("Shading", selection: $state.faceStyle) {
             ForEach(FaceStyle.allCases, id: \.self) { Text($0.title).tag($0) }
         }
-        Menu("Show") { Toggle("Triggers and Clip", isOn: $state.showsHelpers) }
+        Menu("Show") {
+            Toggle("Triggers and Clip", isOn: $state.showsHelpers)
+            Toggle("Portals", isOn: showsPortals).disabled(model?.map?.scene.portals.isEmpty != false)
+        }
         Divider()
         Toggle("Show Grid", isOn: $state.showsGrid).keyboardShortcut("'")
         Picker("Grid Size", selection: $state.gridStep) {
@@ -238,11 +242,22 @@ private struct ViewCommands: View {
         Toggle("Map", isOn: $panels.showsMap).keyboardShortcut("1", modifiers: [.command, .option])
         Toggle("Inspector", isOn: $panels.showsInspector).keyboardShortcut("2", modifiers: [.command, .option])
         Toggle("Browser", isOn: $panels.showsBrowser).keyboardShortcut("3", modifiers: [.command, .option])
+        Toggle("Compile", isOn: $panels.showsCompile)
         Button(panels.hasPanels ? "Hide All Panels" : "Show Panels") { panels.toggleAll() }
+        Button("Reset Panel Positions") { panels.places.reset() }.disabled(!panels.places.hasMoved)
         Divider()
         Button("Zoom to Selection") { model?.zoomToSelection() }.keyboardShortcut("z", modifiers: [])
             .disabled(model?.map?.session.hasObjects != true)
         Divider()
+    }
+
+    /// Whether the views show the portals of the last compile.
+    private var showsPortals: Binding<Bool> {
+        Binding {
+            model?.map?.scene.showsPortals ?? false
+        } set: {
+            model?.map?.scene.showsPortals = $0
+        }
     }
 
     /// Whether the view in use shows a side.

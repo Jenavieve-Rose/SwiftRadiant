@@ -4,7 +4,7 @@
 // images through the game's file system instead of the tools' `scripts` folder)
 
 import Foundation
-import RadiantFileSystem
+public import RadiantFileSystem
 public import RadiantFoundation
 import RadiantImages
 import RadiantShaders
@@ -38,12 +38,34 @@ public struct GameShaders: Sendable {
         let folder = folder.resolvingSymlinksInPath()
         let archives = Self.archives(in: folder)
         let source = archives.isEmpty ? Self.looseSource(folder) : try Self.archiveSource(folder, archives)
-        let reader = source.reader
-        let names = source.archiveScripts.union(Self.looseScripts(in: folder))
+        try self.init(
+            scripts: source.archiveScripts.union(Self.looseScripts(in: folder)), in: folder.path(percentEncoded: false),
+            reader: source.reader)
+    }
+
+    /// Reads the shaders of a game whose files are open, with those of its mod.
+    ///
+    /// - Parameter files: The files.
+    /// - Throws: ``MalformedDataError`` when there are no scripts, or a script or archive is malformed.
+    public init(files: GameFiles) throws(MalformedDataError) {
+        try self.init(
+            scripts: Set(files.records(under: "scripts/", endingIn: [".shader"]).map(\.path)), in: "the game",
+            reader: { path in (try? files.contents(of: path)) ?? nil })
+    }
+
+    /// Reads shader scripts.
+    ///
+    /// - Parameters:
+    ///   - names: The scripts' paths in the game.
+    ///   - place: Where they are, for errors.
+    ///   - reader: Reads a game file.
+    /// - Throws: ``MalformedDataError`` when there are no scripts, or one is malformed.
+    private init(
+        scripts names: Set<String>, in place: String, reader: @escaping @Sendable (String) -> [UInt8]?
+    ) throws(MalformedDataError) {
         guard !names.isEmpty else {
             throw MalformedDataError(
-                file: folder.path(percentEncoded: false), section: "scripts", offset: 0,
-                reason: "no shader scripts found")
+                file: place, section: "scripts", offset: 0, reason: "no shader scripts found")
         }
         let ordered = names.sorted { $0.gameBytes.lexicographicallyPrecedes($1.gameBytes) }
         let library = try ShaderLibrary(scripts: ordered, rule: .first, reader: reader)

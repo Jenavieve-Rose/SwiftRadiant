@@ -4,7 +4,7 @@
 
 import RadiantBSP
 public import RadiantFoundation
-import RadiantMap
+public import RadiantMap
 
 /// What the BSP stage made from a map.
 public struct GeometryResult: Equatable, Sendable {
@@ -16,6 +16,15 @@ public struct GeometryResult: Equatable, Sendable {
 
     /// The leak's trail from outside the map to the entity that leaked, or nil when sealed.
     public var leak: [SIMD3<Float>]?
+
+    /// The entity that leaked, by its place in the map's file, or nil when sealed.
+    public var leakEntity: Int?
+
+    /// What there is to say about the map.
+    public var messages: [CompileMessage] = []
+
+    /// The entities as they are written into the BSP file, in its order.
+    public var entities: [CompiledEntity] = []
 }
 
 /// The BSP stage of the map compiler (`q3map -bsp`).
@@ -51,14 +60,27 @@ public struct GeometryCompiler: Sendable {
 
     /// Compiles the map.
     ///
+    /// - Parameter monitor: What follows the work and stops it.
     /// - Returns: The BSP file, the portal text and any leak.
-    /// - Throws: ``MalformedDataError`` when the map cannot be compiled.
-    public func compile() throws(MalformedDataError) -> GeometryResult {
+    /// - Throws: ``MapCompileError`` when the map cannot be compiled, or when stopped.
+    public func compile(monitor: WorkMonitor = WorkMonitor()) throws(MapCompileError) -> GeometryResult {
+        try MapCompileError.check(monitor)
         var loader = MapLoader(file: file, shaders: shaders, options: options)
-        try loader.load(document)
-        var compile = GeometryCompile(loader: loader)
+        do { try loader.load(document) } catch { throw .broken(error, entity: nil) }
+        var compile = GeometryCompile(loader: loader, monitor: monitor)
+        try compile.reach(0.1)
         try compile.run()
-        return GeometryResult(bsp: compile.bsp, portalText: compile.portalText, leak: compile.leak)
+        return GeometryResult(
+            bsp: compile.bsp, portalText: compile.portalText, leak: compile.leak, leakEntity: compile.leakEntity,
+            messages: compile.messages,
+            entities: compile.entities.lazy.filter { !$0.pairs.isEmpty }.map { entity in
+                CompiledEntity(
+                    source: entity.sourceIndex,
+                    pairs: entity.pairs.map {
+                        MapKeyValue(
+                            key: MapLoader.strippingTrailing($0.key), value: MapLoader.strippingTrailing($0.value))
+                    })
+            })
     }
 }
 
@@ -97,10 +119,23 @@ struct GeometryCompile {
     /// The leak trail, if any.
     var leak: [Vec3]?
 
+    /// The entity that leaked, by its place in the map's file.
+    var leakEntity: Int?
+
+    /// What there is to say about the map.
+    var messages: [CompileMessage]
+
+    /// What follows the work and stops it.
+    let monitor: WorkMonitor
+
     /// Takes over what the loader made.
     ///
-    /// - Parameter loader: The loader after loading.
-    init(loader: MapLoader) {
+    /// - Parameters:
+    ///   - loader: The loader after loading.
+    ///   - monitor: What follows the work and stops it.
+    init(loader: MapLoader, monitor: WorkMonitor) {
+        self.monitor = monitor
+        messages = loader.messages
         file = loader.file
         options = loader.options
         planes = loader.planes
@@ -110,8 +145,8 @@ struct GeometryCompile {
 
     /// Runs every stage after loading (`main` after `LoadMapFile`).
     ///
-    /// - Throws: ``MalformedDataError`` when the world cannot be built.
-    mutating func run() throws(MalformedDataError) {
+    /// - Throws: ``MapCompileError`` when the world cannot be built, or when stopped.
+    mutating func run() throws(MapCompileError) {
         setModelNumbers()
         setLightStyles()
         for entity in entities.indices {
@@ -124,6 +159,15 @@ struct GeometryCompile {
         bsp.entities = unparsedEntities()
         let pages = (bsp.surfaces.map(\.lightmap).max() ?? -1) + 1
         bsp.lightmaps = [UInt8](repeating: 0, count: pages * LightmapAllocator.pageBytes)
+    }
+
+    /// Says how much of the stage is done, and throws when it should stop.
+    ///
+    /// - Parameter share: The share that is done, about as `swamp1` spends its time.
+    /// - Throws: ``MapCompileError/stopped``.
+    func reach(_ share: Double) throws(MapCompileError) {
+        monitor.part(share...share, of: 1).advance()
+        try MapCompileError.check(monitor)
     }
 
     /// Names each entity with brushes or patches as an inline model (`SetModelNumbers`).

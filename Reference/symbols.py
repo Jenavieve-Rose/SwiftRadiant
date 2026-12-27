@@ -91,6 +91,15 @@ SYMBOLS = {
             [(12, 4.7), (12, 15.2)],
         ])
     ],
+    # A room with a gap, and an arrow out of it, as `plans/symbols/leak.svg` sketches it.
+    "leak": [
+        ("primary", [], [
+            [(9, 4), (4, 4), (4, 20), (20, 20), (20, 14)],
+            [(20, 7), (20, 4), (15, 4)],
+            [curve((8.5, 15.5), (10.5, 10.5), (14, 13), (21.5, 9.5), i / 12) for i in range(13)],
+            [(18.5, 8), (21.7, 9.4), (20.3, 12.6)],
+        ])
+    ],
     # A square in a square, as `plans/symbols/brush.hollow.svg` sketches it.
     "brush.hollow": [
         ("primary", [], [

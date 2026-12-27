@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import AppKit
+import Foundation
 import Observation
 import RadiantEditor
 import RadiantEntities
@@ -26,6 +27,15 @@ final class MapWindowModel {
 
         /// The game's mission pack or mod, or `nil`.
         let addOn: AddOn?
+
+        /// Its compiles.
+        let compile: CompileModel
+
+        /// What keeps a copy while it has unsaved changes, or `nil`.
+        let autosave: MapAutosave?
+
+        /// What tells the running game of changed entities.
+        let link: LiveLink
     }
 
     /// What the window shows.
@@ -50,13 +60,16 @@ final class MapWindowModel {
     let state = ViewState()
 
     /// Which panels are open.
-    let panels = PanelState()
+    let panels: PanelState
 
     /// The numbers over the views.
     let labels = ViewLabels()
 
     /// What the window shows.
-    private(set) var phase = Phase.empty
+    private(set) var phase = Phase.empty {
+        // A map that is closed isn't compiled further.
+        willSet { map?.compile.stop() }
+    }
 
     /// The file that the window should belong to from now on, which the window's view follows.
     var wantedURL: URL?
@@ -70,6 +83,9 @@ final class MapWindowModel {
     /// Why something wasn't pasted, while the alert about it is open.
     var pasteProblem: String?
 
+    /// Why the map isn't played, while the alert about it is open.
+    var playProblem: String?
+
     /// The version of the map whose changes the user doesn't want to keep, or `nil`.
     ///
     /// Whatever is changed after that answer needs another one.
@@ -81,7 +97,10 @@ final class MapWindowModel {
     /// Creates a window's model.
     ///
     /// - Parameter library: The games that are set up.
-    init(library: GameLibrary) { self.library = library }
+    init(library: GameLibrary) {
+        self.library = library
+        panels = PanelState(places: library.panelPlaces)
+    }
 
     /// Whether the window may close without saving the map as it is now, because the user said so.
     var discardsChanges: Bool {
@@ -97,6 +116,7 @@ final class MapWindowModel {
     /// - Parameter url: The map's file, or `nil` for a new map.
     func open(_ url: URL?) async {
         guard let url else {
+            if !library.nextRecovered.isEmpty { return await open(library.nextRecovered.removeFirst()) }
             guard let game = library.nextNewMap else { return }
             library.nextNewMap = nil
             await library.whenReady()
@@ -129,6 +149,22 @@ final class MapWindowModel {
         }
     }
 
+    /// Opens the copy of a map whose changes weren't saved.
+    ///
+    /// - Parameter copy: The copy.
+    func open(_ copy: RecoveredMap) async {
+        guard let recovery = library.recovery else { return }
+        phase = .opening
+        await library.whenReady()
+        do {
+            try await show(try await recovery.open(copy), copy: copy.id)
+            wantedURL = copy.file
+        } catch {
+            recovery.putBack(copy)
+            phase = .failed(String(describing: error))
+        }
+    }
+
     /// Starts a new map in the window.
     ///
     /// - Parameter game: The game the map is for.
@@ -141,13 +177,15 @@ final class MapWindowModel {
 
     /// Shows a map.
     ///
-    /// - Parameter session: The map.
+    /// - Parameters:
+    ///   - session: The map.
+    ///   - copy: The copy it was opened from, or `nil`.
     /// - Throws: An error that names what can't be read, or what this Mac can't do.
-    private func show(_ session: EditorSession) async throws {
+    private func show(_ session: EditorSession, copy: UUID? = nil) async throws {
         let entry = library[session.profile.id]
         guard let installation = entry.installation else { return }
         let files = try await Self.files(of: installation, addOn: entry.addOn)
-        show(try MapScene(session: session), files: files, addOn: entry.addOn)
+        show(try MapScene(session: session), files: files, addOn: entry.addOn, copy: copy)
     }
 
     /// Puts a map in the window.
@@ -156,11 +194,18 @@ final class MapWindowModel {
     ///   - scene: The map as it is drawn.
     ///   - files: The game's files.
     ///   - addOn: The game's mission pack or mod, or `nil`.
-    func show(_ scene: MapScene, files: GameFiles, addOn: AddOn? = nil) {
+    ///   - copy: The copy the map was opened from, or `nil`.
+    func show(_ scene: MapScene, files: GameFiles, addOn: AddOn? = nil, copy: UUID? = nil) {
         let document = scene.session.document
         place(in: document)
         if let world = document.world?.id { panels.openRows = [MapTree.RowID(world)] }
-        phase = .open(OpenMap(session: scene.session, scene: scene, files: files, addOn: addOn))
+        let compile = CompileModel(profile: scene.session.profile)
+        if let file = scene.session.fileURL { compile.settings = library.compiles[settingsOf: file] }
+        let autosave = library.recovery.map { MapAutosave(of: scene.session, in: $0, id: copy ?? UUID()) }
+        phase = .open(
+            OpenMap(
+                session: scene.session, scene: scene, files: files, addOn: addOn, compile: compile, autosave: autosave,
+                link: LiveLink(of: scene.session)))
     }
 
     /// Puts the viewers where a player starts, or at the first place the map names.

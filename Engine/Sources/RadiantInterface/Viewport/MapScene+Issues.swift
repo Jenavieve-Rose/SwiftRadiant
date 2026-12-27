@@ -22,7 +22,7 @@ extension MapScene {
             IssueSource(
                 version: self?.session.settledVersion, missingTextures: self?.missingTextures,
                 shaderProblems: self?.shaderProblems, looks: self?.looksNumber, map: self?.session.fileURL,
-                scripts: self?.scriptRevision, isLoading: self?.progress != nil)
+                scripts: self?.scriptRevision, leak: self?.leakFact, isLoading: self?.progress != nil)
         }
         for await change in changes {
             // While the map opens, most textures and models would seem to be missing.
@@ -33,7 +33,8 @@ extension MapScene {
             }
             let facts = IssueFacts(
                 catalog: looks?.catalog, missingTextures: missingTextures, shaderProblems: shaderProblems,
-                scripts: scripts, slidWalls: tools.slidWalls(), missingModel: { looks?.missingModel(of: $0) })
+                scripts: scripts, slidWalls: tools.slidWalls(), leak: change.leak,
+                missingModel: { looks?.missingModel(of: $0) })
             let version = session.settledVersion
             issues.update(await checker.check(session.settledDocument, facts: facts), version: version)
             if !issues.awaited.isEmpty, !tools.isActing { fix(issues.issues(withIDs: issues.awaited)) }
@@ -97,6 +98,9 @@ extension MapScene {
 
         /// The number of the scripts' version.
         let scripts: Int?
+
+        /// The leak that the last compile found.
+        let leak: IssueFacts.Leak?
 
         /// Whether the map is still being opened, or textures are.
         let isLoading: Bool

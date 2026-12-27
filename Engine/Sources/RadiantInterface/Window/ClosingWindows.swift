@@ -14,7 +14,11 @@ extension MapWindowModel {
     ///
     /// - Parameter window: The model's window.
     func close(_ window: NSWindow) async {
-        if await canClose(window) { window.close() }
+        guard await canClose(window) else { return }
+        map?.compile.stop()
+        map?.link.end()
+        await map?.autosave?.finish()
+        window.close()
     }
 
     /// Asks what to do with unsaved changes, and does it.
@@ -102,10 +106,10 @@ public final class EditorAppDelegate: NSObject, NSApplicationDelegate {
     /// Asks about each map with unsaved changes.
     ///
     /// - Parameter sender: The app.
-    /// - Returns: `.terminateLater` while the questions are open, or `.terminateNow` when there is nothing to ask.
+    /// - Returns: `.terminateLater` while the questions are open and the copies are deleted, or `.terminateNow` when no
+    ///   map is open.
     public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        for (model, _) in Self.openWindows { model.panels.finishEditing() }
-        guard Self.openWindows.contains(where: { $0.model.needsSaving }) else { return .terminateNow }
+        guard !Self.openWindows.isEmpty else { return .terminateNow }
         Task {
             let canQuit = await Self.canQuit(
                 of: { Self.openWindows.map(\.model) },
@@ -115,8 +119,17 @@ public final class EditorAppDelegate: NSObject, NSApplicationDelegate {
                     }
                     return await model.canClose(window)
                 })
+            if canQuit { await Self.endAutosaves() }
             sender.reply(toApplicationShouldTerminate: canQuit)
         }
         return .terminateLater
+    }
+
+    /// Deletes the copies of the open maps, whose changes are saved or not wanted.
+    @MainActor private static func endAutosaves() async {
+        for (model, _) in openWindows {
+            model.map?.link.end()
+            await model.map?.autosave?.finish()
+        }
     }
 }

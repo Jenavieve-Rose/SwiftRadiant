@@ -60,20 +60,25 @@ extension EditorTools {
     ///
     /// - Parameter issue: The issue.
     public func show(_ issue: MapIssue) {
+        show(Set(issue.objects))
+        if let wall = issue.wall { session.faces = [wall] }
+    }
+
+    /// Selects objects by themselves, although they are in a group, which opens.
+    ///
+    /// What is gone, or in a hidden or locked layer, isn't selected.
+    ///
+    /// - Parameter objects: The objects.
+    public func show(_ objects: Set<MapDocument.ObjectID>) {
         cancel()
         let document = session.document
-        let objects = Set(issue.objects)
         let holder = document.entities.first { entity in
             objects.contains(entity.id) || entity.primitives.contains { objects.contains($0.id) }
         }
         let place = holder.flatMap { $0.isContainer ? $0.id : document.parents[$0.id] }
         session.openGroup = document.groups.first { $0.id == place }?.id
-        if let wall = issue.wall {
-            session.faces = [wall]
-        } else {
-            // An empty group has nothing to select.
-            session.selection = objects.subtracting(document.groups.map(\.id))
-        }
+        // An empty group has nothing to select.
+        session.selection = objects.subtracting(document.groups.map(\.id))
     }
 
     /// Returns those of some issues that a fix can repair.

@@ -23,6 +23,12 @@ struct MapLoader {
     /// The entities kept so far; `func_group` and `group_info` are not kept.
     var entities: [GeometryEntity] = []
 
+    /// What there is to say about the map, in the file's order.
+    var messages: [CompileMessage] = []
+
+    /// The place in the file of the entity being loaded.
+    private(set) var sourceEntity = 0
+
     /// Creates a loader.
     ///
     /// - Parameters:
@@ -43,14 +49,17 @@ struct MapLoader {
         guard !document.entities.isEmpty else {
             throw MalformedDataError(file: file, section: "entities", offset: 0, reason: "the map has no entities")
         }
-        for source in document.entities { loadEntity(source) }
+        for (index, source) in document.entities.enumerated() {
+            sourceEntity = index
+            loadEntity(source)
+        }
     }
 
     /// Loads one entity, moving the primitives of a `func_group` to the world (`ParseMapEntity`).
     ///
     /// - Parameter source: The entity as parsed.
     private mutating func loadEntity(_ source: MapEntity) {
-        var entity = GeometryEntity()
+        var entity = GeometryEntity(sourceIndex: sourceEntity)
         entity.pairs = source.pairs.reversed().map {
             MapKeyValue(key: Self.strippingTrailing($0.key), value: Self.strippingTrailing($0.value))
         }

@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import SwiftUI
 
-/// A piece of glass at the side of the window with a title, a way to close it, and contents that scroll when they must.
+/// A piece of glass over the map with a title, a way to close it, and contents that scroll when they must.
+///
+/// The user moves it by its title, and ``PanelState`` keeps track of that.
 struct GlassPanel<Accessory: View, Content: View>: View {
-    /// The title.
-    let title: LocalizedStringKey
-
-    /// The width, or `nil` for all there is.
-    let width: CGFloat?
+    /// Which panel it is, which gives the title and the width.
+    let kind: PanelKind
 
     /// Closes the panel.
     let close: () -> Void
@@ -18,29 +17,56 @@ struct GlassPanel<Accessory: View, Content: View>: View {
     /// The contents, which bring their own padding of ``GlassMetrics/panelPadding``.
     @ViewBuilder let content: Content
 
+    /// The panels of the window, or `nil` where a panel can't be moved.
+    @Environment(PanelState.self) private var panels: PanelState?
+
+    /// Where the panel is among the others.
+    @State private var frame = CGRect.zero
+
+    /// Where the panel was when the drag began, or `nil` when there is none.
+    @GestureState private var start: CGRect?
+
     var body: some View {
         VStack(spacing: 6) {
             HStack {
-                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                Text(kind.title).font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
                 accessory
                 Button("Close", systemImage: "xmark", action: close)
                     .labelStyle(.iconOnly)
                     .buttonStyle(PanelButtonStyle())
-                    .accessibilityLabel(Text("Close \(Text(title))"))
+                    .accessibilityLabel(Text("Close \(Text(kind.title))"))
             }
             .padding(.leading, 8)
+            .contentShape(.rect)
+            .gesture(moving)
+            .pointerStyle(start == nil ? .grabIdle : .grabActive)
             content
         }
         .padding(GlassMetrics.panelPadding)
-        .frame(width: width)
-        .frame(maxWidth: width == nil ? .infinity : nil)
+        .frame(maxWidth: kind.width)
         // The map under the panel must not get clicks between the controls.
         .contentShape(.rect(cornerRadius: GlassMetrics.panelCorner))
-        .onTapGesture {}
+        .onTapGesture { panels?.raise(kind) }
         // Regular glass, as Apple asks for where there is much text. It follows the system's light or dark look.
         .glassEffect(.regular, in: .rect(cornerRadius: GlassMetrics.panelCorner))
         .containerShape(.rect(cornerRadius: GlassMetrics.panelCorner))
+        .onGeometryChange(for: CGRect.self) {
+            $0.frame(in: PanelLayout.space)
+        } action: {
+            frame = $0
+        }
+        // The system can end a drag without a last event.
+        .onChange(of: start == nil) { _, hasEnded in if hasEnded { panels?.drop(kind) } }
+        // One that is closed by its shortcut meanwhile gets no last event either.
+        .onDisappear { panels?.drop(kind) }
+    }
+
+    /// Moves the panel with the pointer.
+    private var moving: some Gesture {
+        DragGesture(minimumDistance: 3, coordinateSpace: PanelLayout.space)
+            .updating($start) { _, start, _ in if start == nil { start = frame } }
+            .onChanged { panels?.drag(kind, from: start ?? frame, by: $0.translation) }
     }
 }
 
@@ -48,14 +74,11 @@ extension GlassPanel where Accessory == EmptyView {
     /// Creates a panel with nothing beside the button that closes it.
     ///
     /// - Parameters:
-    ///   - title: The title.
-    ///   - width: The width.
+    ///   - kind: Which panel it is.
     ///   - close: Closes the panel.
     ///   - content: The contents.
-    init(
-        title: LocalizedStringKey, width: CGFloat?, close: @escaping () -> Void, @ViewBuilder content: () -> Content
-    ) {
-        self.init(title: title, width: width, close: close, accessory: { EmptyView() }, content: content)
+    init(kind: PanelKind, close: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.init(kind: kind, close: close, accessory: { EmptyView() }, content: content)
     }
 }
 

@@ -32,10 +32,18 @@ struct LightTraceScratch: Sendable {
     /// The open leaves the current trace crosses.
     var openLeaves: [Int] = []
 
+    /// What stops the work.
+    ///
+    /// A surface can have so many samples that asking between surfaces isn't enough.
+    let monitor: WorkMonitor
+
     /// Creates scratch space for a map.
     ///
-    /// - Parameter surfaceCount: The number of drawn surfaces.
-    init(surfaceCount: Int) {
+    /// - Parameters:
+    ///   - surfaceCount: The number of drawn surfaces.
+    ///   - monitor: What stops the work.
+    init(surfaceCount: Int, monitor: WorkMonitor = WorkMonitor()) {
+        self.monitor = monitor
         stamps = Array(repeating: 0, count: surfaceCount)
         openLeaves.reserveCapacity(256)
     }

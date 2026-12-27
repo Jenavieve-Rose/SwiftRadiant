@@ -109,6 +109,19 @@ final class ViewState {
         }
     }
 
+    /// Puts the viewer at a place, and the place into the middle of the flat views.
+    ///
+    /// - Parameters:
+    ///   - place: The place.
+    ///   - direction: Where to look, of any length. Without one the viewer looks where they did.
+    func stand(at place: MapPoint, facing direction: SIMD3<Double>) {
+        camera.position = place
+        let run = hypot(direction.x, direction.y)
+        if run > 0.001 { camera.yaw = atan2(direction.y, direction.x) * 180 / .pi }
+        if run > 0.001 || abs(direction.z) > 0.001 { camera.pitch = atan2(direction.z, run) * 180 / .pi }
+        for axis in FlatAxis.allCases { self[axis].center = axis.flatten(place) }
+    }
+
     /// Whether there are four views, and not one.
     var hasFourViews: Bool {
         get { arrangement == .four }

@@ -111,6 +111,27 @@ public final class EditorSession {
         return EditorSession(profile: profile, document: document, file: url, stamp: stamp)
     }
 
+    /// Opens the copy of a map whose changes weren't saved.
+    ///
+    /// - Parameters:
+    ///   - map: What the copy is of.
+    ///   - copy: The file with the copy.
+    /// - Returns: The session, which has unsaved changes and belongs to the map's own file.
+    /// - Throws: ``MapFileError`` when the copy can't be read.
+    static func recover(_ map: RecoveredMap, from copy: URL) async throws(MapFileError) -> EditorSession {
+        let profile = GameProfile.profile(for: map.game)
+        let (document, _) = try await MapFile.read(copy, dialect: profile.map)
+        let session = EditorSession(profile: profile, document: document, file: map.file, stamp: map.stamp)
+        // No version has this number, so none counts as saved.
+        session.savedNumber = -1
+        return session
+    }
+
+    /// What a copy of the map has to say about it.
+    var recoveryLabel: RecoveryFolder.Label {
+        RecoveryFolder.Label(game: profile.id.rawValue, path: fileURL?.path(percentEncoded: false), stamp: stamp)
+    }
+
     /// A number that tells the versions of the map apart.
     ///
     /// Undoing a change brings its earlier number back.
@@ -177,6 +198,11 @@ public final class EditorSession {
 
     /// A Boolean value that indicates whether the map isn't the one in the file.
     public var needsSaving: Bool { current.number != savedNumber }
+
+    /// A Boolean value that indicates whether ``settledDocument`` isn't the map in the file.
+    ///
+    /// Unlike ``needsSaving``, it doesn't change with the steps of a drag.
+    public var hasUnsavedChanges: Bool { settled.number != savedNumber }
 
     /// Changes the map in one undo step.
     ///

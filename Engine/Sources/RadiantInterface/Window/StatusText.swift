@@ -7,6 +7,9 @@ import SwiftUI
 
 /// The text at the bottom: what is selected and how large it is, or how far the textures are.
 struct StatusText: View {
+    /// The window's state.
+    let model: MapWindowModel
+
     /// The map.
     let map: MapWindowModel.OpenMap
 
@@ -47,6 +50,8 @@ struct StatusText: View {
             warning(Text(refusal.title))
         } else if !map.scene.tools.slidingWalls.isEmpty {
             slidingNotice
+        } else if let point = map.scene.leakPoint, let count = map.scene.leak?.points.count {
+            leakSteps(point, of: count)
         } else if !map.session.settledFaces.isEmpty {
             let facts = FaceFacts(map.scene.tools)
             text("**\(facts.title)**  \(facts.texture?.value ?? "Several Textures")")
@@ -61,6 +66,21 @@ struct StatusText: View {
             }
         } else if let group = map.scene.tools.openGroupName {
             text("Inside **\(group)**  ·  **Escape** leaves the group")
+        }
+    }
+
+    /// Makes the buttons that walk along a leak.
+    ///
+    /// - Parameters:
+    ///   - point: The position of the point where the viewer is.
+    ///   - count: The number of points.
+    /// - Returns: The buttons.
+    private func leakSteps(_ point: Int, of count: Int) -> some View {
+        HStack(spacing: GlassMetrics.spacing) {
+            onGlass { Text("**Leak**  Point \(point + 1) of \(count)") }
+            Button("Back") { model.goToLeakPoint(-1) }.disabled(point == 0).clearGlassControl()
+            Button("Next Point") { model.goToLeakPoint(1) }.disabled(point == count - 1).clearGlassControl()
+            Button("Done") { map.scene.leakPoint = nil }.clearGlassControl()
         }
     }
 

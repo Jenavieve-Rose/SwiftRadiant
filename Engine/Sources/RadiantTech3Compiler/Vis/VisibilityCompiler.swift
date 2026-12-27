@@ -4,6 +4,7 @@
 // CalcPassagePortalVis, CalcPassageVis and CalcFastVis, id's q3map/vis.c
 import Foundation
 public import RadiantFoundation
+public import RadiantMap
 
 /// The map compiler's visibility stage: from the portals between clusters to the clusters each can see (q3map's
 /// `vis`).
@@ -101,29 +102,35 @@ public enum VisibilityCompiler {
     ///   - portalFile: The portals.
     ///   - options: How to run.
     ///   - file: The name errors carry.
+    ///   - monitor: What follows the work and stops it.
     /// - Returns: The visibility rows.
-    /// - Throws: ``MalformedDataError`` when the portal file breaks a limit of q3map's.
+    /// - Throws: ``MapCompileError`` when the portal file breaks a limit of q3map's, or when stopped.
     public static func compile(
-        _ portalFile: PortalFile, options: Options = Options(), file: String = "portals"
-    ) async throws(MalformedDataError) -> ClusterVisibility {
-        try portalFile.validate(file: file)
+        _ portalFile: PortalFile, options: Options = Options(), file: String = "portals",
+        monitor: WorkMonitor = WorkMonitor()
+    ) async throws(MapCompileError) -> ClusterVisibility {
+        try MapCompileError.reading { () throws(MalformedDataError) in try portalFile.validate(file: file) }
         let graph = VisPortalGraph(file: portalFile)
         let concurrency = options.concurrency
         let farplane = options.farplane.flatMap { $0 > 0 ? $0 : nil }
-        let floods = await VisParallel.map(count: graph.portals.count, concurrency: concurrency) {
-            graph.baseVisibility(of: $0, farplane: farplane)
-        }
+        let floods = try await VisParallel.map(
+            count: graph.portals.count, concurrency: concurrency,
+            part: monitor.part(0...0.02, of: graph.portals.count)
+        ) { graph.baseVisibility(of: $0, farplane: farplane) }
         let order =
             options.sortsPortals ? flowOrder(counts: floods.map(PortalBits.count)) : Array(graph.portals.indices)
         let portalVis: [[UInt64]]
         switch options.flow {
         case .fast: portalVis = floods
         case .portal, .passagePortal, .passage:
-            portalVis = try await flow(graph: graph, floods: floods, order: order, options: options, file: file)
+            portalVis = try await flow(
+                graph: graph, floods: floods, order: order, options: options, file: file,
+                monitor: monitor)
         }
-        let rows = await VisParallel.map(count: portalFile.clusterCount, concurrency: concurrency) {
-            graph.clusterRow($0, portalVis: portalVis)
-        }
+        let rows = try await VisParallel.map(
+            count: portalFile.clusterCount, concurrency: concurrency,
+            part: monitor.part(0.98...1, of: portalFile.clusterCount)
+        ) { graph.clusterRow($0, portalVis: portalVis) }
         return ClusterVisibility(clusterCount: portalFile.clusterCount, rows: rows.flatMap(\.self))
     }
 
@@ -149,11 +156,13 @@ public enum VisibilityCompiler {
     ///   - order: The portals in the order to flow them (`sorted_portals`).
     ///   - options: How to run.
     ///   - file: The name errors carry.
+    ///   - monitor: What follows the work and stops it.
     /// - Returns: Each portal's `portalvis` row.
-    /// - Throws: ``MalformedDataError`` when a flow overflows a limit.
+    /// - Throws: ``MapCompileError`` when a flow overflows a limit, or when stopped.
     private static func flow(
-        graph: VisPortalGraph, floods: [[UInt64]], order: [Int], options: Options, file: String
-    ) async throws(MalformedDataError) -> [[UInt64]] {
+        graph: VisPortalGraph, floods: [[UInt64]], order: [Int], options: Options, file: String,
+        monitor: WorkMonitor
+    ) async throws(MapCompileError) -> [[UInt64]] {
         let kind: PortalFlow.Kind
         var passages: [[[UInt64]]] = []
         switch options.flow {
@@ -162,9 +171,10 @@ public enum VisibilityCompiler {
         case .passage: kind = .passage
         }
         if kind != .portal {
-            passages = await VisParallel.map(count: graph.portals.count, concurrency: options.concurrency) {
-                graph.passages(of: $0, floods: floods)
-            }
+            passages = try await VisParallel.map(
+                count: graph.portals.count, concurrency: options.concurrency,
+                part: monitor.part(0.02...0.1, of: graph.portals.count)
+            ) { graph.passages(of: $0, floods: floods) }
         }
         let flowed = min(options.flowLimit ?? order.count, order.count)
         var positions = [Int](repeating: Int.max, count: graph.portals.count)
@@ -172,6 +182,8 @@ public enum VisibilityCompiler {
         let schedule = FlowSchedule(
             graph: graph, floods: floods, passages: passages, kind: kind, file: file, order: order,
             positions: positions, flowed: flowed, cachesSeparators: options.cachesSeparators)
-        return try await schedule.run(window: options.window, concurrency: options.concurrency)
+        let cost = order.prefix(flowed).reduce(0) { $0 + FlowSchedule.cost(of: floods[$1]) }
+        return try await schedule.run(
+            window: options.window, concurrency: options.concurrency, part: monitor.part(0.1...0.98, of: cost))
     }
 }

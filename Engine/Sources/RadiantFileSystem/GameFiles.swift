@@ -78,6 +78,15 @@ public struct GameFiles: Sendable {
     /// - Returns: `true` if ``contents(of:)`` would find it.
     public func fileExists(at path: String) -> Bool { locate(path) != nil }
 
+    /// Returns whether an archive holds a file, even if a loose file hides it.
+    ///
+    /// - Parameter path: The file's path in the game, in any case.
+    /// - Returns: `true` if one does.
+    public func archivesHold(_ path: String) -> Bool {
+        guard let path = GameFilePath(path) else { return false }
+        return searchPath.archives.contains { $0.index(of: path) != nil }
+    }
+
     /// Finds a file by its path as text.
     ///
     /// A path that could lead out of a folder is looked for only among the names in PAKs.

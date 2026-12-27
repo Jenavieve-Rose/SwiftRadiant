@@ -11,7 +11,8 @@ extension IssueChecker {
     ///   - facts: What the game has.
     /// - Returns: The issues.
     static func entityIssues(of document: MapDocument, facts: IssueFacts) -> [MapIssue] {
-        var issues = groupIssues(of: document) + targetIssues(of: document, catalog: facts.catalog)
+        var issues = leakIssues(of: document, leak: facts.leak) + groupIssues(of: document)
+        issues += targetIssues(of: document, catalog: facts.catalog)
         guard let catalog = facts.catalog else { return issues }
         var unknown = SharedIssues(.unknownClass)
         var models = SharedIssues(.missingModel)
@@ -33,6 +34,22 @@ extension IssueChecker {
         let isEmpty = document.entities.count == 1 && document.world?.primitives.isEmpty != false
         if !hasStart, !isEmpty { issues.append(MapIssue(.noStart, of: nil, text: "The map has no player start")) }
         return issues + unknown.issues + models.issues
+    }
+
+    /// Returns the issue of the leak that the last compile found.
+    ///
+    /// - Parameters:
+    ///   - document: The map.
+    ///   - leak: The leak, or `nil`.
+    /// - Returns: The issue, or none.
+    private static func leakIssues(of document: MapDocument, leak: IssueFacts.Leak?) -> [MapIssue] {
+        guard let leak else { return [] }
+        let entity = document.entities.first { $0.id == leak.entity }
+        let name = entity.map(\.className) ?? ""
+        let place = "From \(name.isEmpty ? "an entity" : name)"
+        return [
+            MapIssue(.leak, of: entity?.id, text: leak.isOutdated ? "\(place), before the last change" : place)
+        ]
     }
 
     /// Returns whether a player can start at an entity.

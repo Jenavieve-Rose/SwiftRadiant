@@ -59,8 +59,9 @@ vertex LineVarying lineVertex(
 
     float4 color = state.flags & isColored ? unpack_unorm4x8_to_float(state.color) : view.line;
     if (state.flags & isLocked) { color.rgb = mix(view.background.rgb, color.rgb, 0.4); }
-    if (choice != plainLines) { color = view.accent; }
+    if (choice != plainLines && !(state.flags & isGuide)) { color = view.accent; }
     float strength = choice == hiddenLines ? view.hiddenStrength : 1.0;
+    if (state.flags & isGuide) { strength *= color.a; }
     out.color = float4(color.rgb * strength, strength);
     return out;
 }

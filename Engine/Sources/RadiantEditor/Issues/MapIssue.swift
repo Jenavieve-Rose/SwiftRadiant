@@ -11,6 +11,9 @@ public import RadiantMap
 public struct MapIssue: Identifiable, Hashable, Sendable {
     /// What is wrong, the worst first.
     public enum Kind: Int, CaseIterable, Comparable, Hashable, Sendable {
+        /// The map isn't closed.
+        case leak
+
         /// A brush whose walls enclose nothing, or a curve with a number of points that the compilers don't read.
         case unbuildable
 
@@ -64,6 +67,7 @@ public struct MapIssue: Identifiable, Hashable, Sendable {
         /// What the list calls all issues of the kind.
         public var title: String {
             switch self {
+            case .leak: "Leak"
             case .unbuildable: "Brushes and Patches That Can’t Be Built"
             case .noStart: "No Player Start"
             case .unknownClass: "Unknown Entities"
@@ -84,6 +88,8 @@ public struct MapIssue: Identifiable, Hashable, Sendable {
         /// What the kind means, and what a fix does.
         public var help: String {
             switch self {
+            case .leak:
+                "The map isn’t closed, so it can’t be compiled. The red line leads from the entity to the hole."
             case .unbuildable:
                 "A brush whose walls enclose nothing is left out, and a patch needs an odd number of points along each side, from 3 to 31. A fix deletes it."
             case .noStart: "The game has no place to put the player."
@@ -113,7 +119,8 @@ public struct MapIssue: Identifiable, Hashable, Sendable {
             case .slidTexture: "Align"
             case .missingTarget: "Remove Key"
             case .emptyGroup: "Remove"
-            case .noStart, .unknownClass, .missingPart, .missingLabel, .scriptProblem, .missingModel, .missingTexture,
+            case .leak, .noStart, .unknownClass, .missingPart, .missingLabel, .scriptProblem, .missingModel,
+                .missingTexture,
                 .shaderProblem:
                 nil
             }

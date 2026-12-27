@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import Foundation
+import RadiantCompile
 import RadiantGames
 import RadiantTestSupport
 import Testing
@@ -143,6 +144,28 @@ struct GameLibraryTests {
         #expect(await library.search(workspace.root.appending(path: "shelf")) == [.quake2])
         #expect(library[.quake2].installation?.folder.lastPathComponent == "first")
         #expect(await library.search(try workspace.makeDirectory("empty")) == [])
+    }
+
+    @Test("What a game is played with is remembered, and what can't be used is explained")
+    func programs() async throws {
+        let library = GameLibrary(defaults: defaults)
+        let app = URL(filePath: "/Applications/Game.app")
+        #expect(await library.chooseProgram(app, for: .quake2) == nil, "The game isn't set up")
+        await library.choose(try makeGame(in: "games"), for: .quake2)
+        #expect(await library.chooseProgram(app, for: .quake2) == .app(path: "/Applications/Game.app"))
+        let bottle = workspace.root.appending(path: "Bottles/Old/drive_c")
+        for wrong in [workspace.root.appending(path: "game.exe"), bottle.appending(path: "Empty/game.exe")] {
+            #expect(await library.chooseProgram(wrong, for: .quake2) == nil)
+            #expect(library[.quake2].programProblem != nil && library[.quake2].program != nil)
+        }
+        let next = GameLibrary(defaults: defaults)
+        await next.checkAll()
+        #expect(next[.quake2].program == .app(path: "/Applications/Game.app"))
+        _ = try makeGame(in: "Bottles/Old/drive_c/Q2")
+        let program = await next.chooseProgram(bottle.appending(path: "Q2/quake2.exe"), for: .quake2)
+        #expect(program?.name == "quake2.exe in “Old”" && next[.quake2].programProblem == nil)
+        await next.chooseProgram(nil, for: .quake2)
+        #expect(next[.quake2].program == nil)
     }
 
     @Test("A game that is removed is forgotten")

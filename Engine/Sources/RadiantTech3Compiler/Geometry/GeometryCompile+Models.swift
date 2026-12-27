@@ -4,6 +4,7 @@
 
 import RadiantBSP
 import RadiantFoundation
+import RadiantMap
 
 extension GeometryCompile {
     /// The leaf q3map keeps at number 0 (`BeginBSPFile`).
@@ -13,16 +14,16 @@ extension GeometryCompile {
 
     /// Builds the world's tree, portals and surfaces and writes them (`ProcessWorldModel`).
     ///
-    /// - Throws: ``MalformedDataError`` when the world has no structural brushes.
-    mutating func processWorld() throws(MalformedDataError) {
+    /// - Throws: ``MapCompileError`` when the world has no structural brushes, or when stopped.
+    mutating func processWorld() throws(MapCompileError) {
         let model = beginModel(entity: 0)
         var surfaces = patchSurfaces(entity: 0)
         var builder = FaceTreeBuilder(planes: planes)
         builder.build(FaceTreeBuilder.faces(of: entities[0].brushes, shaders: shaders, visibleHulls: false))
         planes = builder.planes
         var tree = builder.tree
-        try tree.makePortals(planes: planes, file: file)
-        tree.filter(entities[0].brushes, isDetail: false, planes: planes, isParallel: options.isParallel)
+        try partition(&tree)
+        try reach(0.4)
         let origins = entities.map(\.origin)
         if tree.floodEntities(origins: origins, planes: planes) {
             tree.fillOutside()
@@ -31,10 +32,12 @@ extension GeometryCompile {
             rebuilt.build(FaceTreeBuilder.faces(of: entities[0].brushes, shaders: shaders, visibleHulls: true))
             planes = rebuilt.planes
             tree = rebuilt.tree
-            try tree.makePortals(planes: planes, file: file)
-            tree.filter(entities[0].brushes, isDetail: false, planes: planes, isParallel: options.isParallel)
+            try partition(&tree)
+            try reach(0.6)
         } else {
-            leak = tree.leakTrail(origins: origins)
+            let trail = tree.leakTrail(origins: origins)
+            leak = trail.points
+            leakEntity = trail.entity.map { entities[$0].sourceIndex }
             clipSides(entity: 0, tree: tree)
         }
         let counts = tree.numberClusters()
@@ -44,10 +47,22 @@ extension GeometryCompile {
         tree.filter(entities[0].brushes, isDetail: true, planes: planes, isParallel: options.isParallel)
         surfaces += sideSurfaces(entity: 0)
         surfaces += try staticModelSurfaces()
+        try reach(0.7)
         if !options.noFog { surfaces = fogSurfaces(surfaces, brushes: entities[0].brushes) }
         surfaces = finishSurfaces(surfaces, entity: 0)
         fillJunctionSlots(&surfaces)
         endModel(model, entity: 0, surfaces: surfaces, tree: &tree)
+        try reach(0.9)
+    }
+
+    /// Makes the portals of the world's tree, and puts the structural brushes in its leaves.
+    ///
+    /// - Parameter tree: The tree.
+    /// - Throws: ``MapCompileError`` when the world has no structural brushes, or when stopped.
+    private func partition(_ tree: inout BSPTree) throws(MapCompileError) {
+        try MapCompileError.check(monitor)
+        do { try tree.makePortals(planes: planes, file: file) } catch { throw .broken(error, entity: 0) }
+        tree.filter(entities[0].brushes, isDetail: false, planes: planes, isParallel: options.isParallel)
     }
 
     /// Builds and writes every inline model (`ProcessSubModel` for each entity after the world).

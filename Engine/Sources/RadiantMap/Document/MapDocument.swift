@@ -21,7 +21,7 @@ public struct MapDocument: Sendable {
     /// Names an entity, a brush, a patch or an unknown block for as long as the map is open.
     ///
     /// An object keeps its identifier through edits, undo and redo. It isn't saved.
-    public struct ObjectID: Hashable, Comparable, Sendable {
+    public struct ObjectID: Hashable, Comparable, Sendable, CustomStringConvertible {
         /// The number, which grows with each new object.
         ///
         /// It is 0 for an object that isn't in a map yet.
@@ -29,6 +29,9 @@ public struct MapDocument: Sendable {
 
         /// The identifier of an object that isn't in a map yet.
         static let none = ObjectID(number: 0)
+
+        /// The number as text, which a running game knows a new entity by.
+        public var description: String { "\(number)" }
 
         /// Returns `true` if the first object was made before the second; otherwise, `false`.
         ///

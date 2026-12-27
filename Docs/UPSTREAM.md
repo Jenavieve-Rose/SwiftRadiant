@@ -16,7 +16,7 @@ says. "Module names" means only imports, module names and the like changed.
 A comment or test in a copied file may cite a number such as `T4.1`, `D11` or `chunk C.3`. Those are the numbers of
 SwiftF.A.K.K.²'s design document, not of this project's.
 
-348 files, 82 of them verbatim.
+348 files, 80 of them verbatim.
 
 | File here | Original | Commit | Kind | What changed |
 | --- | --- | --- | --- | --- |
@@ -159,10 +159,10 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Sources/RadiantModels/TAN/TANModel+Frames.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/TAN/TANModel+Frames.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantModels/TAN/TANModel.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/TAN/TANModel.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantModels/TAN/TANSurface.swift` | `SwiftFAKK2:Engine/Sources/FAKKTiki/TAN/TANSurface.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantModels/Still/BrushModelLumps.swift` | `SwiftQuake:Engine/Sources/QuakeAssets/BSPMap.swift` | `b345f04` | adapted | Item boxes only: version 29, the first model's faces, the first size of each texture (also from `BSPMap+Records.swift` and `BSPMap+Textures.swift`; goes with `StillModel+BrushModel.swift`) |
+| `Engine/Sources/RadiantModels/Still/BrushModelLumps.swift` | `SwiftQuake:Engine/Sources/QuakeAssets/BSPMap.swift` | `9cb6916` | adapted | Item boxes only: version 29, the first model's faces, the first size of each texture (also from `BSPMap+Records.swift` and `BSPMap+Textures.swift`; goes with `StillModel+BrushModel.swift`) |
 | `Engine/Sources/RadiantModels/Still/StillModel+MD2.swift` | `SwiftQuake2:Engine/Sources/Quake2Assets/Models/MD2Model.swift` | `03e25c2` | adapted | First frame and skin; the command list isn't read; corners split by their place on the skin (also from `MD2Header.swift`) |
 | `Engine/Sources/RadiantModels/Still/StillModel+MD3.swift` | `SwiftQuake3:Engine/Sources/Quake3Assets/Models/MD3Model.swift` | `ade7ea4` | adapted | First frame; tags and frame boxes aren't read; the file format's limits (also from `ModelSurface.swift` and `ModelFrame.swift`) |
-| `Engine/Sources/RadiantModels/Still/StillModel+MDL.swift` | `SwiftQuake:Engine/Sources/QuakeAssets/AliasModel.swift` | `b345f04` | adapted | First skin and frame; corners on the seam split; the turning order reversed; WinQuake's limits relaxed (also from `PackedVertex.swift`) |
+| `Engine/Sources/RadiantModels/Still/StillModel+MDL.swift` | `SwiftQuake:Engine/Sources/QuakeAssets/AliasModel.swift` | `9cb6916` | adapted | First skin and frame; corners on the seam split; the turning order reversed; WinQuake's limits relaxed (also from `PackedVertex.swift`) |
 | `Engine/Sources/RadiantShaders/ShaderDefinition.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderDefinition.swift` | `aaf042c` | adapted | Reads the editor's own opacity, `qer_trans`; without `subdivisions`, which only their drawing uses |
 | `Engine/Sources/RadiantShaders/ShaderFile+Body.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderFile+Body.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantShaders/ShaderFile.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderFile.swift` | `d106d0e` | adapted | Module names |
@@ -171,16 +171,16 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Sources/RadiantShaders/ShaderVocabulary.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/ShaderVocabulary.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantShaders/TextureReference.swift` | `SwiftFAKK2:Engine/Sources/FAKKAssets/Shaders/TextureReference.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Driver/AllVisible.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/AllVisible.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Driver/GameShaders.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/GameShaders.swift` | `08264f3` | adapted | Reads through `GameFiles`; no temporary folder to close |
+| `Engine/Sources/RadiantTech3Compiler/Driver/GameShaders.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/GameShaders.swift` | `08264f3` | adapted | Reads through `GameFiles`; no temporary folder to close; made from files that are open already |
 | `Engine/Sources/RadiantTech3Compiler/Driver/MapCompileOptions.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompileOptions.swift` | `d106d0e` | verbatim | Nothing |
-| `Engine/Sources/RadiantTech3Compiler/Driver/MapCompiler+Light.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompiler+Light.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Driver/MapCompiler.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompiler.swift` | `d106d0e` | adapted | Module names; no design-document number |
-| `Engine/Sources/RadiantTech3Compiler/Driver/MapCompileResult.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompileResult.swift` | `d106d0e` | verbatim | Nothing |
+| `Engine/Sources/RadiantTech3Compiler/Driver/MapCompiler+Light.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompiler+Light.swift` | `d106d0e` | adapted | Module names; followed and stopped by a `WorkMonitor` |
+| `Engine/Sources/RadiantTech3Compiler/Driver/MapCompiler.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompiler.swift` | `d106d0e` | adapted | Module names; no design-document number; followed and stopped by a `WorkMonitor`; throws `MapCompileError`, with a leak's points |
+| `Engine/Sources/RadiantTech3Compiler/Driver/MapCompileResult.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Driver/MapCompileResult.swift` | `d106d0e` | adapted | Keeps the portals and the messages |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/Brush+Split.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/Brush+Split.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/Brush.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/Brush.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/BSPTree+Areas.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/BSPTree+Areas.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/BSPTree+Brushes.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/BSPTree+Brushes.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Geometry/BSPTree+Flood.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/BSPTree+Flood.swift` | `d106d0e` | verbatim | Nothing |
+| `Engine/Sources/RadiantTech3Compiler/Geometry/BSPTree+Flood.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/BSPTree+Flood.swift` | `d106d0e` | adapted | The leak's trail names its entity |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/BSPTree+Portals.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/BSPTree+Portals.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/BSPTree.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/BSPTree.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/CRTQuickSort.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/CRTQuickSort.swift` | `d106d0e` | verbatim | Nothing |
@@ -190,22 +190,22 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+Filter.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+Filter.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+Fog.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+Fog.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+Lightmaps.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+Lightmaps.swift` | `d106d0e` | verbatim | Nothing |
-| `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+Models.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+Models.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+Models.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+Models.swift` | `d106d0e` | adapted | Module names; can be stopped; counts its progress |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+Patches.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+Patches.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+Sides.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+Sides.swift` | `d106d0e` | verbatim | Nothing |
-| `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+StaticModels.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+StaticModels.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+StaticModels.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+StaticModels.swift` | `d106d0e` | adapted | Module names; can be stopped; counts its progress |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompile+Write.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompile+Write.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompiler.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompiler.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryEntity.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryEntity.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryCompiler.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryCompiler.swift` | `d106d0e` | adapted | Module names; can be stopped; counts its progress; keeps the messages and the leak's entity |
+| `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryEntity.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryEntity.swift` | `d106d0e` | adapted | Module names; its place in the map's file |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryMath.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryMath.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryOptions.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryOptions.swift` | `d106d0e` | adapted | Module names; no design-document number |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryShaders+Keywords.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryShaders+Keywords.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/GeometryShaders.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/GeometryShaders.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/LightmapAllocator.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/LightmapAllocator.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/MapLoader+Bevels.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/MapLoader+Bevels.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Geometry/MapLoader+Brush.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/MapLoader+Brush.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantTech3Compiler/Geometry/MapLoader+Brush.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/MapLoader+Brush.swift` | `d106d0e` | adapted | Module names; a message for each brush it leaves out |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/MapLoader+Origin.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/MapLoader+Origin.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Geometry/MapLoader.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/MapLoader.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantTech3Compiler/Geometry/MapLoader.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/MapLoader.swift` | `d106d0e` | adapted | Module names; keeps messages, with places in the map's file |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/Mesh+Normals.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/Mesh+Normals.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/Mesh+Quads.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/Mesh+Quads.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Geometry/Mesh+Subdivide.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Geometry/Mesh+Subdivide.swift` | `d106d0e` | verbatim | Nothing |
@@ -234,34 +234,34 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Sources/RadiantTech3Compiler/Light/LightSphere+Order.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightSphere+Order.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Light/LightSphere.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightSphere.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Light/LightStage+Extra.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightStage+Extra.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Light/LightStage+Surfaces.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightStage+Surfaces.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantTech3Compiler/Light/LightStage+Surfaces.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightStage+Surfaces.swift` | `d106d0e` | adapted | Module names; a large surface can be stopped |
 | `Engine/Sources/RadiantTech3Compiler/Light/LightStage.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightStage.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Light/LightSun.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightSun.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Light/LightSurfaceTest.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightSurfaceTest.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Light/LightTracer.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightTracer.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantTech3Compiler/Light/LightTracer.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightTracer.swift` | `d106d0e` | adapted | Module names; the scratch space knows what stops the work |
 | `Engine/Sources/RadiantTech3Compiler/Light/LightTraceTree.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightTraceTree.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Light/LightWinding.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightWinding.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Light/LightWorld.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/LightWorld.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Light/MapLighter.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/MapLighter.swift` | `d106d0e` | adapted | Module names |
+| `Engine/Sources/RadiantTech3Compiler/Light/MapLighter.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Light/MapLighter.swift` | `d106d0e` | adapted | Module names; followed and stopped by a `WorkMonitor` |
 | `Engine/Sources/RadiantTech3Compiler/Output/BSPFile.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Output/BSPFile.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Output/BSPWriter+Records.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Output/BSPWriter+Records.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Output/BSPWriter+Surfaces.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Output/BSPWriter+Surfaces.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Output/BSPWriter.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Output/BSPWriter.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Vis/ClusterVisibility.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/ClusterVisibility.swift` | `d106d0e` | verbatim | Nothing |
-| `Engine/Sources/RadiantTech3Compiler/Vis/FlowSchedule.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/FlowSchedule.swift` | `d106d0e` | adapted | Module names; no design-document number |
+| `Engine/Sources/RadiantTech3Compiler/Vis/FlowSchedule.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/FlowSchedule.swift` | `d106d0e` | adapted | Module names; no design-document number; the cost of each portal, for the progress |
 | `Engine/Sources/RadiantTech3Compiler/Vis/PortalFile+Reading.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/PortalFile+Reading.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Vis/PortalFile+Writing.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/PortalFile+Writing.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Vis/PortalFile.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/PortalFile.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Sources/RadiantTech3Compiler/Vis/PortalFlow+Clip.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/PortalFlow+Clip.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Vis/PortalFlow.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/PortalFlow.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Sources/RadiantTech3Compiler/Vis/VisibilityCompiler.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisibilityCompiler.swift` | `d106d0e` | adapted | Module names; no design-document number |
-| `Engine/Sources/RadiantTech3Compiler/Vis/VisParallel.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisParallel.swift` | `d106d0e` | adapted | Module names; no design-document number |
+| `Engine/Sources/RadiantTech3Compiler/Vis/PortalFlow.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/PortalFlow.swift` | `d106d0e` | adapted | Module names; can be stopped |
+| `Engine/Sources/RadiantTech3Compiler/Vis/VisibilityCompiler.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisibilityCompiler.swift` | `d106d0e` | adapted | Module names; no design-document number; followed and stopped by a `WorkMonitor` |
+| `Engine/Sources/RadiantTech3Compiler/Vis/VisParallel.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisParallel.swift` | `d106d0e` | adapted | Module names; no design-document number; can be stopped; counts its progress |
 | `Engine/Sources/RadiantTech3Compiler/Vis/VisPortalGraph+BaseVis.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisPortalGraph+BaseVis.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Vis/VisPortalGraph.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisPortalGraph.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Vis/VisSeparators.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisSeparators.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Vis/VisWinding+Chop.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisWinding+Chop.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Sources/RadiantTech3Compiler/Vis/VisWinding.swift` | `SwiftFAKK2:Engine/Sources/FAKKMapCompiler/Vis/VisWinding.swift` | `d106d0e` | verbatim | Nothing |
-| `Engine/Sources/radianttool/CompileCommand.swift` | `SwiftFAKK2:Engine/Sources/fakktool/CompileCommand.swift` | `d106d0e` | adapted | `--game` is required; `-data` names the game's folder |
+| `Engine/Sources/radianttool/CompileCommand.swift` | `SwiftFAKK2:Engine/Sources/fakktool/CompileCommand.swift` | `d106d0e` | adapted | `--game` is required; `-data` names the game's folder; the options are read by `MapCompileOptions.apply` |
 | `Engine/Sources/radianttool/RadiantTool.swift` | `SwiftFAKK2:Engine/Sources/fakktool/FAKKTool.swift` | `aaf042c` | adapted | Only `compile`; SwiftRadiant's banner |
 | `Engine/Tests/RadiantBSPTests/BSPMalformedTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/BSPMalformedTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantBSPTests/BSPMapTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/BSPMapTests.swift` | `d106d0e` | adapted | Module names |
@@ -320,7 +320,7 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Tests/RadiantShadersTests/ShaderParsingTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/ShaderParsingTests.swift` | `08264f3` | adapted | Module names |
 | `Engine/Tests/RadiantShadersTests/ShaderReportTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKAssetsTests/ShaderReportTests.swift` | `08264f3` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Driver/MapCompilerFarplaneTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/MapCompilerFarplaneTests.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Tests/RadiantTech3CompilerTests/Driver/MapCompilerTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/MapCompilerTests.swift` | `d106d0e` | adapted | No shader library to close |
+| `Engine/Tests/RadiantTech3CompilerTests/Driver/MapCompilerTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/MapCompilerTests.swift` | `d106d0e` | adapted | No shader library to close; a leak is a `MapCompileError` |
 | `Engine/Tests/RadiantTech3CompilerTests/Driver/MapTree.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/MapTree.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Driver/OracleCompiles.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/OracleCompiles.swift` | `d106d0e` | adapted | Module names; the environment key |
 | `Engine/Tests/RadiantTech3CompilerTests/Driver/OracleDeterminismTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Driver/OracleDeterminismTests.swift` | `d106d0e` | adapted | Module names |
@@ -340,7 +340,7 @@ SwiftF.A.K.K.²'s design document, not of this project's.
 | `Engine/Tests/RadiantTech3CompilerTests/Geometry/TestMaps.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/TestMaps.swift` | `d106d0e` | verbatim | Nothing |
 | `Engine/Tests/RadiantTech3CompilerTests/Geometry/TJunctionOrderTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Geometry/TJunctionOrderTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Light/LightComparison.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Light/LightComparison.swift` | `d106d0e` | adapted | Module names |
-| `Engine/Tests/RadiantTech3CompilerTests/Light/LightOracleTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Light/LightOracleTests.swift` | `d106d0e` | adapted | Module names; the environment key |
+| `Engine/Tests/RadiantTech3CompilerTests/Light/LightOracleTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Light/LightOracleTests.swift` | `d106d0e` | adapted | Module names; the environment key; light can throw |
 | `Engine/Tests/RadiantTech3CompilerTests/Light/LightPieceTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Light/LightPieceTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Light/LightRoundingTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Light/LightRoundingTests.swift` | `d106d0e` | adapted | Module names |
 | `Engine/Tests/RadiantTech3CompilerTests/Output/BSPChecksumTests.swift` | `SwiftFAKK2:Engine/Tests/FAKKMapCompilerTests/Output/BSPChecksumTests.swift` | `d106d0e` | adapted | Module names |

@@ -122,6 +122,51 @@ struct DrawingTests {
         #expect(try scene.draw(.solid(camera, .textured)) == before)
     }
 
+    @Test("A guide keeps its own colour and strength, behind a wall too, and beside marks and links")
+    func guides() async throws {
+        let scene = try await SampleScene([wall], images: ["wall": SceneSamples.plain([0, 0, 0, 255])])
+        scene.renderer.links = [.init(from: [200, 40, 40], to: [200, 60, 40])]
+        let content = ViewDescription.Content.solid(camera, .textured)
+        /// The reddest place near the middle, with a line from left to right.
+        func red(_ strength: Float, x: Double) throws -> Int {
+            scene.renderer.guides = [
+                SceneGuide(paths: [[[x, -90, 30], [x, 90, 30]]], color: [0, 1, 0]),
+                SceneGuide(paths: [[[x, -20, 0], [x, 20, 0]]], color: [1, 0, 0], strength: strength),
+            ]
+            let pixels = try scene.draw(content)
+            let colors = (60..<68).map { scene.color(pixels, 64, $0) }
+            #expect(colors.allSatisfy { $0.y < 30 && $0.z < 30 }, "Only red is there")
+            return colors.map(\.x).max() ?? 0
+        }
+        let (strong, faint, behind) = (try red(1, x: 40), try red(0.4, x: 40), try red(1, x: 200))
+        #expect(strong > 240)
+        #expect(faint > 60 && faint < strong - 60)
+        #expect(behind > 40 && behind < strong - 60)
+    }
+
+    @Test("A guide stays as it is while links and the number of objects change")
+    func keptGuides() async throws {
+        let scene = try await SampleScene([wall], images: ["wall": SceneSamples.plain([0, 0, 0, 255])])
+        let content = ViewDescription.Content.solid(camera, .textured)
+        let empty = try scene.draw(content)
+        scene.renderer.guides = [SceneGuide(paths: [[[40, -20, 0], [40, 20, 0]]], color: [1, 0, 0])]
+        let drawn = try scene.draw(content)
+        #expect(drawn != empty)
+        scene.renderer.links = [.init(from: [200, 40, 40], to: [200, 60, 40])]
+        scene.renderer.links = []
+        #expect(try scene.draw(content) == drawn)
+        scene.renderer.states.append(ObjectState())
+        #expect(try scene.draw(content) == drawn)
+    }
+
+    @Test("A closed guide goes back to its first point")
+    func closedGuide() {
+        let triangle: [SIMD3<Double>] = [[0, 0, 0], [8, 0, 0], [0, 8, 0]]
+        #expect(SceneGuide(paths: [triangle], isClosed: true, color: .one).lines(object: 3).count == 3)
+        #expect(SceneGuide(paths: [triangle], color: .one).lines(object: 3).count == 2)
+        #expect(SceneGuide(paths: [[], [.zero]], isClosed: true, color: .one).lines(object: 3).isEmpty)
+    }
+
     @Test("A link is a line with an arrow, over what is in front of it too")
     func links() async throws {
         let scene = try await SampleScene([wall], images: ["wall": SceneSamples.plain([200, 100, 50, 255])])

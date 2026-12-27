@@ -102,14 +102,40 @@ struct ProfileConsistencyTests {
         let quake3 = GameProfile.profile(for: .quake3)
         #expect(
             quake3.launch.arguments(map: "q3dm1", in: folder, addOn: nil)
-                == ["+set", "fs_basepath", "/Games/Quake 3", "+set", "sv_pure", "0", "+devmap", "q3dm1"])
+                == ["+set", "fs_basepath", "\"/Games/Quake 3\"", "+set", "sv_pure", "0", "+devmap", "q3dm1"])
         let quake = GameProfile.profile(for: .quake)
         let hipnotic = try #require(quake.addOns.first { $0.folder == "hipnotic" })
         #expect(
             quake.launch.arguments(map: "hip1m1", in: folder, addOn: hipnotic)
                 == ["-basedir", "/Games/Quake 3", "-hipnotic", "+map", "hip1m1"])
         let mod = AddOn(folder: "ad", name: "ad")
-        #expect(quake.launch.arguments(map: "start", in: folder, addOn: mod).contains("-game"))
+        #expect(quake.launch.arguments(map: "start", in: folder, addOn: mod)?.contains("-game") == true)
+    }
+
+    @Test("A name that the game would split is in quotation marks, and one with a quotation mark can't be given")
+    func launchNames() {
+        let launch = GameProfile.profile(for: .fakk2).launch
+        let folder = URL(filePath: "/Games/Heavy + Metal's/F.A.K.K. 2", directoryHint: .isDirectory)
+        #expect(
+            launch.arguments(map: "my room", in: folder, addOn: AddOn(folder: "a+b", name: "a+b"))
+                == [
+                    "+set", "fs_basepath", "\"/Games/Heavy + Metal's/F.A.K.K. 2\"", "+set", "sv_pure", "0",
+                    "+set", "fs_game", "\"a+b\"", "+devmap", "\"my room\"",
+                ])
+        #expect(launch.arguments(map: "room", in: URL(filePath: "/Games/The \"Best\""), addOn: nil) == nil)
+        let changes = URL(filePath: "/tmp/my changes")
+        #expect(
+            launch.arguments(map: "room", in: URL(filePath: "/G"), addOn: nil, changes: changes)?.suffix(5)
+                == ["+set", "sv_editorFile", "\"/tmp/my changes\"", "+devmap", "room"])
+        let quake3 = GameProfile.profile(for: .quake3).launch
+        let gameFolder = URL(filePath: "/G")
+        #expect(
+            quake3.arguments(map: "a", in: gameFolder, addOn: nil, changes: changes)
+                == quake3.arguments(map: "a", in: gameFolder, addOn: nil))
+        #expect(launch.arguments(map: "my room", addOn: nil) == ["+set", "sv_pure", "0", "+devmap", "my room"])
+        #expect(launch.arguments(map: "the \"room\"", addOn: nil) == nil)
+        #expect(launch.arguments(map: "a+b", addOn: nil) == nil)
+        #expect(launch.arguments(map: "room", addOn: AddOn(folder: "a+b", name: "a+b")) == nil)
     }
 }
 

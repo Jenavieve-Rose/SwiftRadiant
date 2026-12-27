@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 public import Foundation
 public import Observation
+public import RadiantCompile
+import RadiantEditor
 public import RadiantGames
 
 /// The games that are set up on this Mac: where each one is, and which add-on is open.
@@ -34,6 +36,12 @@ public final class GameLibrary {
         /// The last folder that was turned down, or `nil` when the last one was right.
         public fileprivate(set) var problem: Problem?
 
+        /// What the game is played with, or `nil` while nothing was chosen.
+        public fileprivate(set) var program: GameProgram?
+
+        /// Why what was chosen last to play with can't be used, or `nil`.
+        public fileprivate(set) var programProblem: String?
+
         /// A Boolean value that indicates whether a folder is being checked.
         public fileprivate(set) var isChecking = false
     }
@@ -45,6 +53,9 @@ public final class GameLibrary {
 
         /// The add-on's folder name, or `nil` for the base game alone.
         var addOn: String?
+
+        /// What the game is played with.
+        var program: GameProgram?
     }
 
     /// The settings key that holds the records.
@@ -58,6 +69,21 @@ public final class GameLibrary {
 
     /// The maps that were opened last.
     let recents: RecentMaps
+
+    /// What is remembered about compiling.
+    let compiles: CompileMemory
+
+    /// Where the user put the panels.
+    let panelPlaces: PanelPlaces
+
+    /// What starts games, for every window, as only one of them can be played at a time.
+    @ObservationIgnored var launcher = GameLauncher()
+
+    /// The copies of maps whose changes weren't saved, or `nil` when none are kept.
+    let recovery: RecoveryFolder?
+
+    /// The copies that the next map windows open, one each.
+    @ObservationIgnored var nextRecovered: [RecoveredMap] = []
 
     /// The game that the next map window starts a new map for.
     @ObservationIgnored var nextNewMap: GameID?
@@ -87,9 +113,14 @@ public final class GameLibrary {
     ///
     /// No folder is looked at yet.
     ///
-    /// - Parameter defaults: Where to remember folders.
-    public init(defaults: UserDefaults) {
+    /// - Parameters:
+    ///   - defaults: Where to remember folders.
+    ///   - recoveryFolder: Where to keep copies of maps with unsaved changes, or `nil` to keep none.
+    public init(defaults: UserDefaults, recoveryFolder: URL? = nil) {
         self.defaults = defaults
+        recovery = recoveryFolder.map { RecoveryFolder(at: $0) }
+        compiles = CompileMemory(defaults: defaults)
+        panelPlaces = PanelPlaces(defaults: defaults)
         recents = RecentMaps(
             defaults: defaults, folder: URL.cachesDirectory.appending(path: "SwiftRadiant/MapPictures"))
         let data = defaults.data(forKey: Self.key)
@@ -213,6 +244,35 @@ public final class GameLibrary {
         save()
     }
 
+    /// Chooses what a game is played with.
+    ///
+    /// If it can't be used, the game's ``Entry/programProblem`` says why, and what it had stays.
+    ///
+    /// - Parameters:
+    ///   - url: The app, or the program in a bottle, or `nil` for nothing.
+    ///   - game: The game, which has to be set up.
+    /// - Returns: What it is played with from now on, or `nil` when `url` can't be used.
+    @discardableResult
+    public func chooseProgram(_ url: URL?, for game: GameID) async -> GameProgram? {
+        guard self[game].installation != nil else { return nil }
+        entries[game]?.programProblem = nil
+        let program = url.flatMap(GameProgram.init)
+        if url != nil, program == nil {
+            entries[game]?.programProblem = "Choose an app, or a program in one of CrossOver’s bottles."
+            return nil
+        }
+        if let program, let folder = program.gameFolder,
+            case .failure = await Self.installation(of: game, at: folder)
+        {
+            entries[game]?.programProblem = "The game’s files aren’t in the folder of \(program.name)."
+            return nil
+        }
+        entries[game]?.program = program
+        records[game.rawValue]?.program = program
+        save()
+        return program
+    }
+
     /// Forgets a game's folder.
     ///
     /// The folder itself stays as it is.
@@ -253,10 +313,11 @@ public final class GameLibrary {
     ///   - game: The game.
     private func use(_ installation: GameInstallation, for game: GameID) {
         checks[game, default: 0] += 1
-        let addOn = installation.addOns.first { $0.folder == records[game.rawValue]?.addOn }
-        entries[game] = Entry(installation: installation, addOn: addOn)
+        let record = records[game.rawValue]
+        let addOn = installation.addOns.first { $0.folder == record?.addOn }
+        entries[game] = Entry(installation: installation, addOn: addOn, program: record?.program)
         records[game.rawValue] = Record(
-            folder: installation.folder.path(percentEncoded: false), addOn: addOn?.folder)
+            folder: installation.folder.path(percentEncoded: false), addOn: addOn?.folder, program: record?.program)
         save()
     }
 
@@ -274,7 +335,7 @@ public final class GameLibrary {
     ///   - folder: The folder.
     /// - Returns: The installation, or why there is none.
     @concurrent
-    private nonisolated static func installation(
+    nonisolated static func installation(
         of game: GameID, at folder: URL
     ) async -> Result<GameInstallation, GameFolderProblem> {
         Result { () throws(GameFolderProblem) in

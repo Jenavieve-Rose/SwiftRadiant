@@ -284,6 +284,22 @@ struct IssueTests {
         #expect(checker.checkedCount == 1)
     }
 
+    @Test("The last compile's leak comes first, also when its entity is gone")
+    func leak() async throws {
+        let tools = try Self.open()
+        let start = try #require(tools.session.document.entities.last).id
+        var checker = IssueChecker()
+        var facts = IssueFacts(leak: .init(entity: start, isOutdated: false))
+        var found = await checker.check(tools.session.document, facts: facts)
+        #expect(found.first?.kind == .leak && found.first?.objects == [start])
+        #expect(found.first?.text == "From info_player_start" && found.first?.hasFix == false)
+        try tools.session.edit("Delete") { document throws(MapEditError) in try document.remove([start]) }
+        facts.leak = .init(entity: start, isOutdated: true)
+        found = await checker.check(tools.session.document, facts: facts)
+        #expect(found.first?.text == "From an entity, before the last change")
+        #expect(found.first?.objects == [])
+    }
+
     @Test("What is in a locked layer isn't fixed")
     func lockedLayer() async throws {
         let tools = try Self.open(.quake, [Self.brush(.zero, [64.5, 64, 64])])
